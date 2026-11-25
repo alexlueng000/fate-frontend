@@ -1,4 +1,5 @@
 'use client';
+import { languageHeaders } from '../../i18n/config';
 import { Button as UiButton } from '@/app/components/ui';
 
 
@@ -393,7 +394,7 @@ export default function ChatPage() {
     setErr(null);
     try {
       const token = getAuthToken();
-      const headers: Record<string, string> = { 'Content-Type': 'application/json' };
+      const headers: Record<string, string> = { 'Content-Type': 'application/json', ...languageHeaders() };
       if (token) headers['Authorization'] = `Bearer ${token}`;
       const res = await fetch(api('/chat/regenerate'), {
         method: 'POST',

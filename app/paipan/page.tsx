@@ -1,4 +1,6 @@
 'use client';
+import { useTranslations } from 'next-intl';
+import { languageHeaders } from '../../i18n/config';
 import { Button as UiButton, Input as UiInput, Select as UiSelect } from '@/app/components/ui';
 
 
@@ -19,6 +21,7 @@ type Mingpan = import('@/app/lib/chat/types').TimeCorrectionInfo & { four_pillar
 const API_BASE = process.env.NEXT_PUBLIC_API_BASE;
 
 export default function Page() {
+  const t = useTranslations('Paipan');
   const router = useRouter();
 
   // 表单
@@ -47,7 +50,7 @@ export default function Page() {
 
       const res = await fetch(endpoint, {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+        headers: { 'Content-Type': 'application/json', ...languageHeaders() },
         body: JSON.stringify({
           gender,
           calendar,
@@ -75,7 +78,7 @@ export default function Page() {
   // 跳到 /chat：只存命盘，立刻跳转。/chat 页面会显示“正在解读中…”并调用 /chat/start
   const goChat = () => {
     if (!mingpan) {
-      alert('请先提交计算，生成排盘结果。');
+      alert(t('missing'));
       return;
     }
     try {
@@ -120,36 +123,36 @@ export default function Page() {
 
         {/* ===== 信息输入表单 ===== */}
         <div className="ink-card rounded-3xl bg-[var(--color-bg-elevated)] p-6 shadow border border-[var(--color-border)]">
-          <h2 className="text-lg font-semibold text-stone-800">基本信息</h2>
+          <h2 className="text-lg font-semibold text-stone-800">{t('basics')}</h2>
           <div className="mt-4 grid grid-cols-1 gap-4 sm:grid-cols-2">
             <div>
-              <label className="text-sm text-stone-600">性别</label>
+              <label className="text-sm text-stone-600">{t('gender')}</label>
               <UiSelect
                 value={gender}
                 onChange={(e) => setGender(e.target.value as Gender)}
                 className="mt-1 w-full rounded-xl border border-stone-300 px-3 py-2 text-sm
                           text-[var(--color-text-primary)] bg-[var(--color-bg-elevated)] placeholder-stone-500"
               >
-                <option value="男">男</option>
-                <option value="女">女</option>
+                <option value="男">{t('male')}</option>
+                <option value="女">{t('female')}</option>
               </UiSelect>
             </div>
 
             <div>
-              <label className="text-sm text-stone-600">历法</label>
+              <label className="text-sm text-stone-600">{t('calendar')}</label>
               <UiSelect
                 value={calendar}
                 onChange={(e) => setCalendar(e.target.value as Calendar)}
                 className="mt-1 w-full rounded-xl border border-stone-300 px-3 py-2 text-sm
                           text-[var(--color-text-primary)] bg-[var(--color-bg-elevated)] placeholder-stone-500"
               >
-                <option value="gregorian">公历</option>
-                <option value="lunar">农历</option>
+                <option value="gregorian">{t('solar')}</option>
+                <option value="lunar">{t('lunar')}</option>
               </UiSelect>
             </div>
 
             <div>
-              <label className="text-sm text-stone-600">出生日期</label>
+              <label className="text-sm text-stone-600">{t('birthDate')}</label>
               <UiInput
                 type="date"
                 value={birthDate}
@@ -160,7 +163,7 @@ export default function Page() {
             </div>
 
             <div>
-              <label className="text-sm text-stone-600">出生时间</label>
+              <label className="text-sm text-stone-600">{t('birthTime')}</label>
               <UiInput
                 type="time"
                 value={birthTime}
@@ -171,12 +174,12 @@ export default function Page() {
             </div>
 
             <div className="sm:col-span-2">
-              <label className="text-sm text-stone-600">出生地</label>
+              <label className="text-sm text-stone-600">{t('birthplace')}</label>
               <UiInput
                 type="text"
                 value={birthplace}
                 onChange={(e) => setBirthplace(e.target.value)}
-                placeholder="例如：广东阳春"
+                placeholder={t('placeholder')}
                 className="mt-1 w-full rounded-xl border border-stone-300 px-3 py-2 text-sm
                           text-[var(--color-text-primary)] bg-[var(--color-bg-elevated)] placeholder-stone-500"
               />
@@ -189,7 +192,7 @@ export default function Page() {
               className="rounded-xl bg-rose-600 px-5 py-2 text-sm font-medium text-white
                         shadow hover:bg-rose-700 disabled:bg-rose-300 disabled:cursor-not-allowed"
             >
-              {loading ? '计算中…' : '开始排盘'}
+              {loading ? t('calculating') : t('calculate')}
             </UiButton>
           </div>
         </div>
@@ -200,11 +203,11 @@ export default function Page() {
         {/* ===== 命理分析报告标题 ===== */}
         {mingpan && (
           <div className="text-center space-y-3">
-            <h1 className="text-3xl font-bold text-stone-800">命理分析报告</h1>
+            <h1 className="text-3xl font-bold text-stone-800">{t('report')}</h1>
             <div className="text-sm text-stone-600">
               {gender} | {birthDate} {birthTime} | {birthplace}
             </div>
-            {birthdayAdjusted && <p className="text-sm text-stone-600">计算所用公历时间：{birthdayAdjusted}</p>}
+            {birthdayAdjusted && <p className="text-sm text-stone-600">{t('adjusted', { time: birthdayAdjusted })}</p>}
             <div className="h-px w-24 mx-auto bg-gradient-to-r from-transparent via-stone-400 to-transparent" />
           </div>
         )}
@@ -214,15 +217,15 @@ export default function Page() {
         {/* ===== 四柱命盘卡片 ===== */}
         <div className="ink-card rounded-3xl bg-[var(--color-bg-elevated)] shadow-[var(--shadow-sm)] border border-[var(--color-border)]">
           <div className="flex items-center justify-between px-6 py-5 border-b border-stone-100">
-            <h2 className="text-lg font-semibold text-[var(--color-primary)]">详细排盘</h2>
+            <h2 className="text-lg font-semibold text-[var(--color-primary)]">{t('detail')}</h2>
             <UiButton variant="plain"
               type="button"
               onClick={goChat}
               disabled={!mingpan}
               className="rounded-full bg-[var(--color-primary)] px-4 py-2 text-sm font-medium text-white hover:bg-[#8c2b2b] disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
-              title={!mingpan ? '请先提交计算' : '跳转到对话页'}
+              title={!mingpan ? t('calculateFirst') : t('openChat')}
             >
-              💬 咨询解读
+              {t('consult')}
             </UiButton>
           </div>
 
@@ -233,17 +236,17 @@ export default function Page() {
                 <table className="w-full text-sm">
                   <thead>
                     <tr className="border-b border-stone-200 bg-stone-50">
-                      <th className="px-4 py-3 text-left text-xs font-semibold text-stone-600">项目</th>
-                      <th className="px-4 py-3 text-center text-xs font-semibold text-stone-600">年柱</th>
-                      <th className="px-4 py-3 text-center text-xs font-semibold text-stone-600">月柱</th>
-                      <th className="px-4 py-3 text-center text-xs font-semibold text-amber-700 bg-amber-50">日柱</th>
-                      <th className="px-4 py-3 text-center text-xs font-semibold text-stone-600">时柱</th>
+                      <th className="px-4 py-3 text-left text-xs font-semibold text-stone-600">{t('item')}</th>
+                      <th className="px-4 py-3 text-center text-xs font-semibold text-stone-600">{t('year')}</th>
+                      <th className="px-4 py-3 text-center text-xs font-semibold text-stone-600">{t('month')}</th>
+                      <th className="px-4 py-3 text-center text-xs font-semibold text-amber-700 bg-amber-50">{t('day')}</th>
+                      <th className="px-4 py-3 text-center text-xs font-semibold text-stone-600">{t('hour')}</th>
                     </tr>
                   </thead>
                   <tbody>
                     {/* 天干 */}
                     <tr className="border-b border-stone-100">
-                      <td className="px-4 py-3 text-xs font-medium text-stone-700">天干</td>
+                      <td className="px-4 py-3 text-xs font-medium text-stone-700">{t('stems')}</td>
                       {[
                         detailedPaipan.four_pillars.year[0],
                         detailedPaipan.four_pillars.month[0],
@@ -263,7 +266,7 @@ export default function Page() {
 
                     {/* 地支 */}
                     <tr className="border-b border-stone-100">
-                      <td className="px-4 py-3 text-xs font-medium text-stone-700">地支</td>
+                      <td className="px-4 py-3 text-xs font-medium text-stone-700">{t('branches')}</td>
                       {[
                         detailedPaipan.four_pillars.year[1],
                         detailedPaipan.four_pillars.month[1],
@@ -283,7 +286,7 @@ export default function Page() {
 
                     {/* 藏干 */}
                     <tr className="border-b border-stone-100">
-                      <td className="px-4 py-3 text-xs font-medium text-stone-700">藏干</td>
+                      <td className="px-4 py-3 text-xs font-medium text-stone-700">{t('hidden')}</td>
                       {[
                         detailedPaipan.cang_gan.year,
                         detailedPaipan.cang_gan.month,
@@ -307,7 +310,7 @@ export default function Page() {
 
                     {/* 十神（天干）*/}
                     <tr className="border-b border-stone-100">
-                      <td className="px-4 py-3 text-xs font-medium text-stone-700">十神（天干）</td>
+                      <td className="px-4 py-3 text-xs font-medium text-stone-700">{t('stemGods')}</td>
                       <td className="px-4 py-3 text-center text-xs text-stone-800">{detailedPaipan.shi_shen_gan.year}</td>
                       <td className="px-4 py-3 text-center text-xs text-stone-800">{detailedPaipan.shi_shen_gan.month}</td>
                       <td className="px-4 py-3 text-center text-xs text-stone-800 bg-amber-50/30">{detailedPaipan.shi_shen_gan.day}</td>
@@ -316,7 +319,7 @@ export default function Page() {
 
                     {/* 十神（地支）*/}
                     <tr className="border-b border-stone-100">
-                      <td className="px-4 py-3 text-xs font-medium text-stone-700">十神（地支）</td>
+                      <td className="px-4 py-3 text-xs font-medium text-stone-700">{t('branchGods')}</td>
                       <td className="px-4 py-3 text-center text-xs text-stone-800">{detailedPaipan.shi_shen_zhi.year}</td>
                       <td className="px-4 py-3 text-center text-xs text-stone-800">{detailedPaipan.shi_shen_zhi.month}</td>
                       <td className="px-4 py-3 text-center text-xs text-stone-800 bg-amber-50/30">{detailedPaipan.shi_shen_zhi.day}</td>
@@ -325,7 +328,7 @@ export default function Page() {
 
                     {/* 十二长生 */}
                     <tr className="border-b border-stone-100">
-                      <td className="px-4 py-3 text-xs font-medium text-stone-700">十二长生</td>
+                      <td className="px-4 py-3 text-xs font-medium text-stone-700">{t('stages')}</td>
                       <td className="px-4 py-3 text-center text-xs text-stone-800">{detailedPaipan.chang_sheng.year}</td>
                       <td className="px-4 py-3 text-center text-xs text-stone-800">{detailedPaipan.chang_sheng.month}</td>
                       <td className="px-4 py-3 text-center text-xs text-stone-800 bg-amber-50/30">{detailedPaipan.chang_sheng.day}</td>
@@ -334,7 +337,7 @@ export default function Page() {
 
                     {/* 纳音 */}
                     <tr className="border-b border-stone-100">
-                      <td className="px-4 py-3 text-xs font-medium text-stone-700">纳音</td>
+                      <td className="px-4 py-3 text-xs font-medium text-stone-700">{t('nayin')}</td>
                       <td className="px-4 py-3 text-center text-xs text-stone-800">{detailedPaipan.na_yin.year}</td>
                       <td className="px-4 py-3 text-center text-xs text-stone-800">{detailedPaipan.na_yin.month}</td>
                       <td className="px-4 py-3 text-center text-xs text-stone-800 bg-amber-50/30">{detailedPaipan.na_yin.day}</td>
@@ -343,16 +346,16 @@ export default function Page() {
 
                     {/* 空亡 */}
                     <tr>
-                      <td className="px-4 py-3 text-xs font-medium text-stone-700">空亡</td>
+                      <td className="px-4 py-3 text-xs font-medium text-stone-700">{t('void')}</td>
                       <td colSpan={4} className="px-4 py-3 text-center text-xs text-stone-800">
-                        {detailedPaipan.xun_kong || '无'}
+                        {detailedPaipan.xun_kong || t('none')}
                       </td>
                     </tr>
                   </tbody>
                 </table>
               </div>
             ) : (
-              <div className="text-center py-8 text-stone-500">请先提交计算，生成排盘结果</div>
+              <div className="text-center py-8 text-stone-500">{t('empty')}</div>
             )}
           </div>
         </div>
@@ -360,7 +363,7 @@ export default function Page() {
         {/* ===== 五行平衡 ===== */}
         {wuxingData && (
           <div className="ink-card rounded-3xl bg-[var(--color-bg-elevated)] shadow-[var(--shadow-sm)] border border-[var(--color-border)] p-6">
-            <h2 className="text-lg font-semibold text-[var(--color-primary)] mb-4">五行平衡</h2>
+            <h2 className="text-lg font-semibold text-[var(--color-primary)] mb-4">{t('balance')}</h2>
             <div className="space-y-3">
               {wuxingData.map(({ name, percent }) => (
                 <div key={name} className="space-y-1">
@@ -377,13 +380,13 @@ export default function Page() {
                 </div>
               ))}
             </div>
-            <p className="text-xs text-stone-500 mt-4">* 五行分布数据由命盘口诀计算</p>
+            <p className="text-xs text-stone-500 mt-4">{t('distribution')}</p>
           </div>
         )}
         {/* ===== 大运 ===== */}
         {mingpan && (
           <div className="ink-card rounded-3xl bg-[var(--color-bg-elevated)] shadow-[var(--shadow-sm)] border border-[var(--color-border)] p-6">
-            <h2 className="text-lg font-semibold text-[var(--color-primary)] mb-4">大运</h2>
+            <h2 className="text-lg font-semibold text-[var(--color-primary)] mb-4">{t('luck')}</h2>
             <div className="flex flex-wrap gap-3">
               {mingpan.dayun.slice(0, 10).map((d, i) => {
                 const ganWuxing = getWuxing(d.pillar[0]);
@@ -401,7 +404,7 @@ export default function Page() {
                         {d.pillar[1]}
                       </span>
                     </div>
-                    <div className="text-xs text-stone-500 font-sans">{d.age}岁起</div>
+                    <div className="text-xs text-stone-500 font-sans">{t('age', { age: d.age })}</div>
                   </div>
                 );
               })}

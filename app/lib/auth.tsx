@@ -1,4 +1,5 @@
 'use client';
+import { languageHeaders } from '../../i18n/config';
 
 import {
   createContext,
@@ -84,7 +85,7 @@ export function setUserCache(u: User | null) {
 export async function loginWeb(payload: { email: string; password: string }) {
   const resp = await fetch(api('/auth/web/login'), {
     method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
+    headers: { 'Content-Type': 'application/json', ...languageHeaders() },
     credentials: 'include',
     body: JSON.stringify(payload),
   }).catch((err: unknown) => {

@@ -4,6 +4,9 @@ import './globals.css';
 import './consultation.css';
 import './ink-theme.css';
 import ClientLayout from './ClientLayout';
+import { getLocale } from 'next-intl/server';
+import LocaleProvider from '../i18n/LocaleProvider';
+import { isLocale, defaultLocale } from '../i18n/config';
 
 const geistSans = Geist({ variable: '--font-geist-sans', subsets: ['latin'] });
 const geistMono = Geist_Mono({ variable: '--font-geist-mono', subsets: ['latin'] });
@@ -76,11 +79,13 @@ export const viewport: Viewport = {
   userScalable: true,
 };
 
-export default function RootLayout({ children }: { children: React.ReactNode }) {
+export default async function RootLayout({ children }: { children: React.ReactNode }) {
+  const requestedLocale = await getLocale();
+  const locale = isLocale(requestedLocale) ? requestedLocale : defaultLocale;
   return (
-    <html lang="zh-CN">
+    <html lang={locale}>
       <body className={`${geistSans.variable} ${geistMono.variable} ${notoSerifSC.variable} antialiased`}>
-        <ClientLayout>{children}</ClientLayout>
+        <LocaleProvider locale={locale}><ClientLayout>{children}</ClientLayout></LocaleProvider>
       </body>
     </html>
   );

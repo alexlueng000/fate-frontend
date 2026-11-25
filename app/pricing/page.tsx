@@ -1,4 +1,6 @@
 'use client';
+import { paymentsEnabled } from '../../i18n/config';
+import PaymentsUnavailable from '../components/PaymentsUnavailable';
 import { Button as UiButton } from '@/app/components/ui';
 
 
@@ -32,6 +34,10 @@ function productGrant(product: ProductDetail, quotaType: 'chat' | 'liuyao_chat')
 }
 
 export default function PricingPage() {
+  return paymentsEnabled ? <DomesticPricingPage /> : <PaymentsUnavailable />;
+}
+
+function DomesticPricingPage() {
   const router = useRouter();
   const [products, setProducts] = useState<ProductDetail[]>([]);
   const [loading, setLoading] = useState(true);

@@ -1,5 +1,6 @@
 // app/lib/liuyao/api.ts
 import { api } from '../api';
+import { languageHeaders } from '../../../i18n/config';
 import { trySSE } from '../chat/sse';
 import type { CareerTaskContext } from '../tasks/career';
 import type { RelationshipTaskContext } from '../tasks/relationship';
@@ -79,8 +80,8 @@ export interface HexagramDetail extends Hexagram {
 
 // 获取认证token
 function getAuthHeaders(): Record<string, string> {
-  const token = localStorage.getItem('auth_token');
-  return token ? { 'Authorization': `Bearer ${token}` } : {};
+  const token = typeof localStorage === 'undefined' ? null : localStorage.getItem('auth_token');
+  return token ? { ...languageHeaders(), 'Authorization': `Bearer ${token}` } : languageHeaders();
 }
 
 export const liuyaoApi = {
@@ -112,6 +113,7 @@ export const liuyaoApi = {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',
+        ...languageHeaders(),
       },
       credentials: 'include',
       body: JSON.stringify(data),

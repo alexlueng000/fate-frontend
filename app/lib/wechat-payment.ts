@@ -1,4 +1,5 @@
 'use client';
+import { paymentsEnabled } from '../../i18n/config';
 
 import { useEffect } from 'react';
 import { api, authHeaders, postJSON, createWeChatNativeCheckout, type WeChatNativeCheckoutResult } from './api';
@@ -15,6 +16,7 @@ export type WeChatCheckout = WeChatNativeCheckoutResult & { pay_params?: WeChatP
 const PENDING_KEY = 'wechat_payment_oauth';
 
 export async function startWeChatCheckout(productCode: string): Promise<WeChatCheckout | null> {
+  if (!paymentsEnabled) throw new Error('此地區暫未開放付款。');
   if (!/MicroMessenger/i.test(navigator.userAgent)) return createWeChatNativeCheckout(productCode);
   const result = await postJSON<{ url: string; state: string; ticket: string }>(
     api('/payments/wechat/jsapi/authorize'),
@@ -31,6 +33,7 @@ export function useWeChatPaymentReturn(
   onError: (error: string) => void,
 ) {
   useEffect(() => {
+    if (!paymentsEnabled) return;
     const url = new URL(window.location.href);
     const state = url.searchParams.get('state');
     const stored = sessionStorage.getItem(PENDING_KEY);
@@ -60,6 +63,7 @@ type Bridge = {
 };
 
 export function invokeWeChatPay(params: WeChatPayParams): Promise<'ok' | 'cancel'> {
+  if (!paymentsEnabled) return Promise.reject(new Error('此地區暫未開放付款。'));
   return new Promise((resolve, reject) => {
     const getBridge = () => (window as Window & { WeixinJSBridge?: Bridge }).WeixinJSBridge;
     const cleanup = () => {

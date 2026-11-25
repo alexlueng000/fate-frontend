@@ -33,10 +33,12 @@
     "**/*.ts",
     "**/*.tsx",
     ".next-demo/types/**/*.ts",
+    ".next-overseas-preview/types/**/*.ts",
+    ".next-p0-check/types/**/*.ts",
     ".next-seo-test/types/**/*.ts",
     ".next/types/**/*.ts",
     "next-env.d.ts",
-    ".next-p0-check/types/**/*.ts"
+    ".next-overseas-visible/types/**/*.ts"
   ],
   "exclude": [
     "node_modules"

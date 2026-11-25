@@ -1,4 +1,7 @@
 'use client';
+import { useTranslations } from 'next-intl';
+import { LanguageSwitcher } from '../../i18n/LocaleProvider';
+import { overseas, paymentsEnabled } from '../../i18n/config';
 import { Button as UiButton, Card as UiCard } from '@/app/components/ui';
 
 
@@ -32,6 +35,7 @@ type MobileNavLink = {
 };
 
 export default function Header() {
+  const t = useTranslations('Header');
   const router = useRouter();
   const pathname = usePathname();
   const { user: me } = useUser();
@@ -84,25 +88,25 @@ export default function Header() {
     'hover:bg-[var(--color-primary)] hover:text-white hover:shadow-md transition-all duration-200';
 
   const NAV_LINKS: MobileNavLink[] = [
-    { href: '/knowledge', label: '传统文化学堂' },
-    { href: '/about', label: '关于我们' },
-    { href: '/faq', label: '常见问题' },
-    { href: '/pricing', label: '套餐与额度' },
+    { href: '/knowledge', label: t('knowledge') },
+    { href: '/about', label: t('about') },
+    { href: '/faq', label: t('faq') },
+    ...(paymentsEnabled ? [{ href: '/pricing', label: t('pricing') }] : []),
   ];
 
   const MOBILE_APP_LINKS: MobileNavLink[] = [
-    { href: '/dashboard', label: '命理首页', icon: LayoutDashboard },
-    { href: '/report', label: '命理报告', icon: FileText },
-    { href: '/panel', label: '八字对话', icon: LayoutDashboard },
-    { href: '/history', label: '解读记录', icon: History },
-    { href: '/liuyao', label: '六爻玄机', icon: Dices },
+    { href: '/dashboard', label: t('dashboard'), icon: LayoutDashboard },
+    { href: '/report', label: t('report'), icon: FileText },
+    { href: '/panel', label: t('chat'), icon: LayoutDashboard },
+    { href: '/history', label: t('history'), icon: History },
+    { href: '/liuyao', label: t('liuyao'), icon: Dices },
   ];
 
   const MOBILE_ACCOUNT_LINKS: MobileNavLink[] = [
-    { href: '/membership', label: '套餐与额度', icon: Crown },
-    { href: '/profile/edit', label: '编辑个人档案', icon: FileEdit },
-    { href: '/account', label: '我的账户', icon: User },
-    { href: '/feedback', label: '意见反馈', icon: MessageSquare },
+    ...(paymentsEnabled ? [{ href: '/membership', label: t('pricing'), icon: Crown }] : []),
+    { href: '/profile/edit', label: t('profile'), icon: FileEdit },
+    { href: '/account', label: t('account'), icon: User },
+    { href: '/feedback', label: t('feedback'), icon: MessageSquare },
   ];
 
   const isActivePath = (href: string) => pathname === href || pathname.startsWith(`${href}/`);
@@ -147,9 +151,10 @@ export default function Header() {
 
           {/* ── Right: Actions ── */}
           <div className="flex items-center gap-2">
+            {!overseas && <LanguageSwitcher />}
             {!me ? (
               <UiButton variant="plain" onClick={goLogin} className={`${outlineBtnClass} !h-11 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--color-primary)]`}>
-                登录 / 注册
+                {t('login')}
               </UiButton>
             ) : (
               <>

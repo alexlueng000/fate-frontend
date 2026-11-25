@@ -1,4 +1,6 @@
 'use client';
+import { paymentsEnabled } from '../../i18n/config';
+import PaymentsUnavailable from '../components/PaymentsUnavailable';
 import { Button as UiButton } from '@/app/components/ui';
 
 
@@ -61,6 +63,10 @@ type PaymentResult = {
 };
 
 export default function MembershipPage() {
+  return paymentsEnabled ? <DomesticMembershipPage /> : <PaymentsUnavailable />;
+}
+
+function DomesticMembershipPage() {
   const [membership, setMembership] = useState<MembershipMe | null>(null);
   const [quotas, setQuotas] = useState<MyQuotas | null>(null);
   const [plans, setPlans] = useState<ProductDetail[]>([]);

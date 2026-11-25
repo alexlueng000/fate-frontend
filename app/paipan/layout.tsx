@@ -1,9 +1,10 @@
 import type { Metadata } from 'next';
+import { getTranslations } from 'next-intl/server';
 
-export const metadata: Metadata = {
-  title: '八字排盘',
-  description: '易凡文化在线八字排盘工具，输入出生时间地点，精准计算四柱八字、大运流年、五行分析。',
-};
+export async function generateMetadata(): Promise<Metadata> {
+  const t = await getTranslations('Paipan');
+  return { title: t('title'), description: t('description') };
+}
 
 export default function PaipanLayout({ children }: { children: React.ReactNode }) {
   return children;

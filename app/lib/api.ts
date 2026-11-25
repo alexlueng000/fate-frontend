@@ -1,3 +1,4 @@
+import { languageHeaders } from '../../i18n/config';
 const RAW_API_BASE = process.env.NEXT_PUBLIC_API_BASE ?? '';
 const API_BASE = RAW_API_BASE.replace(/\/+$/, '');
 
@@ -10,7 +11,7 @@ export const api = (path: string) => {
 export function authHeaders(): Record<string, string> {
   if (typeof window === 'undefined') return {};
   const token = localStorage.getItem('auth_token');
-  return token ? { Authorization: `Bearer ${token}` } : {};
+  return token ? { ...languageHeaders(), Authorization: `Bearer ${token}` } : languageHeaders();
 }
 
 async function parseError(r: Response): Promise<Error> {
@@ -29,7 +30,7 @@ export async function getJSON<T>(
   options?: { headers?: Record<string, string> },
 ): Promise<T> {
   const r = await fetch(url, {
-    headers: options?.headers,
+    headers: { ...languageHeaders(), ...options?.headers },
     credentials: 'include',
   });
   if (!r.ok) throw await parseError(r);
@@ -45,6 +46,7 @@ export async function postJSON<T>(
     method: 'POST',
     headers: {
       'Content-Type': 'application/json',
+      ...languageHeaders(),
       ...options?.headers,
     },
     credentials: 'include',
@@ -63,6 +65,7 @@ export async function putJSON<T>(
     method: 'PUT',
     headers: {
       'Content-Type': 'application/json',
+      ...languageHeaders(),
       ...options?.headers,
     },
     credentials: 'include',
@@ -81,6 +84,7 @@ export async function patchJSON<T>(
     method: 'PATCH',
     headers: {
       'Content-Type': 'application/json',
+      ...languageHeaders(),
       ...options?.headers,
     },
     credentials: 'include',

@@ -1,4 +1,5 @@
 'use client';
+import { useConversationText } from '../../../i18n/useConversationText';
 import { Button as UiButton } from '@/app/components/ui';
 
 
@@ -17,6 +18,7 @@ export function QuickActions({
   primary?: boolean;
 }) {
   const [isExpanded, setIsExpanded] = useState(false);
+  const copy = useConversationText();
 
   return (
     <div className="rounded-[var(--radius-lg)] border border-[var(--color-border)] bg-[var(--color-bg-card)]">
@@ -28,7 +30,7 @@ export function QuickActions({
       >
         <div className="flex items-center gap-2">
           <Sparkles className="w-4 h-4 text-[var(--color-gold)] flex-shrink-0" />
-          <span className="text-sm font-medium text-[var(--color-text-secondary)]">下一步可以这样问</span>
+          <span className="text-sm font-medium text-[var(--color-text-secondary)]">{copy('下一步可以这样问')}</span>
         </div>
         {/* 折叠图标 - 仅移动端显示 */}
         <div className="sm:hidden">
@@ -52,15 +54,15 @@ export function QuickActions({
               key={b.label}
               type="button"
               disabled={disabled}
-              onClick={() => onClick(b.label, b.prompt)}
+              onClick={() => onClick(copy(b.label), b.prompt)}
               className={`min-h-11 px-3 py-2 rounded-[var(--radius-md)] border text-left text-sm font-medium leading-5 disabled:opacity-50 disabled:cursor-not-allowed transition-colors ${
                 primary
                   ? 'border-[var(--color-primary)] bg-[var(--color-primary)] text-white hover:opacity-90'
                   : 'border-[var(--color-border)] bg-[var(--color-bg-elevated)] text-[var(--color-text-secondary)] hover:border-[var(--color-primary)]/35 hover:text-[var(--color-text-primary)]'
               }`}
-              title={b.label}
+              title={copy(b.label)}
             >
-              {b.label}
+              {copy(b.label)}
             </UiButton>
           ))}
         </div>

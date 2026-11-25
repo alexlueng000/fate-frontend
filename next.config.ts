@@ -1,5 +1,6 @@
 // next.config.ts
 import type { NextConfig } from 'next';
+import createNextIntlPlugin from 'next-intl/plugin';
 
 // API 目标地址：
 // - 必须通过环境变量 NEXT_PUBLIC_API_BASE 配置
@@ -51,4 +52,4 @@ const nextConfig: NextConfig = {
   },
 };
 
-export default nextConfig;
+export default createNextIntlPlugin()(nextConfig);

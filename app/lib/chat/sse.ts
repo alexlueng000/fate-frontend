@@ -1,4 +1,4 @@
-// trySSE.ts
+import { languageHeaders } from '../../../i18n/config';
 
 /** 配额耗尽错误。前端可按 instanceof 分支显示充值引导。 */
 export class QuotaExhaustedError extends Error {
@@ -93,6 +93,7 @@ async function readSSE(
   const headers: Record<string, string> = {
     'Content-Type': 'application/json',
     Accept: 'text/event-stream',
+    ...languageHeaders(),
   };
   const token = typeof window !== 'undefined' ? localStorage.getItem('auth_token') : null;
   if (token) {
