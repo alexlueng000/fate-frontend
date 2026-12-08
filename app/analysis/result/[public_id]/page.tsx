@@ -5,8 +5,10 @@ import { Button as UiButton } from '@/app/components/ui';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import Link from 'next/link';
 import { useParams, useRouter } from 'next/navigation';
-import { ArrowRight, CheckCircle2, Loader2, RefreshCw, Save } from 'lucide-react';
+import { ArrowRight, CheckCircle2, Loader2, RefreshCw } from 'lucide-react';
 
+import { ReadingSection, overviewSentence, readingText } from '../ReadingSection';
+import styles from '../ReadingResult.module.css';
 import { bindGuestAnalysis, getGuestAnalysis, type GuestAnalysis } from '@/app/lib/api';
 import { trackEvent } from '@/app/lib/analytics/track';
 import { useUser } from '@/app/lib/auth';
@@ -22,10 +24,6 @@ type AnalysisResult = {
   current_phase?: unknown;
   suggestions?: unknown;
 };
-
-function text(value: unknown, fallback = '暂未生成'): string {
-  return typeof value === 'string' && value.trim() ? value.trim() : fallback;
-}
 
 function suggestions(value: unknown): string[] {
   if (!Array.isArray(value)) return [];
@@ -97,7 +95,6 @@ export default function GuestAnalysisResultPage() {
   const suggestionItems = useMemo(() => suggestions(result.suggestions), [result.suggestions]);
   const continuePath = `/analysis/result/${publicId}?intent=bind_continue`;
   const loginHref = `/login?redirect=${encodeURIComponent(continuePath)}`;
-  const registerHref = `/register?redirect=${encodeURIComponent(continuePath)}`;
   const hasStructuredResult = analysis?.analysis_result && Object.keys(analysis.analysis_result).length > 0;
 
   const bindAndContinue = useCallback(async () => {
@@ -146,7 +143,7 @@ export default function GuestAnalysisResultPage() {
       <main className="flex min-h-screen items-center justify-center bg-[var(--color-bg)] px-4">
         <div className="flex items-center gap-3 text-[var(--color-text-secondary)]" role="status" aria-live="polite">
           <Loader2 className="h-4 w-4 animate-spin" aria-hidden />
-          正在读取首次分析
+          正在打开这份解读
         </div>
       </main>
     );
@@ -156,7 +153,7 @@ export default function GuestAnalysisResultPage() {
     return (
       <main className="min-h-screen bg-[var(--color-bg)] px-4 py-10">
         <div className="mx-auto max-w-xl border border-[var(--color-border)] bg-[var(--color-bg-card)] p-6 shadow-[var(--shadow-md)]">
-          <h1 className="text-xl font-medium text-[var(--color-text-primary)]">结果暂时不可用</h1>
+          <h1 className="text-xl font-medium text-[var(--color-text-primary)]">这份解读暂时未能打开</h1>
           <p className="mt-3 text-sm leading-6 text-[var(--color-text-secondary)]">{error || '请稍后重试'}</p>
           <Link href="/analysis/start" className="btn btn-primary mt-6">
             重新填写
@@ -166,147 +163,58 @@ export default function GuestAnalysisResultPage() {
     );
   }
 
+  const summary = overviewSentence(result.overview);
+  const overview = readingText(result.overview);
+
   return (
-    <main className="min-h-screen bg-[var(--color-bg)] px-4 pb-12 pt-8 sm:px-6 lg:px-8 lg:pt-12">
-      <div className="mx-auto max-w-5xl">
-        <section className="border-b border-[var(--color-border)] pb-7">
-          <p className="text-sm text-[var(--color-text-muted)]">首次结果</p>
-          <h1
-            className="mt-3 max-w-3xl text-3xl font-medium leading-tight text-[var(--color-text-primary)] sm:text-4xl"
-            style={{ fontFamily: 'var(--font-display)' }}
-          >
-            {text(result.overview, '你的首次个人分析已生成')}
-          </h1>
-          <div className="mt-5 flex flex-wrap gap-2 text-sm text-[var(--color-text-secondary)]">
-            <span className="border border-[var(--color-border)] bg-[var(--color-bg-elevated)] px-3 py-2">
-              {analysis.gender === 'male' ? '男' : '女'}
-            </span>
-            <span className="border border-[var(--color-border)] bg-[var(--color-bg-elevated)] px-3 py-2">
-              {analysis.calendar_type === 'lunar' ? '农历' : '公历'} {analysis.birth_date} {analysis.birth_time.slice(0, 5)}
-            </span>
-            <span className="border border-[var(--color-border)] bg-[var(--color-bg-elevated)] px-3 py-2">
-              {analysis.birth_location}
-            </span>
+    <main className={styles.page}>
+      <div className={styles.content}>
+        <header className={styles.intro}>
+          <p className={styles.eyebrow}>写给你的一份解读</p>
+          <h1 className={styles.headline}>{summary}</h1>
+          <div className={styles.info} aria-label="本次解读使用的出生信息">
+            <span>{analysis.gender === 'male' ? '男' : '女'}</span>
+            <span>{analysis.calendar_type === 'lunar' ? '农历' : '公历'} {analysis.birth_date} {analysis.birth_time.slice(0, 5)}</span>
+            <span>{analysis.birth_location}</span>
           </div>
-          <div className="mt-6 border border-[var(--color-border)] bg-[var(--color-bg-card)] p-4">
-            <p className="text-sm leading-6 text-[var(--color-text-body)]">
-              首轮解读可以完整查看。想把它保存下来，或围绕事业、感情、财富继续追问时，再登录即可。
-            </p>
-            <div className="mt-4 flex flex-col gap-3 sm:flex-row">
-              <UiButton variant="primary"
-                type="button"
-                onClick={bindAndContinue}
-                disabled={binding}
-                className="btn btn-primary"
-              >
-                {binding ? <Loader2 className="h-4 w-4 animate-spin" aria-hidden /> : <Save className="h-4 w-4" aria-hidden />}
-                保存并继续追问
-              </UiButton>
-              {!user && (
-                <Link href={registerHref} className="btn btn-secondary">
-                  注册后保存这份分析
-                </Link>
-              )}
-            </div>
-            {bound && (
-              <p className="mt-3 flex items-center gap-2 text-sm text-[var(--color-text-secondary)]">
-                <CheckCircle2 className="h-4 w-4 text-[var(--color-primary)]" aria-hidden />
-                已保存到你的账户
-              </p>
-            )}
-            {actionError && (
-              <p className="mt-3 text-sm text-[var(--color-primary)]" role="alert">
-                {actionError}
-              </p>
-            )}
-          </div>
-        </section>
+        </header>
 
-        {fourPillars && (
-          <section className="grid grid-cols-4 border border-[var(--color-border)] bg-[var(--color-bg-card)] shadow-[var(--shadow-md)]">
+        {fourPillars && <dl className={styles.pillars} aria-label="四柱命盘">
+          {[
+            ['年柱', fourPillars.year], ['月柱', fourPillars.month],
+            ['日柱', fourPillars.day], ['时柱', fourPillars.hour],
+          ].map(([label, pillar]) => <div key={label as string} className={styles.pillar}>
+            <dt>{label as string}</dt><dd>{(pillar as string[] | undefined)?.join('') || '-'}</dd>
+          </div>)}
+        </dl>}
+
+        <div className={styles.sections}>
+          {hasStructuredResult ? <>
+            <ReadingSection title="性格底色" content={readingText(result.personality)} defaultOpen onDiscuss={bindAndContinue} busy={binding} />
+            <ReadingSection title="当前阶段提醒" content={readingText(result.current_phase)} defaultOpen onDiscuss={bindAndContinue} busy={binding}>
+              {suggestionItems.length > 0 && <ul className={styles.suggestions}>{suggestionItems.map((item, index) => <li key={index}>{item}</li>)}</ul>}
+            </ReadingSection>
             {[
-              ['年柱', fourPillars.year],
-              ['月柱', fourPillars.month],
-              ['日柱', fourPillars.day],
-              ['时柱', fourPillars.hour],
-            ].map(([label, pillar], index) => (
-              <div
-                key={label as string}
-                className={`px-2 py-5 text-center ${index > 0 ? 'border-l border-[var(--color-border)]' : ''}`}
-              >
-                <p className="text-xs text-[var(--color-text-muted)]">{label as string}</p>
-                <p
-                  className="mt-2 text-2xl font-medium text-[var(--color-text-primary)]"
-                  style={{ fontFamily: 'var(--font-display)' }}
-                >
-                  {(pillar as string[] | undefined)?.join('') || '-'}
-                </p>
-              </div>
-            ))}
-          </section>
-        )}
+              ['事业方向', result.career], ['感情关系', result.relationship], ['财富节奏', result.wealth],
+            ].map(([title, content]) => <ReadingSection key={title as string} title={title as string} content={readingText(content)} onDiscuss={bindAndContinue} busy={binding} />)}
+            {overview && overview !== summary && <ReadingSection title="关于你的整体印象" content={overview} onDiscuss={bindAndContinue} busy={binding} />}
+          </> : analysis.analysis_markdown ? <ReadingSection title="写给你的解读" content={analysis.analysis_markdown} defaultOpen onDiscuss={bindAndContinue} busy={binding} /> : <p className={styles.muted}>这份解读暂时还没有内容，请稍后再回来看看。</p>}
+        </div>
 
-        {hasStructuredResult ? (
-          <section className="mt-8 grid gap-5 lg:grid-cols-2">
-            {[
-              ['性格底色', result.personality],
-              ['事业方向', result.career],
-              ['感情关系', result.relationship],
-              ['财富节奏', result.wealth],
-            ].map(([title, content]) => (
-              <article key={title as string} className="border border-[var(--color-border)] bg-[var(--color-bg-card)] p-5 shadow-[var(--shadow-md)]">
-                <h2 className="text-base font-medium text-[var(--color-text-primary)]">{title as string}</h2>
-                <p className="mt-3 text-base leading-8 text-[var(--color-text-body)]">{text(content)}</p>
-              </article>
-            ))}
-          </section>
-        ) : analysis.analysis_markdown ? (
-          <section className="mt-8 border border-[var(--color-border)] bg-[var(--color-bg-card)] p-5 shadow-[var(--shadow-md)]">
-            <h2 className="text-base font-medium text-[var(--color-text-primary)]">首次分析</h2>
-            <div className="mt-3 whitespace-pre-wrap text-base leading-8 text-[var(--color-text-body)]">
-              {analysis.analysis_markdown}
-            </div>
-          </section>
-        ) : null}
-
-        {hasStructuredResult && (
-          <section className="mt-6 border border-[var(--color-border)] bg-[var(--color-bg-card)] p-5 shadow-[var(--shadow-md)]">
-            <h2 className="text-base font-medium text-[var(--color-text-primary)]">当前阶段提醒</h2>
-            <p className="mt-3 text-base leading-8 text-[var(--color-text-body)]">{text(result.current_phase)}</p>
-            {suggestionItems.length > 0 && (
-              <ul className="mt-5 space-y-3">
-                {suggestionItems.map((item) => (
-                  <li key={item} className="text-sm leading-6 text-[var(--color-text-secondary)]">
-                    {item}
-                  </li>
-                ))}
-              </ul>
-            )}
-          </section>
-        )}
-
-        <section className="mt-6 border border-[var(--color-border)] bg-[var(--color-bg-alt)] p-5">
-          <h2 className="text-base font-medium text-[var(--color-text-primary)]">下一步</h2>
-          <p className="mt-3 text-sm leading-7 text-[var(--color-text-body)]">
-            这份首轮解读已经完整生成。登录或注册后可以保存结果，并围绕同一张命盘继续追问，不需要重新填写出生信息。
-          </p>
-          <div className="mt-5 flex flex-col gap-3 sm:flex-row">
-            <UiButton variant="primary"
-              type="button"
-              onClick={bindAndContinue}
-              disabled={binding}
-              className="btn btn-primary"
-            >
+        <section className={styles.action} aria-labelledby="continue-reading-title">
+          <h2 id="continue-reading-title">不用从头说，我们可以接着聊。</h2>
+          <p>登录后，这份分析会被保存。之后每天的提醒和后续对话，都会基于这张命盘展开。它也会记得你关注过的事。</p>
+          <div className={styles.buttons}>
+            <UiButton variant="primary" type="button" onClick={bindAndContinue} disabled={binding} className="btn btn-primary">
               {binding ? <Loader2 className="h-4 w-4 animate-spin" aria-hidden /> : <ArrowRight className="h-4 w-4" aria-hidden />}
-              保存并继续追问
+              {binding ? '正在保存这份解读…' : user ? '保存这份解读，继续聊' : '登录后继续聊'}
             </UiButton>
-            <Link href="/analysis/start" className="btn btn-secondary">
-              <RefreshCw className="h-4 w-4" aria-hidden />
-              重新分析
-            </Link>
+            <Link href="/analysis/start" className="btn btn-secondary"><RefreshCw className="h-4 w-4" aria-hidden />重新分析</Link>
           </div>
+          {bound && <p className="flex items-center gap-2"><CheckCircle2 className="h-4 w-4 text-[var(--color-primary)]" aria-hidden />已保存到你的账户</p>}
+          {actionError && <p role="alert">{actionError}</p>}
         </section>
-
+        <p className={styles.limit}>游客每天可看一次 · 这份解读仅供参考，不替代现实判断</p>
       </div>
     </main>
   );

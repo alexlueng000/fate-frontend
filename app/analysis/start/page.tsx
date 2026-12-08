@@ -2,6 +2,8 @@
 import { Button as UiButton, Input as UiInput, Select as UiSelect } from '@/app/components/ui';
 
 
+import Image from 'next/image';
+import styles from './BirthWelcome.module.css';
 import { FormEvent, useEffect, useMemo, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { ArrowRight, CalendarDays, Loader2, MapPin, ShieldCheck } from 'lucide-react';
@@ -85,31 +87,32 @@ export default function GuestAnalysisStartPage() {
   }
 
   return (
-    <main className="min-h-screen bg-[var(--color-bg)] px-4 pb-12 pt-8 sm:px-6 lg:px-8 lg:pt-14">
-      <div className="mx-auto grid max-w-5xl gap-8 lg:grid-cols-[0.9fr_1.1fr] lg:gap-12">
-        <section className="lg:pt-6">
-          <p className="text-sm text-[var(--color-text-muted)]">首次个人分析</p>
+    <main className={styles.page}>
+      <Image src="/images/companion/watercolor.png" alt="" fill priority sizes="100vw" className={styles.backdrop} />
+      <div className={styles.layout}>
+        <section className={styles.invitation}>
+          <p className="text-sm text-[var(--color-text-muted)]">第一次见面</p>
           <h1
-            className="mt-3 max-w-xl text-3xl font-medium leading-tight text-[var(--color-text-primary)] sm:text-4xl"
+            className={styles.title}
             style={{ fontFamily: 'var(--font-display)' }}
           >
-            先看见自己，再决定要不要继续聊
+            先告诉我你的出生信息，<br />我来认识你。
           </h1>
-          <p className="mt-5 max-w-xl text-base leading-8 text-[var(--color-text-body)]">
-            不需要注册。填写出生信息后，系统会先生成一份基础命盘和首次解读。内容只作为传统文化、自我观察和娱乐参考。
+          <p className={styles.description}>
+            不用注册。填完后，会先给你一份白话解读。内容只作为自我观察的参考，不替代现实判断。
           </p>
 
-          <div className="mt-8 space-y-4 border-t border-[var(--color-border)] pt-6">
+          <div className={styles.notes}>
             <div className="flex gap-3">
               <CalendarDays className="mt-1 h-4 w-4 shrink-0 text-[var(--color-primary)]" aria-hidden />
               <p className="text-sm leading-6 text-[var(--color-text-secondary)]">
-                首次结果页会优先展示白话摘要，命盘细节放在后面。
+                首次结果会先给白话总结，命盘细节放在后面。
               </p>
             </div>
             <div className="flex gap-3">
               <ShieldCheck className="mt-1 h-4 w-4 shrink-0 text-[var(--color-primary)]" aria-hidden />
               <p className="text-sm leading-6 text-[var(--color-text-secondary)]">
-                游客每天可生成一次免费分析，登录后再保存或继续追问。
+                游客每天可看一次，登录后可保存，并继续聊。
               </p>
             </div>
           </div>
@@ -117,21 +120,21 @@ export default function GuestAnalysisStartPage() {
 
         <form
           onSubmit={handleSubmit}
-          className="border border-[var(--color-border)] bg-[var(--color-bg-card)] shadow-[var(--shadow-md)]"
+          className={styles.form}
         >
-          <div className="border-b border-[var(--color-border)] px-5 py-5 sm:px-7">
+          <div className={styles.formHeader}>
             <h2
               className="text-xl font-medium text-[var(--color-text-primary)]"
               style={{ fontFamily: 'var(--font-display)' }}
             >
-              出生信息
+              你的出生信息
             </h2>
             <p className="mt-2 text-sm leading-6 text-[var(--color-text-secondary)]">
-              时间和地点越准确，排盘参考越稳定。
+              时间和地点越准确，解读越稳。不确定也没关系。
             </p>
           </div>
 
-          <div className="space-y-6 px-5 py-6 sm:px-7">
+          <div className={styles.fields}>
             <div>
               <label htmlFor="display-name" className="mb-2 block text-sm text-[var(--color-text-secondary)]">
                 称呼
@@ -189,7 +192,7 @@ export default function GuestAnalysisStartPage() {
               </UiSelect>
             </div>
 
-            <div className="grid gap-5 sm:grid-cols-2">
+            <div className={styles.dateTime}>
               <div>
                 <label htmlFor="birth-date" className="mb-2 block text-sm text-[var(--color-text-secondary)]">
                   出生日期
@@ -282,14 +285,14 @@ export default function GuestAnalysisStartPage() {
                 </>
               ) : (
                 <>
-                  生成首次分析
+                  生成我的第一份解读
                   <ArrowRight className="h-4 w-4" aria-hidden />
                 </>
               )}
             </UiButton>
 
             <p className="text-center text-xs leading-5 text-[var(--color-text-muted)]">
-              继续追问、保存报告和跨设备查看，需要在结果页登录。
+              登录后可保存，并继续追问。
             </p>
           </div>
         </form>
