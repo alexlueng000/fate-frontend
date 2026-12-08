@@ -1,8 +1,8 @@
 
-.dashboard { min-height:100%; background:#FBF7F2; color:#3D3429; padding:48px 48px 56px; }
+.dashboard { min-height:100%; background:var(--color-bg); color:var(--color-text-primary); padding:48px 48px 56px; }
 .content { max-width:960px; margin:0 auto; }
 .heading { display:flex; align-items:flex-start; justify-content:space-between; gap:24px; margin-bottom:36px; }
-.eyebrow { margin-bottom:12px; font-size:13px; color:#8A7A6A; }
-.profile { flex-shrink:0; font-size:12px; line-height:1.8; color:#8A7A6A; text-align:right; }
-.dashboard :is(a,button,input,summary):focus-visible { outline:2px solid #C17B5A; outline-offset:4px; }
+.eyebrow { margin-bottom:12px; font-size:13px; color:var(--color-text-secondary); }
+.profile { flex-shrink:0; font-size:12px; line-height:1.8; color:var(--color-text-secondary); text-align:right; }
+.dashboard :is(a,button,input,summary):focus-visible { outline:2px solid var(--color-primary); outline-offset:4px; }
 @media(max-width:767px) { .dashboard { padding:28px 20px 40px; } .heading { flex-direction:column; gap:12px; margin-bottom:24px; } .profile { text-align:left; } }

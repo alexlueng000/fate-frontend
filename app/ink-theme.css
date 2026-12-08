@@ -1,26 +1,5 @@
 /* Site-wide ink landscape theme. All routes share this canvas and these tokens. */
 :root {
-  --color-primary: #b52c20;
-  --color-primary-hover: #98271e;
-  --color-primary-active: #81231b;
-  --color-primary-dark: #a42b20;
-  --color-primary-deeper: #94251b;
-  --color-primary-glow: rgba(181,44,32,.1);
-  --color-bg: #faf7f2;
-  --color-bg-alt: #f3ece3;
-  --color-bg-deep: #ede4d8;
-  --color-bg-elevated: #fffcf8;
-  --color-bg-card: rgba(255,252,248,.94);
-  --color-bg-hover: #f2e7dc;
-  --color-text-primary: #2b2925;
-  --color-text-body: #514d47;
-  --color-text-secondary: #756c61;
-  --color-text-muted: #938779;
-  --color-text-hint: #a79a8b;
-  --color-border: #e5d9cb;
-  --color-border-strong: #d8c5b2;
-  --color-border-subtle: rgba(197,175,151,.28);
-  --color-border-accent: rgba(181,44,32,.24);
   --radius-sm: 6px;
   --radius-md: 12px;
   --radius-lg: 16px;
@@ -30,7 +9,6 @@
   --shadow-sm: 0 2px 8px rgba(83,59,36,.04);
   --shadow-md: 0 6px 24px rgba(83,59,36,.06);
   --shadow-lg: 0 12px 40px rgba(83,59,36,.1);
-  --ink-card-art: linear-gradient(90deg,rgba(255,252,248,.99) 48%,rgba(255,252,248,.66)),url('/images/ink/mountain-mist.webp');
   --ink-card-position: right bottom;
   --ink-card-size: auto, 360px auto;
 }
@@ -47,12 +25,6 @@ body { --font-display: var(--font-noto-serif-sc, "Noto Serif SC"), "Noto Serif S
   background-size: auto, cover;
   background-position: center, center;
   background-repeat: no-repeat;
-}
-/* Route roots must reveal the shared canvas, including CSS-module roots.
-   These are the only !important overrides: page canvases, not nested panels. */
-.ink-main > :where(main,article,section,div):not(.ink-preview) {
-  background-color: transparent !important;
-  background-image: none !important;
 }
 .ink-main :where(h1,h2,h3), .ui-modal-header h2 {
   font-family: var(--font-display);
@@ -87,7 +59,7 @@ body { --font-display: var(--font-noto-serif-sc, "Noto Serif SC"), "Noto Serif S
   background: #f7e8e1;
   color: var(--color-primary);
 }
-.btn-primary { background: linear-gradient(180deg,#c43826,var(--color-primary)); }
+.btn-primary { background:var(--color-primary); }
 .btn-primary:hover { background: var(--color-primary-hover); }
 .btn-secondary, .ui-button-secondary { background: rgba(255,252,248,.88); }
 .ui-button-primary, .ui-button-danger { box-shadow: 0 3px 8px rgba(181,44,32,.12); }

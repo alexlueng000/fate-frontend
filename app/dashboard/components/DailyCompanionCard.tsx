@@ -9,16 +9,16 @@ export const DEFAULT_REMINDER: TodayReminder = {
 
 export function DailyCompanionCard({ reminder, loading }: { reminder: TodayReminder | null; loading: boolean }) {
   const data = reminder ?? DEFAULT_REMINDER;
-  return <section aria-labelledby="daily-title" aria-busy={loading} className="rounded-3xl bg-[#F6F1E9] p-6 shadow-[0_12px_40px_#3D34290A] sm:p-10">
-    <div className="flex flex-wrap items-center justify-between gap-3 text-sm text-[#8A7A6A]">
+  return <section aria-labelledby="daily-title" aria-busy={loading} className="rounded-3xl bg-[var(--color-bg-alt)] p-6 shadow-[0_12px_40px_#3D34290A] sm:p-10">
+    <div className="flex flex-wrap items-center justify-between gap-3 text-sm text-[var(--color-text-secondary)]">
       <span>{loading ? '正在准备今天的提醒…' : reminder ? data.lunar_display || '今日陪伴' : '给每一天的温柔提醒'}</span>
       <span>慢慢来，也很好</span>
     </div>
     <h2 id="daily-title" className="mt-7 font-serif text-2xl sm:text-3xl">今天想对你说</h2>
-    <p className="mt-3 text-sm leading-7 text-[#8A7A6A]">关于{data.title}的小提醒</p>
+    <p className="mt-3 text-sm leading-7 text-[var(--color-text-secondary)]">关于{data.title}的小提醒</p>
     <div className="my-7 max-w-[65ch] whitespace-pre-line text-base leading-9 sm:text-lg">
       <p>{data.reminder}</p><p className="mt-2">{data.closing_sentence}</p>
     </div>
-    <div className="flex flex-wrap gap-2">{data.suitable_actions.slice(0, 3).map(tag => <span key={tag} className="rounded-full bg-[#FFFFFF] px-3 py-1.5 text-xs text-[#8A7A6A]">{tag}</span>)}</div>
+    <div className="flex flex-wrap gap-2">{data.suitable_actions.slice(0, 3).map(tag => <span key={tag} className="rounded-full bg-[var(--color-bg-elevated)] px-3 py-1.5 text-xs text-[var(--color-text-secondary)]">{tag}</span>)}</div>
   </section>;
 }

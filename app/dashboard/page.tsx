@@ -159,11 +159,11 @@ export default function DashboardPage() {
             {data.profile ? <div className="max-w-64">
               <p>{data.profile.display_info || [data.profile.birth_date, data.profile.birth_time?.slice(0, 5), data.profile.birth_location].filter(Boolean).join(' · ')}</p>
               {dayMaster && <p>日主：{dayMaster}</p>}
-              <Link href="/profile/edit?returnTo=/dashboard" className="inline-block py-3 text-[#C17B5A] hover:underline">查看与编辑档案</Link>
-            </div> : profileLoading ? <p>正在读取档案…</p> : <Link href="/profile/create" className="inline-block py-3 text-[#C17B5A] hover:underline">添一份出生档案</Link>}
+              <Link href="/profile/edit?returnTo=/dashboard" className="inline-block py-3 text-[var(--color-primary)] hover:underline">查看与编辑档案</Link>
+            </div> : profileLoading ? <p>正在读取档案…</p> : <Link href="/profile/create" className="inline-block py-3 text-[var(--color-primary)] hover:underline">添一份出生档案</Link>}
           </details>
         </header>
-        {error && <p role="status" className="mb-5 text-sm text-[#8A7A6A]">{error}，你仍可以读读今天的提醒。</p>}
+        {error && <p role="status" className="mb-5 text-sm text-[var(--color-text-secondary)]">{error}，你仍可以读读今天的提醒。</p>}
         <DailyCompanionCard reminder={todayReminder} loading={reminderLoading} />
         <FeedbackBar reminder={todayReminder} />
         <NextSteps latest={latest} loading={historyLoading} hasProfile={!!data.profile} />

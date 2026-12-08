@@ -1,0 +1,45 @@
+/* Shared brand palette. Keep page components on these semantic tokens. */
+:root {
+  --color-primary: #C17B5A;
+  --color-primary-hover: #C17B5A;
+  --color-primary-active: #C17B5A;
+  --color-primary-dark: #C17B5A;
+  --color-primary-deeper: #C17B5A;
+  --color-primary-glow: #C17B5A20;
+  --color-bg: #FBF7F2;
+  --color-bg-alt: #F6F1E9;
+  --color-bg-deep: #F6F1E9;
+  --color-bg-elevated: #FFFFFF;
+  --color-bg-card: #FFFFFF;
+  --color-bg-hover: #F6F1E9;
+  --color-text-primary: #3D3429;
+  --color-text-body: #3D3429;
+  --color-text-secondary: #7A6E63;
+  --color-text-muted: #7A6E63;
+  --color-text-hint: #7A6E63;
+  --color-text-inverse: #FFFFFF;
+  --color-border: #E8E0D5;
+  --color-border-strong: #E8E0D5;
+  --color-border-subtle: #E8E0D5;
+  --color-border-accent: #C17B5A;
+  --ink-card-art: none;
+}
+
+.btn-primary, .ui-button-primary { background:var(--color-primary); color:var(--color-text-inverse); }
+.btn-primary:hover, .ui-button-primary:hover:not(:disabled) { background:var(--color-primary); box-shadow:0 5px 18px var(--color-primary-glow); }
+.btn-secondary, .ui-button-secondary { background:transparent; border:1px solid var(--color-primary); color:var(--color-primary); }
+.btn-secondary:hover, .ui-button-secondary:hover:not(:disabled) { background:var(--color-bg-hover); }
+.btn, .ui-button { min-height:44px; }
+.ink-main, .ink-main[data-area=admin] { background:var(--color-bg); }
+.ink-site-header, .ink-bottom-nav { background:var(--color-bg-elevated); }
+.ink-site-footer { background:var(--color-bg); padding-bottom:max(32px,env(safe-area-inset-bottom)); }
+.ink-site-footer nav { flex-wrap:wrap; justify-content:center; gap:8px 24px; }
+.ink-site-footer a { display:inline-flex; align-items:center; min-height:44px; }
+.ink-site-footer a:hover { color:var(--color-primary); }
+.ui-input, .input, .reading-composer, .reading-tools .reading-pill,
+.report-directory, .report-chapter-body, .liuyao-form textarea,
+.ink-main[data-area=admin] table { background:var(--color-bg-elevated); }
+.ui-dialog.ui-dialog, .consult-drawer, .liuyao-entry>div,
+.consult-reading-section:nth-of-type(even) { background:var(--color-bg-elevated); }
+.reading-header { background:var(--color-bg); }
+.consult-evidence, .reading-mark, .ink-icon-medallion, .report-chapter-number { background:var(--color-bg-alt); border-color:var(--color-border); }

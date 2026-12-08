@@ -49,7 +49,7 @@ function LayoutBody({ children }: { children: ReactNode }) {
   ) || (isLoggedIn && (pathname === '/liuyao' || pathname.startsWith('/liuyao/')));
 
   return (
-    <div ref={chatShellRef} className={`ink-app flex flex-col h-dvh ${['/dashboard', '/panel'].includes(pathname) ? 'daily-companion-theme' : ''} ${pathname === '/panel' ? 'companion-shell' : ''}`}>
+    <div ref={chatShellRef} className={`ink-app flex flex-col h-dvh ${pathname === '/panel' ? 'companion-shell' : ''}`}>
       <DisclaimerModal
         open={showDisclaimer}
         onAccept={handleAcceptDisclaimer}
