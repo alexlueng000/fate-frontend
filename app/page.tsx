@@ -1,5 +1,6 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
+import Image from 'next/image';
 import Footer from '@/app/components/Footer';
 import AuthGate from '@/app/components/landing/AuthGate';
 import { PrimaryCta, SecondaryCta } from '@/app/components/landing/LandingCtas';
@@ -51,7 +52,7 @@ function StructuredData() {
 export default function LandingPage() {
   return <main className={styles.home}>
     <StructuredData /><AuthGate />
-    <section className={styles.hero}><div className={styles.heroInner}>
+    <section className={styles.hero}><Image src="/images/companion/lake.png" alt="" fill priority sizes="100vw" className={styles.heroArt} /><div className={styles.heroInner}>
       <div>
         <p className={styles.eyebrow}>易凡文化 · 每天一点陪伴</p>
         <h1 className={styles.title}><span>有人记得你是谁，</span><span>也记得你最近在经历什么。</span></h1>
@@ -63,12 +64,15 @@ export default function LandingPage() {
 
     <DailyReminderPreview />
 
-    <section className={styles.section} aria-labelledby="companion-heading">
+    <section className={`${styles.section} ${styles.companionSection}`} aria-labelledby="companion-heading">
+      <div className={styles.companionArt}><Image src="/images/companion/window.png" alt="暖光洒进窗边，一位女子安静望向远山" fill sizes="(max-width: 767px) 100vw, 44vw" /></div>
+      <div className={styles.companionCopy}>
       <header className={styles.sectionHead}><h2 id="companion-heading">不是算一次就结束。</h2></header>
       <div className={styles.companionship}>
         <div><h3><span>01</span>先认识自己</h3><p>输入出生信息，建立你的命盘档案。它会记住你的日主与倾向，而不是每次从零开始。</p></div>
         <div><h3><span>02</span>每天一句轻提醒</h3><p>基于你的命盘和当天的能量，给你一句具体、不制造焦虑的话。可以回它一句，也可以直接关掉。</p></div>
         <div><h3><span>03</span>想聊就聊</h3><p>无论是报告里的某一段，还是最近正在经历的事，它都能接上之前的对话。不替你做决定，只帮你把念头理清楚。</p></div>
+      </div>
       </div>
     </section>
 
@@ -110,7 +114,7 @@ export default function LandingPage() {
       ].map(([question, answer]) => <details key={question} className={styles.faq}><summary>{question}</summary><p>{answer}</p></details>)}
       <p className={styles.note}><Link href="/privacy" className="underline underline-offset-4">隐私政策</Link> · <Link href="/pricing" className="underline underline-offset-4">套餐与额度</Link> · <Link href="/faq" className="underline underline-offset-4">更多常见问题</Link></p>
     </section>
-    <section className={styles.final}><h2>从你最关心的一个问题开始。</h2><div className={styles.actions}><PrimaryCta entry="final_cta">开始认识自己</PrimaryCta><SecondaryCta entry="final_cta" event="home_liuyao_cta_click" href="/liuyao" className={styles.secondary}>问一件具体的事</SecondaryCta></div><p className={styles.note}>AI 生成解读 · 传统文化参考 · 不替代现实判断</p></section>
+    <section className={styles.final}><Image src="/images/companion/landscape.png" alt="" fill sizes="100vw" className={styles.finalArt} /><div className={styles.finalInner}><h2>从你最关心的一个问题开始。</h2><div className={styles.actions}><PrimaryCta entry="final_cta">开始认识自己</PrimaryCta><SecondaryCta entry="final_cta" event="home_liuyao_cta_click" href="/liuyao" className={styles.secondary}>问一件具体的事</SecondaryCta></div><p className={styles.note}>AI 生成解读 · 传统文化参考 · 不替代现实判断</p></div></section>
     <Footer />
   </main>;
 }

@@ -1,4 +1,5 @@
 import Link from 'next/link';
+import Image from 'next/image';
 import styles from './Homepage.module.css';
 
 const theme = '先理清楚，再慢慢决定';
@@ -11,6 +12,7 @@ export default function DailyReminderPreview() {
     q: `今天的主题：${theme}。\n今日提醒：${reminder}\n想结合我的情况，聊聊这段提醒。`,
   });
   return <section className={styles.dailyPreview} aria-labelledby="daily-example-title">
+    <Image src="/images/companion/watercolor.png" alt="" fill sizes="(max-width: 767px) 100vw, 1040px" className={styles.dailyArt} />
     <div>
       <h2 id="daily-example-title">今日提醒 · 示例</h2>
       <p>{reminder}</p>
