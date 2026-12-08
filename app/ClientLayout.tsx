@@ -2,6 +2,7 @@
 
 import { ReactNode, useEffect, useState, useRef } from 'react';
 import { usePathname } from 'next/navigation';
+import { useChatViewport } from './lib/chat/useChatViewport';
 import Header from './components/Header';
 import { LOCAL_PREVIEW } from './lib/local-preview/config';
 import PreviewBanner from './lib/local-preview/PreviewBanner';
@@ -16,6 +17,7 @@ function LayoutBody({ children }: { children: ReactNode }) {
   const [showDisclaimer, setShowDisclaimer] = useState(false);
   const fetchAttempted = useRef(false);
   const pathname = usePathname();
+  const chatShellRef = useChatViewport(pathname === '/panel');
   const isLoggedIn = Boolean(user) || Boolean(getAuthToken());
 
   // 检查用户认证（只执行一次）
@@ -47,7 +49,7 @@ function LayoutBody({ children }: { children: ReactNode }) {
   ) || (isLoggedIn && (pathname === '/liuyao' || pathname.startsWith('/liuyao/')));
 
   return (
-    <div className="ink-app flex flex-col h-dvh">
+    <div ref={chatShellRef} className={`ink-app flex flex-col h-dvh ${['/dashboard', '/panel'].includes(pathname) ? 'daily-companion-theme' : ''} ${pathname === '/panel' ? 'companion-shell' : ''}`}>
       <DisclaimerModal
         open={showDisclaimer}
         onAccept={handleAcceptDisclaimer}
@@ -57,7 +59,7 @@ function LayoutBody({ children }: { children: ReactNode }) {
       <Header />
 
       {/* Header 下方区域：侧边栏 + 主内容 */}
-      <div className="flex flex-1 overflow-hidden mt-16">
+      <div className="app-workspace flex min-h-0 flex-1 overflow-hidden mt-16">
         {/* 桌面端：左侧功能导航 */}
         {showFunctionNav && <SideNav />}
 
@@ -70,7 +72,7 @@ function LayoutBody({ children }: { children: ReactNode }) {
 
       {/* 移动端：底部功能导航 */}
       {showFunctionNav && (
-        <div className="sm:hidden">
+        <div className="app-mobile-nav sm:hidden">
           <BottomNav />
         </div>
       )}

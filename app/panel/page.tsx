@@ -8,10 +8,12 @@ import { ReadingLink } from '@/app/components/consultation/ReadingLink';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import { MoreVertical, FileText, Edit3, Trash2, ArrowUp, Sparkles, ArrowUpRight } from 'lucide-react';
+import { MoreVertical, FileText, Edit3, Trash2, ArrowUp } from 'lucide-react';
 
 import Markdown from '@/app/components/Markdown';
 import { MessageList } from '@/app/components/chat/MessageList';
+import { DailyContextQuote, readDailyContext, type DailyChatContext } from '@/app/components/chat/DailyContextQuote';
+import './companion.css';
 import { InputArea } from '@/app/components/chat/InputArea';
 import { ContextDrawer } from '@/app/components/consultation/primitives';
 import { ReviewNotes } from '@/app/components/consultation/ReviewNotes';
@@ -119,6 +121,7 @@ export default function PanelPage() {
   const [conversationId, setConversationId] = useState<string | null>(null);
   const [msgs, setMsgs] = useState<Msg[]>([]);
   const hasDiscussion = msgs.some(m => m.role === 'user' || (m.role === 'assistant' && m.meta?.kind !== 'intro'));
+  const [dailyContext, setDailyContext] = useState<DailyChatContext | null>(null);
   const [input, setInput] = useState('');
   const [loading, setLoading] = useState(false);
   const [booting, setBooting] = useState(false);
@@ -157,11 +160,13 @@ export default function PanelPage() {
 
   useEffect(() => {
     const params = new URLSearchParams(window.location.search);
-    const initialQuestion = params.get('q');
+    const context = readDailyContext(params);
+    setDailyContext(context);
+    const initialQuestion = params.get('q') || (context ? `今天的主题：${context.theme}。\n今日提醒：${context.reminder}\n想结合我的情况，聊聊这段提醒。` : '');
     if (initialQuestion) {
       setInput(initialQuestion);
       trackEvent('panel_prefill_question', {
-        payload: { source: 'report', length: initialQuestion.length },
+        payload: { source: context ? 'daily_companion' : 'report', length: initialQuestion.length },
       });
     }
     const task = params.get('task');
@@ -470,6 +475,7 @@ export default function PanelPage() {
   }, [booting, conversationId, loading, taskContext, me?.id, turn.blocked, turn.busy]);
 
   const onKeyDown = (ev: React.KeyboardEvent<HTMLTextAreaElement>) => {
+    if (window.matchMedia('(max-width: 767px)').matches) return;
     if (ev.key === 'Enter' && !ev.shiftKey) { ev.preventDefault(); if (canSend) void send(); }
   };
 
@@ -537,6 +543,7 @@ export default function PanelPage() {
       setConversationId(cid);
       savedChartRef.current = null; setSavedChart(null); setProfileChanged(false);
       setTaskContext(null);
+      setDailyContext(null);
       pendingAutoPromptRef.current = '';
       setInput('');
       setMsgs([introMsg]);
@@ -640,13 +647,13 @@ export default function PanelPage() {
 
 
   return (
-    <div className="reading-workspace reading-panel min-h-0 flex-1 flex flex-col">
+    <div className="reading-workspace reading-panel companion-panel min-h-0 flex-1 flex flex-col">
 
       <header className="reading-header">
         <div className="reading-header-inner">
           <div className="min-w-0 flex-1">
-            <p className="consult-eyebrow">{taskContext?.taskType === 'career' ? '八字对话 · 起始话题：事业' : '八字对话 · 事业、感情、财运都可以聊'}</p>
-            <h1 className="font-serif text-xl sm:text-2xl leading-relaxed">{taskContext?.title || '从你在意的一件事开始'}</h1>
+            <p className="consult-eyebrow">{taskContext?.taskType === 'career' ? '接着聊聊事业' : '留一点空间，慢慢说'}</p>
+            <h1 className="font-serif text-xl sm:text-2xl leading-relaxed">{taskContext?.title || '我们接着聊'}</h1>
           </div>
           <div className="reading-tools">
             <ContextDrawer title="命盘与背景" description="查看本次解读使用的档案、排盘说明与现实背景。" trigger={<UiButton variant="plain" className="reading-pill">命盘与背景</UiButton>}>
@@ -663,8 +670,8 @@ export default function PanelPage() {
               <Link className="reading-pill mt-5 inline-flex" href="/profile/edit?returnTo=/panel">编辑出生档案</Link>
               <ReadingLink conversationId={conversationId} />
             </ContextDrawer>
-            <QuotaBar type="chat" refreshKey={quotaRefreshKey} compact />
-            <UiButton variant="plain" type="button" className="reading-pill inline-flex items-center gap-1.5"
+            <div className="companion-quota"><QuotaBar type="chat" refreshKey={quotaRefreshKey} compact /></div>
+            <UiButton variant="plain" type="button" className="reading-pill companion-clear inline-flex items-center gap-1.5"
               disabled={booting || !conversationId || loading || turn.busy || turn.blocked}
               onClick={() => { setShowMenu(false); setClearDialogOpen(true); }}>
               <Trash2 size={14} aria-hidden />清空对话
@@ -675,19 +682,19 @@ export default function PanelPage() {
             </div>
           </div>
         </div>
+        {dailyContext && <DailyContextQuote context={dailyContext} />}
       </header>
 
       {/* Messages — flex-1, MessageList owns the scroll */}
       <div className="relative flex min-h-0 flex-1">
         {!hasDiscussion ? <div className="reading-welcome" ref={scrollRef}>
           <div className="reading-welcome-inner">
-            <span className="reading-mark"><Sparkles size={25} strokeWidth={1.3} /></span>
-            <p className="consult-eyebrow mt-6">给自己一点思考的空间</p>
-            <h2 className="font-serif text-3xl sm:text-4xl leading-snug">最近，有什么事<span className="text-[var(--color-primary)]">放在心上</span>？</h2>
-            <p className="reading-welcome-copy">可以从一个困惑、一段关系，或一个新的选择聊起。结合你的命盘，我们一起整理思路，找到可以尝试的下一步。</p>
-            <Link href="/career" className="reading-career-card"><span><span className="block font-serif text-xl">把事业问题想清楚</span><span className="mt-2 block text-sm text-[var(--color-text-secondary)]">职业方向、工作瓶颈，或一个正在犹豫的机会</span></span><ArrowUpRight size={22} /></Link>
-            <p className="mb-3 mt-7 text-xs text-[var(--color-text-muted)]">也可以从这里聊起</p>
-            <div className="reading-topics">{quickButtons.slice(0, 4).map(button => <UiButton variant="plain" className="reading-pill" key={button.label} disabled={!canUseQuick} onClick={() => sendQuick(button.label, button.prompt)}>{button.label}</UiButton>)}</div>
+            <p className="consult-eyebrow">不用组织好语言，一两句话也可以</p>
+            <h2 className="font-serif text-3xl sm:text-4xl leading-snug">想继续聊上次的事，<br className="hidden md:block" />还是有新的情况想说？</h2>
+            <p className="reading-welcome-copy">可以说说今天发生的一件小事，也可以回到还没聊完的话题。不急着找到答案，我们一起理一理。</p>
+            <Link href="/history" className="companion-history">找回上次的对话 <span aria-hidden="true">↗</span></Link>
+            <p className="mb-3 mt-7 text-xs text-[var(--color-text-muted)]">如果一时不知道从哪说起</p>
+            <div className="reading-topics">{quickButtons.slice(0, 3).map(button => <UiButton variant="plain" className="reading-pill" key={button.label} disabled={!canUseQuick} onClick={() => sendQuick(button.label, button.prompt)}>{/事业|工作|职业/.test(button.label) ? '聊聊最近的工作' : /感情|婚|恋/.test(button.label) ? '想聊聊一段关系' : /财|钱/.test(button.label) ? '聊聊最近的收支' : button.label}</UiButton>)}</div>
           </div>
         </div> : <MessageList
           conversationId={conversationId}
@@ -721,16 +728,20 @@ export default function PanelPage() {
       {err && !turn.error && !turn.notice && <div role="alert" className="flex-shrink-0 px-4 pb-2 text-sm text-[var(--color-primary-deeper)]">{err}</div>}
       <div className="px-4 pb-2"><TurnRecovery {...turn} /></div>
       <footer className="reading-footer">
+        {(dailyContext || msgs.some(message => message.role === 'user')) && <div className="companion-recent" aria-label="当前对话线索">
+          <span>{dailyContext ? '今天的线索' : '你刚才提到'}</span>
+          <p>{dailyContext?.theme || [...msgs].reverse().find(message => message.role === 'user')?.content}</p>
+        </div>}
         <div className="reading-composer">
           <InputArea value={input} onChange={turn.onInputChange} onKeyDown={onKeyDown}
             canSend={canSend} sending={loading} disabled={booting || !conversationId || (turn.busy && !loading)}
             onSend={send} onRegenerate={regenerate}
             onStop={turn.stop}
-            showRegenerate={false} showClear={false}
-            placeholder='继续聊当前问题，或换个话题：感情、财运、人际…' />
-          <div className="reading-composer-meta"><span>八字对话 · 可自由切换话题</span><span>Enter 发送 · Shift+Enter 换行</span></div>
+            showRegenerate={false} showClear={false} allowEnterToSend={false} maxRows={4}
+            placeholder={dailyContext ? '这段提醒，让你想到了什么？' : '说说现在的情况，一两句话也可以…'} />
+          <div className="reading-composer-meta"><span>可以接着聊，也可以换个话题</span><span>Enter 发送 · Shift+Enter 换行</span></div>
         </div>
-        <p className="mt-2 text-center text-[11px] text-[var(--color-text-muted)]">传统文化视角与现实思考参考，决定由你做出。</p>
+        <p className="companion-disclaimer mt-2 text-center text-[11px] text-[var(--color-text-muted)]">传统文化视角与现实思考参考，决定由你做出。</p>
       </footer>
 
       <QuotaExhaustedDialog

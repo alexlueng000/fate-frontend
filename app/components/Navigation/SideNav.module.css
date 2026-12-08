@@ -1,16 +1,18 @@
-.inkSidebar {
-  width: 180px;
-  background-color:var(--color-bg-elevated);background-image:linear-gradient(rgba(255,252,248,.8),rgba(255,252,248,.35)),url('/images/ink/bamboo.webp');background-position:left bottom;background-size:auto,auto 60%;background-repeat:no-repeat;
-}
+
+.inkSidebar { width:180px; background:#FBF7F2; color:#3D3429; --color-primary:#C17B5A; --color-bg-elevated:#FBF7F2; --color-bg-hover:#F6F1E9; --color-border:#DCC9B7; --color-text-secondary:#8A7A6A; }
 .collapsed { width:56px; }
-.primary { flex:0 0 auto;order:0; }
-.secondary { margin-top:auto;order:2;border-color:var(--color-border-subtle); }
-.inkSidebar nav a { min-height:66px;border-radius:16px; }
-.inkSidebar nav a span:last-child { font-family:var(--font-display);font-size:14px;line-height:1.4; }
-.inkSidebar nav a[aria-current=page] { background:#f6e5df;color:var(--color-primary); }
-.motto { display:flex;flex:1;order:1;align-items:center;justify-content:center;gap:12px;padding:28px 12px;min-height:100px;font:14px/1.9 var(--font-display);color:var(--color-text-secondary); }
-.motto span { writing-mode:vertical-rl;letter-spacing:.18em; }
+.primary { flex:0 0 auto; order:0; }
+.secondary { padding:4px 8px 12px; }
+.inkSidebar nav a { min-height:60px; border-radius:16px; color:#8A7A6A; }
+.inkSidebar nav a span:last-child { font-size:14px; line-height:1.4; }
+.inkSidebar nav a:hover { background:#F6F1E9; color:#3D3429; }
+.inkSidebar nav a:active { background:#DCC9B7; }
+.inkSidebar nav a[aria-current=page] { background:#F6F1E9; color:#C17B5A; }
+.more { margin-top:auto; order:2; max-height:50vh; overflow:auto; }
+.more summary { display:flex; align-items:center; justify-content:center; gap:8px; cursor:pointer; min-height:48px; margin:8px; border-radius:12px; color:#8A7A6A; font-size:13px; }
+.more summary:hover { background:#F6F1E9; }
+.more summary:focus-visible { outline:2px solid #C17B5A; }
+.motto { display:flex; flex:1; order:1; align-items:center; justify-content:center; gap:12px; padding:28px 12px; min-height:100px; font:14px/1.9 var(--font-display); color:#8A7A6A; }
+.motto span { writing-mode:vertical-rl; letter-spacing:.18em; }
 .motto span:nth-child(2) { padding-top:18px; }
-.motto i { writing-mode:vertical-rl;font-style:normal;font-size:11px;color:var(--color-primary);border:1px solid currentColor;border-radius:3px;padding:3px 0;height:fit-content; }
 @media(max-width:1023px) { .inkSidebar{width:92px}.collapsed{width:56px}.motto{display:none} }
-@media(max-height:780px) { .motto{padding-block:16px;font-size:12px}.inkSidebar nav a{min-height:58px} }

@@ -2,15 +2,7 @@
 
 import { useEffect, useMemo, useState } from 'react';
 import Link from 'next/link';
-import {
-  ArrowRight,
-  BookOpen,
-  CircleHelp,
-  Dices,
-  History,
-  Loader2,
-  MessageSquare,
-} from 'lucide-react';
+import { Loader2 } from 'lucide-react';
 
 import styles from './Dashboard.module.css';
 
@@ -24,12 +16,10 @@ import {
   type HistoryType,
 } from '@/app/lib/history/api';
 import { trackEvent } from '@/app/lib/analytics/track';
-import {
-  TodayReminderCard,
-  type TodayReminder,
-} from './components/TodayReminderCard';
-import { ContinueLastCard } from './components/ContinueLastCard';
-import { RecentRecords } from './components/RecentRecords';
+import type { TodayReminder } from './components/TodayReminderCard';
+import { DailyCompanionCard } from './components/DailyCompanionCard';
+import { FeedbackBar } from './components/FeedbackBar';
+import { NextSteps } from './components/NextSteps';
 
 type Profile = {
   id: number;
@@ -47,29 +37,6 @@ type DashboardData = {
   liuyaoItems: ConversationListItem[];
 };
 
-const NEW_ANALYSIS_ENTRIES = [
-  {
-    title: '把事业问题想清楚',
-    description: '从职业方向或具体机会开始，整理背景、分析依据和下一步行动。',
-    cta: '说说我的问题',
-    href: '/career',
-    icon: MessageSquare,
-  },
-  {
-    title: '八字长期趋势',
-    description: '适合看长期方向、性格优势、事业路径、关系模式和阶段运势。',
-    cta: '开始八字分析',
-    href: '/panel',
-    icon: MessageSquare,
-  },
-  {
-    title: '六爻具体问题',
-    description: '适合判断一个具体事项：要不要合作、能不能成、是否继续、对方态度如何。',
-    cta: '起一卦',
-    href: '/liuyao',
-    icon: Dices,
-  },
-];
 
 function latestConversation(data: DashboardData): { item: ConversationListItem; type: HistoryType } | null {
   const candidates = [
@@ -96,7 +63,7 @@ function LoadingView() {
       <div className="mx-auto flex min-h-[55vh] max-w-6xl items-center justify-center">
         <div className="flex items-center gap-2 text-sm text-[var(--color-text-secondary)]">
           <Loader2 className="h-4 w-4 animate-spin" />
-          正在整理命理首页
+          正在准备今天的陪伴
         </div>
       </div>
     </main>
@@ -109,6 +76,7 @@ export default function DashboardPage() {
   const [profileLoading, setProfileLoading] = useState(false);
   const [historyLoading, setHistoryLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [reminderLoading, setReminderLoading] = useState(true);
   const [todayReminder, setTodayReminder] = useState<TodayReminder | null>(null);
 
   useEffect(() => {
@@ -145,7 +113,7 @@ export default function DashboardPage() {
         })
         .catch(() => {
           if (alive) setTodayReminder(null);
-        });
+        }).finally(() => { if (alive) setReminderLoading(false); });
 
       setHistoryLoading(true);
       Promise.all([
@@ -174,119 +142,32 @@ export default function DashboardPage() {
 
   const latest = useMemo(() => latestConversation(data), [data]);
   const dayMaster = getDayMaster(data.profile);
-  const recentItems = useMemo(
-    () => [
-      ...data.baziItems.map((item) => ({ item, type: 'bazi' as const })),
-      ...data.liuyaoItems.map((item) => ({ item, type: 'liuyao' as const })),
-    ].sort((a, b) => new Date(b.item.updated_at).getTime() - new Date(a.item.updated_at).getTime()).slice(0, 5),
-    [data.baziItems, data.liuyaoItems],
-  );
+
 
   if (routeLoading) return <LoadingView />;
 
   return (
-    <main className={styles.dashboard}>
+    <div className={styles.dashboard}>
       <div className={styles.content}>
         <header className={styles.heading}>
-          <div className={styles.intro}>
-            <p className={styles.eyebrow}>今日命理概览</p>
-            <h1 className="font-serif">
-              回到你的问题，而不是重新开始<span>。</span>
-            </h1>
-            <p className={styles.description}>
-              八字看长期趋势，六爻看具体事项。这里先帮你接上当前最重要的一步。
-            </p>
+          <div>
+            <p className={styles.eyebrow}>留一点时间，给今天的自己</p>
+            <h1 className="font-serif text-3xl sm:text-4xl">今日 · 静观其变</h1>
           </div>
-          <div className={styles.profile}>
-            {data.profile?.display_info || data.profile?.birth_location ? (
-              <>
-                <div>{data.profile.display_info || data.profile.birth_location}</div>
-                {dayMaster && <div>日主：{dayMaster}</div>}
-              </>
-            ) : profileLoading ? (
-              <div>正在读取你的默认档案</div>
-            ) : (
-              <Link href="/profile/create" className="text-[var(--color-primary)] hover:underline">
-                生成第一张命盘
-              </Link>
-            )}
-          </div>
+          <details className={styles.profile}>
+            <summary className="min-h-11 cursor-pointer py-3">你的出生信息</summary>
+            {data.profile ? <div className="max-w-64">
+              <p>{data.profile.display_info || [data.profile.birth_date, data.profile.birth_time?.slice(0, 5), data.profile.birth_location].filter(Boolean).join(' · ')}</p>
+              {dayMaster && <p>日主：{dayMaster}</p>}
+              <Link href="/profile/edit?returnTo=/dashboard" className="inline-block py-3 text-[#C17B5A] hover:underline">查看与编辑档案</Link>
+            </div> : profileLoading ? <p>正在读取档案…</p> : <Link href="/profile/create" className="inline-block py-3 text-[#C17B5A] hover:underline">添一份出生档案</Link>}
+          </details>
         </header>
-
-        {error && (
-          <div className="mb-5 border border-[var(--color-primary)]/25 bg-[var(--color-primary)]/5 px-4 py-3 text-sm text-[var(--color-primary-deeper)]">
-            {error}
-          </div>
-        )}
-
-        <div className={`mb-5 ${styles.reminder}`}>
-          <TodayReminderCard reminder={todayReminder} />
-        </div>
-
-        <section className="grid gap-4">
-          <div className={styles.continue}><ContinueLastCard latest={latest} loading={historyLoading} /></div>
-
-          <div className={styles.entries}>
-            {NEW_ANALYSIS_ENTRIES.slice(1).map(({ title, description, cta, href, icon: Icon }) => {
-              const targetHref = href === '/panel' && !data.profile ? '/profile/create' : href;
-              const targetCta = href === '/panel' && !data.profile ? '生成命盘并查看报告' : cta;
-              return (
-              <Link
-                key={title}
-                href={targetHref}
-                className={`group ${styles.entry} focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-[rgba(181,68,52,0.12)]`}
-              >
-                <div className="flex items-start justify-between gap-4">
-                  <div className="min-w-0">
-                    <p className="text-xs font-medium tracking-[0.04em] text-[var(--color-text-muted)]">新开分析</p>
-                    <h2 className="mt-2 font-serif text-xl font-medium leading-snug text-[var(--color-text-primary)]">
-                      {title}
-                    </h2>
-                  </div>
-                  <Icon className="h-5 w-5 shrink-0 text-[var(--color-text-muted)]" strokeWidth={1.6} />
-                </div>
-                <p className="mt-3 text-[15px] leading-7 text-[var(--color-text-body)]">{description}</p>
-                <span className="mt-5 inline-flex min-h-11 w-fit items-center justify-center gap-2 rounded-[3px] border border-[var(--color-border-strong)] bg-[var(--color-bg-card)] px-4 text-sm font-medium text-[var(--color-primary)] transition-colors group-hover:bg-[var(--color-bg)]">
-                  {targetCta}
-                  <ArrowRight className="h-4 w-4" strokeWidth={1.6} />
-                </span>
-              </Link>
-              );
-            })}
-          </div>
-        </section>
-
-        <div className={`mt-5 ${styles.career}`}>
-          <p>关注事业与选择？从一个具体问题，梳理职业方向与下一步行动。</p>
-          <Link href="/career">把事业问题想清楚 <ArrowRight size={16} /></Link>
-        </div>
-
-        <RecentRecords items={recentItems} loading={historyLoading} />
-
-        <section className="mt-4 grid gap-3 sm:grid-cols-3">
-          <Link
-            href="/report"
-            className="flex min-h-14 items-center gap-3 border border-[var(--color-border)] bg-[var(--color-bg-elevated)] px-4 text-sm font-medium text-[var(--color-text-primary)] transition-colors hover:bg-[var(--color-bg-hover)] focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-[rgba(181,68,52,0.12)]"
-          >
-            <BookOpen className="h-4 w-4 text-[var(--color-text-muted)]" strokeWidth={1.6} />
-            查看命理报告
-          </Link>
-          <Link
-            href="/history"
-            className="flex min-h-14 items-center gap-3 border border-[var(--color-border)] bg-[var(--color-bg-elevated)] px-4 text-sm font-medium text-[var(--color-text-primary)] transition-colors hover:bg-[var(--color-bg-hover)] focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-[rgba(181,68,52,0.12)]"
-          >
-            <History className="h-4 w-4 text-[var(--color-text-muted)]" strokeWidth={1.6} />
-            查看全部记录
-          </Link>
-          <Link
-            href="/faq"
-            className="flex min-h-14 items-center gap-3 border border-[var(--color-border)] bg-[var(--color-bg-elevated)] px-4 text-sm font-medium text-[var(--color-text-primary)] transition-colors hover:bg-[var(--color-bg-hover)] focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-[rgba(181,68,52,0.12)]"
-          >
-            <CircleHelp className="h-4 w-4 text-[var(--color-text-muted)]" strokeWidth={1.6} />
-            常见问题
-          </Link>
-        </section>
+        {error && <p role="status" className="mb-5 text-sm text-[#8A7A6A]">{error}，你仍可以读读今天的提醒。</p>}
+        <DailyCompanionCard reminder={todayReminder} loading={reminderLoading} />
+        <FeedbackBar reminder={todayReminder} />
+        <NextSteps latest={latest} loading={historyLoading} hasProfile={!!data.profile} />
       </div>
-    </main>
+    </div>
   );
 }

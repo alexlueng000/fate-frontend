@@ -44,7 +44,7 @@ export default function SideNav() {
         ))}
       </nav>
 
-      <nav aria-label="辅助导航" className={`flex flex-col gap-1 border-t border-[var(--color-border)] p-3 ${styles.secondary}`}>
+      <details className={styles.more}><summary aria-label="更多功能" title="更多功能">···<span className={collapsed ? "sr-only" : ""}>更多</span></summary><nav aria-label="辅助导航" className={`flex flex-col gap-1 border-t border-[var(--color-border)] p-3 ${styles.secondary}`}>
         {SECONDARY_NAV.map(({ href, Icon, longLabel }) => (
           <NavLink
             key={href}
@@ -58,7 +58,9 @@ export default function SideNav() {
         ))}
       </nav>
 
-      {!collapsed && <div className={styles.motto} aria-hidden="true"><span>知命而行</span><span>顺势而为</span><i>易凡</i></div>}
+      </details>
+
+      {!collapsed && <div className={styles.motto} aria-hidden="true"><span>慢慢来</span><span>也很好</span></div>}
 
       <UiButton variant="plain"
         type="button"
