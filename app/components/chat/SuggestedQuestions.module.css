@@ -1,0 +1,104 @@
+.suggestions {
+  margin-top: 24px;
+}
+
+.label {
+  margin-bottom: 12px;
+  color: var(--color-text-secondary);
+  font-size: 13px;
+  line-height: 1.6;
+}
+
+.list {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 10px;
+}
+
+.question {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  width: 100%;
+  min-width: 0;
+  min-height: 48px;
+  padding: 13px 16px;
+  border: 1px solid var(--color-border);
+  border-radius: 4px;
+  background: var(--color-bg-elevated);
+  color: var(--color-text-primary);
+  box-shadow: none;
+  font-size: 14px;
+  font-weight: 400;
+  line-height: 1.75;
+  text-align: left;
+  white-space: normal;
+  cursor: pointer;
+  animation: question-appear 260ms ease-out backwards;
+  transition: background-color 180ms ease-out, border-color 180ms ease-out,
+    transform 180ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+@keyframes question-appear {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+.question span {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.arrow {
+  flex-shrink: 0;
+  color: var(--color-primary);
+  transition: transform 180ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+@media (hover: hover) {
+  .question:hover:not(:disabled) {
+    background: var(--color-bg-alt);
+    border-color: var(--color-primary);
+    transform: translateY(-2px);
+  }
+
+  .question:hover:not(:disabled) .arrow {
+    transform: translate(2px, -2px);
+  }
+}
+
+.question:focus-visible {
+  outline: 2px solid var(--color-primary);
+  outline-offset: 3px;
+}
+
+.question:active:not(:disabled) {
+  background: var(--color-bg-hover);
+  transform: translateY(0) scale(0.99);
+}
+
+.question:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+@media (min-width: 768px) {
+  .list {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .question,
+  .arrow {
+    animation: none;
+    transition: none;
+  }
+
+  .question:hover:not(:disabled),
+  .question:active:not(:disabled),
+  .question:hover:not(:disabled) .arrow {
+    transform: none;
+  }
+}

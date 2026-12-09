@@ -4,6 +4,8 @@ import { Button as UiButton, Input as UiInput, Modal as UiModal, Textarea as UiT
 
 import { useEffect, useMemo, useState } from 'react';
 import { useRouter } from 'next/navigation';
+import Link from 'next/link';
+import { ArrowLeft } from 'lucide-react';
 import { api } from '@/app/lib/api'; // ← 调整为你的实际路径
 
 type Me = { id: number; username?: string; is_admin?: boolean };
@@ -262,7 +264,14 @@ export default function SystemPromptPage() {
     <main className="prompt-config-page min-h-screen bg-[var(--color-bg)] text-neutral-800">
       {/* 顶部工具条 */}
       <header className="sticky top-20 z-10 backdrop-blur bg-[var(--color-bg)]/80 border-b border-[var(--color-border)]">
-        <div className="max-w-6xl mx-auto px-4 py-3 flex items-center gap-3">
+        <div className="max-w-6xl mx-auto px-4 py-3 flex flex-wrap items-center gap-3">
+          <Link
+            href="/admin"
+            className="inline-flex min-h-11 shrink-0 items-center gap-2 rounded-lg border border-[var(--color-border)] px-3 text-sm text-[var(--color-text-primary)] transition-colors hover:bg-[var(--color-bg-hover)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--color-primary)]"
+          >
+            <ArrowLeft className="h-4 w-4" aria-hidden="true" />
+            返回管理后台
+          </Link>
           <h1 className="text-xl md:text-2xl font-bold text-[var(--color-primary)]">系统提示词</h1>
           <span className="text-sm text-[var(--color-text-primary)]">Key: {cfgKey} · v{version}</span>
           <span className="ml-auto text-sm text-[var(--color-text-primary)]">管理员：{me?.username ?? me?.id}</span>

@@ -1,0 +1,47 @@
+.about {
+  --color-bg: #FBF7F2;
+  --color-bg-alt: #F3EAE1;
+  --color-bg-card: #F8F0E8;
+  --color-primary: #C17B5A;
+  --color-primary-hover: #A66547;
+  --color-primary-active: #93583F;
+  --color-text-primary: #3D3429;
+  --color-text-body: #3D3429;
+  --color-text-secondary: #7A6E63;
+  --color-text-muted: #7A6E63;
+  --color-border: #E6D8CC;
+  background: var(--color-bg);
+  color: var(--color-text-primary);
+}
+
+.about :global(.btn) {
+  min-height: 48px;
+  white-space: normal;
+  text-align: center;
+}
+
+.about :global(.btn-primary) {
+  color: #3D3429;
+}
+
+.about :global(.btn-primary:hover) {
+  color: #FBF7F2;
+}
+
+.about :global(.btn-secondary) {
+  color: #3D3429;
+}
+
+.about a:focus-visible {
+  outline: 2px solid #3D3429;
+  outline-offset: 4px;
+}
+
+.about address a {
+  min-height: 44px;
+  overflow-wrap: anywhere;
+}
+
+.about address svg {
+  flex-shrink: 0;
+}

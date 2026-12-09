@@ -2,9 +2,9 @@
 import { Button as UiButton } from '@/app/components/ui';
 
 
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { ThumbsUp, ThumbsDown } from 'lucide-react';
-import { submitRating, type RatingReason } from '@/app/lib/chat/rating';
+import { getRating, submitRating, type RatingReason } from '@/app/lib/chat/rating';
 import { DownvoteReasonModal } from './DownvoteReasonModal';
 
 interface Props {
@@ -18,17 +18,37 @@ export function MessageRating({ messageId, userRating, paipanData, onRated }: Pr
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
 
-  const currentRating = userRating?.ratingType;
+  const [savedRating, setSavedRating] = useState(userRating);
+  const [error, setError] = useState('');
+  const [isLoading, setIsLoading] = useState(true);
+  const currentRating = savedRating?.ratingType;
+
+  useEffect(() => {
+    let active = true;
+    getRating(messageId).then(data => {
+      if (!active) return;
+      const rating = data.user_rating;
+      setSavedRating(rating && (rating.rating_type === 'up' || rating.rating_type === 'down')
+        ? { ratingType: rating.rating_type, reason: rating.reason } : undefined);
+    }).catch(() => {
+      if (active) setError('暂时无法读取评价状态，可以重新提交。');
+    }).finally(() => { if (active) setIsLoading(false); });
+    return () => { active = false; };
+  }, [messageId]);
 
   const handleUpvote = async () => {
+    if (isSubmitting || isLoading || currentRating === 'up') return;
+    setError('');
     // 如果已经点赞，取消点赞（通过提交相同评价来更新，或者可以添加取消逻辑）
     // 这里简化处理：点击即提交/更新评价
     setIsSubmitting(true);
     try {
       await submitRating(messageId, 'up');
+      setSavedRating({ ratingType: 'up' });
       onRated({ ratingType: 'up' });
     } catch (error) {
       console.error('点赞失败:', error);
+      setError('点赞未保存，请稍后重试。');
     } finally {
       setIsSubmitting(false);
     }
@@ -38,8 +58,9 @@ export function MessageRating({ messageId, userRating, paipanData, onRated }: Pr
     setIsSubmitting(true);
     try {
       await submitRating(messageId, 'down', reason, paipanData, customReason);
+      setSavedRating({ ratingType: 'down', reason: customReason || reason });
+      setError('');
       onRated({ ratingType: 'down', reason: customReason || reason });
-      setIsModalOpen(false);
     } catch (error) {
       console.error('点踩失败:', error);
       throw error;  // 重新抛出错误，让 Modal 处理
@@ -60,9 +81,10 @@ export function MessageRating({ messageId, userRating, paipanData, onRated }: Pr
     <>
       <div className="flex items-center gap-1">
         {/* 点赞按钮 */}
-        <UiButton variant="icon"
+        <UiButton variant="plain"
           onClick={handleUpvote}
-          disabled={isSubmitting || currentRating === 'down'}
+          disabled={isSubmitting || isLoading || currentRating === 'down'}
+          aria-pressed={currentRating === 'up'}
           className={`p-1.5 rounded-lg transition-all ${
             currentRating === 'up'
               ? 'text-[var(--color-gold)] bg-[var(--color-gold)]/20 shadow-sm'
@@ -77,7 +99,8 @@ export function MessageRating({ messageId, userRating, paipanData, onRated }: Pr
         {/* 点踩按钮 */}
         <UiButton variant="plain"
           onClick={handleDownvoteClick}
-          disabled={isSubmitting || currentRating === 'up' || currentRating === 'down'}
+          disabled={isSubmitting || isLoading || currentRating === 'up' || currentRating === 'down'}
+          aria-pressed={currentRating === 'down'}
           className={`p-1.5 rounded-lg transition-all ${
             currentRating === 'down'
               ? 'text-[var(--color-primary)] bg-[var(--color-primary)]/20 shadow-sm'
@@ -89,6 +112,9 @@ export function MessageRating({ messageId, userRating, paipanData, onRated }: Pr
           <ThumbsDown className={`w-4 h-4 ${currentRating === 'down' ? 'fill-current' : ''}`} />
         </UiButton>
       </div>
+      <span role="status" className="text-xs text-[var(--color-text-secondary)]">
+        {error || (isSubmitting ? '正在保存…' : currentRating === 'up' ? '已点赞' : currentRating === 'down' ? '已反馈' : '')}
+      </span>
 
       {/* 点踩原因弹窗 */}
       <DownvoteReasonModal

@@ -7,57 +7,60 @@ import {
   Sparkles,
 } from "lucide-react";
 import Footer from "@/app/components/Footer";
+import styles from "./about.module.css";
 
 const BELIEFS = [
   "提供参考，不替你下结论",
-  "以白话解释传统文化",
+  "用白话解释，不制造焦虑",
+  "记得你说过的事，而不是每次从零开始",
   "保护你的个人资料与使用记录",
 ] as const;
 
 export default function AboutPage() {
   return (
-    <main className="min-h-full pt-8" style={{ background: "var(--color-bg)" }}>
-      <section className="px-6 pt-16 pb-14 md:pt-24 md:pb-20">
+    <main className={`${styles.about} min-h-full pt-8`}>
+      <section className="px-5 pt-10 pb-10 sm:px-6 md:pt-20 md:pb-16">
         <div className="mx-auto grid max-w-6xl gap-12 lg:grid-cols-[0.92fr_1.08fr] lg:items-end">
           <div className="space-y-6">
             <p className="text-[0.75rem] uppercase tracking-[0.14em] text-[var(--color-text-muted)]">
-              About Yifan
+              关于易凡 · 每天一点陪伴
             </p>
             <h1
-              className="max-w-3xl text-[2rem] leading-[1.22] font-medium text-[var(--color-text-primary)] md:text-[3rem] lg:text-[3.5rem]"
+              className="max-w-3xl text-[1.875rem] leading-[1.45] font-medium text-[var(--color-text-primary)] md:text-[2.5rem] lg:text-[2.75rem]"
               style={{ fontFamily: "var(--font-display)" }}
             >
-              让传统文化，
-              <span className="block text-[var(--color-primary)]">成为理解自己的另一种方法。</span>
+              我们想做的，
+              <span className="block">是一个能长期相处的命理助手。</span>
             </h1>
+            <p className="text-base leading-[1.9] text-[var(--color-text-secondary)] md:text-lg">
+              用八字看你的底色，用六爻看一件具体的事。
+              <span className="block">它记得你是谁，也记得你最近在经历什么。</span>
+            </p>
           </div>
 
           <div className="space-y-6 border-t border-[var(--color-border)] pt-6 lg:border-t-0 lg:border-l lg:pt-0 lg:pl-10">
             <p className="text-[1rem] leading-[1.8] text-[var(--color-text-body)] md:text-[1.0625rem]">
-              易凡文化是一款基于中国传统文化与 AI 技术的智能解读平台。我们关注八字、六爻、情绪记录等内容在当代生活里的表达方式，希望把它们从神秘化、营销化和过度断言里拿出来，变成一种更安静、更清晰的自我理解工具。
+              易凡基于传统文化与 AI，帮你把复杂的命理概念转成更容易理解的语言。
             </p>
-            <p className="text-[0.9375rem] leading-[1.8] text-[var(--color-text-secondary)]">
-              在产品中，AI 主要承担资料整理、结构化生成和术语解释的工作。它会把传统文化中的复杂概念转译成更容易阅读的语言，帮助你从性格特质、生活节奏、关系模式和具体问题中，看见一些平时容易被忽略的线索。
-            </p>
-            <p className="text-[0.9375rem] leading-[1.8] text-[var(--color-text-secondary)]">
-              我们不希望用“注定”“必然”这类词替用户下判断。易凡文化提供的是参考视角，不是人生裁决；最终的选择、行动与生活方向，始终应该回到你自己的经验、理性和现实处境中。
+            <p className="text-base leading-[1.9] text-[var(--color-text-secondary)]">
+              它不替你做决定，只提供参考视角。每天一句轻提醒，想聊的时候可以接着之前的对话继续。
             </p>
           </div>
         </div>
       </section>
 
-      <section className="px-6 py-16 md:py-24">
+      <section className="px-5 py-12 sm:px-6 md:py-20">
         <div className="mx-auto grid max-w-6xl gap-10 lg:grid-cols-[1fr_0.9fr]">
           <div className="space-y-8">
             <header className="space-y-3">
               <p className="text-[0.6875rem] uppercase tracking-[0.12em] text-[var(--color-text-muted)]">
-                Principles
+                我们的原则
               </p>
               <h2
                 className="text-[1.75rem] leading-[1.3] font-medium text-[var(--color-text-primary)] md:text-[2.25rem]"
                 style={{ fontFamily: "var(--font-display)" }}
               >
-                我们相信，好的解读应该让人更自由。
+                我们相信，好的陪伴应该让人更自由。
               </h2>
             </header>
 
@@ -71,7 +74,7 @@ export default function AboutPage() {
                     {String(idx + 1).padStart(2, "0")}
                   </span>
                   <span
-                    className="text-[1.125rem] font-medium text-[var(--color-text-primary)]"
+                    className="text-base leading-[1.8] font-medium text-[var(--color-text-primary)] md:text-[1.125rem]"
                     style={{ fontFamily: "var(--font-display)" }}
                   >
                     {item}
@@ -81,7 +84,7 @@ export default function AboutPage() {
             </ol>
           </div>
 
-          <aside className="border border-[var(--color-border)] bg-[var(--color-bg-card)] p-6 md:p-8">
+          <aside className="self-start rounded border border-[var(--color-border)] bg-[var(--color-bg-card)] p-6 md:p-8">
             <div className="mb-6 flex h-10 w-10 items-center justify-center border border-[var(--color-border)] bg-[var(--color-bg)]">
               <ShieldCheck className="h-5 w-5 text-[var(--color-primary)]" aria-hidden="true" />
             </div>
@@ -91,17 +94,17 @@ export default function AboutPage() {
             >
               内容边界
             </h2>
-            <p className="mt-4 text-[0.9375rem] leading-[1.8] text-[var(--color-text-body)]">
+            <p className="mt-4 text-base leading-[1.8] text-[var(--color-text-body)]">
               本平台内容由 AI 基于传统文化资料生成，仅供文化研究、娱乐与个人参考，不构成医疗、投资、法律或其他专业建议。
             </p>
-            <p className="mt-4 text-[0.875rem] leading-[1.7] text-[var(--color-text-secondary)]">
+            <p className="mt-4 text-base leading-[1.8] text-[var(--color-text-secondary)]">
               如果你正面对疾病、财务、法律或重大心理压力，请优先寻求对应领域的专业帮助。
             </p>
           </aside>
         </div>
       </section>
 
-      <section className="px-6 py-16 md:py-20" style={{ background: "var(--color-bg-alt)" }}>
+      <section className="px-5 py-12 sm:px-6 md:py-20" style={{ background: "var(--color-bg-alt)" }}>
         <div className="mx-auto grid max-w-6xl gap-8 lg:grid-cols-[0.8fr_1fr] lg:items-center">
           <div className="space-y-4">
             <div className="flex h-10 w-10 items-center justify-center border border-[var(--color-border)] bg-[var(--color-bg-card)]">
@@ -113,13 +116,13 @@ export default function AboutPage() {
             >
               从一次个人分析开始。
             </h2>
-            <p className="max-w-xl text-[0.9375rem] leading-[1.8] text-[var(--color-text-secondary)]">
-              先填写出生信息，获得一份关于个人特质、生活节奏和当前主题的传统文化参考。
+            <p className="max-w-xl text-base leading-[1.8] text-[var(--color-text-secondary)]">
+              先建立你的命盘，看看它怎么理解你。
             </p>
           </div>
 
           <div className="space-y-5 lg:justify-self-end">
-            <div className="flex flex-wrap gap-3">
+            <div className="flex flex-col gap-3 sm:flex-row sm:flex-wrap">
               <Link href="/register" className="btn btn-primary group">
                 免费生成个人分析
                 <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-0.5" aria-hidden="true" />

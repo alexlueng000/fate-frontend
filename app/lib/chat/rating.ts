@@ -1,5 +1,5 @@
 // lib/chat/rating.ts
-import { api, postJSON } from '@/app/lib/api';
+import { api, authHeaders, postJSON } from '@/app/lib/api';
 import type { Paipan } from './types';
 
 export type { Paipan } from './types';
@@ -62,7 +62,8 @@ export async function submitRating(
 
   return postJSON<MessageRatingOkResp>(
     api(`/chat/messages/${messageId}/rating`),
-    body
+    body,
+    { headers: authHeaders() }
   );
 }
 
@@ -72,6 +73,8 @@ export async function submitRating(
  */
 export async function getRating(messageId: number): Promise<UserRatingResp> {
   const r = await fetch(api(`/chat/messages/${messageId}/rating`), {
+    headers: authHeaders(),
+    cache: 'no-store',
     credentials: 'include',
   });
 
@@ -87,9 +90,9 @@ export async function getRating(messageId: number): Promise<UserRatingResp> {
  * 点踩原因选项配置
  */
 export const DOWNVOTE_REASONS: Array<{ value: RatingReason; label: string; description: string }> = [
-  { value: 'inaccurate', label: '内容不准确', description: '解读与命盘信息不符' },
-  { value: 'irrelevant', label: '内容不相关', description: '未回答我的问题' },
-  { value: 'unclear', label: '表述不清晰', description: '内容难以理解' },
-  { value: 'inappropriate', label: '内容不合适', description: '包含不当内容' },
-  { value: 'other', label: '其他', description: '' },
+  { value: 'inaccurate', label: '和我的情况不太一样', description: '有些理解偏了，或信息不准确' },
+  { value: 'irrelevant', label: '还没聊到我在意的地方', description: '我想问的事，没有得到回应' },
+  { value: 'unclear', label: '有些地方没听明白', description: '希望少一点术语，说得更清楚些' },
+  { value: 'inappropriate', label: '有些话让我不太舒服', description: '语气或内容让我感到不安、有压力' },
+  { value: 'other', label: '还有些话想告诉小易', description: '用自己的话说说就好' },
 ];

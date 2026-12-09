@@ -702,7 +702,10 @@ export default function PanelPage() {
           scrollRef={scrollRef}
           messages={msgs.filter(m => m.meta?.kind !== 'intro')}
           Markdown={Markdown}
-          onRated={handleRated}
+          onRated={(index, rating) => {
+            const message = msgs.filter(m => m.meta?.kind !== 'intro')[index];
+            if (message) handleRated(msgs.indexOf(message), rating);
+          }}
           onSimplify={handleSimplify}
           onSimplifyToggle={handleSimplifyToggle}
           onQuestionClick={handleQuestionClick}

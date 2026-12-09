@@ -1,13 +1,9 @@
 'use client';
-import { Button as UiButton } from '@/app/components/ui';
 
 import { Msg, Paipan } from '@/app/lib/chat/types';
 import { ComponentType, ReactNode } from 'react';
 import Image from 'next/image';
-import { Loader2, RotateCcw } from 'lucide-react';
 import { MessageRating } from './MessageRating';
-import { SimplifyButton } from './SimplifyButton';
-import { SimplifyPanel } from './SimplifyPanel';
 import { SuggestedQuestions } from './SuggestedQuestions';
 import { parseSuggestedQuestions } from '@/app/lib/chat/parser';
 import { WaitingResponse } from './WaitingResponse';
@@ -22,11 +18,7 @@ export function MessageList({
   Markdown,
   paipanData,
   onRated,
-  onSimplify,
-  onSimplifyToggle,
   onQuestionClick,
-  onRegenerate,
-  regenerating,
   loading,
   emptyText = '正在准备中…',
   emptyTitle,
@@ -156,29 +148,9 @@ export function MessageList({
               {isAssistant && !m.streaming && !isIntro && (
                 <div className="flex justify-end items-center gap-1 mt-1 flex-wrap">
                   {i === reportMessageIndex && /^\d+$/.test(savedConversationId) && <Link href={`/reports/${savedConversationId}`} className="reading-pill mr-auto">查看完整报告</Link>}
-                  {onRegenerate && i === lastRegenerableIdx && (
-                    <UiButton variant="icon"
-                      type="button"
-                      onClick={onRegenerate}
-                      disabled={loading || regenerating}
-                      className="inline-flex items-center gap-1 px-2 py-1.5 rounded-lg text-xs text-[var(--color-text-muted)] hover:text-[var(--color-text-secondary)] hover:bg-[var(--color-bg-hover)] disabled:opacity-40 disabled:cursor-not-allowed transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-primary)]/24"
-                      title={regenerating ? '正在重新解读' : '重新解读这条回复'}
-                      aria-label={regenerating ? '正在重新解读' : '重新解读这条回复'}
-                    >
-                      {regenerating
-                        ? <Loader2 className="w-3.5 h-3.5 animate-spin" />
-                        : <RotateCcw className="w-3.5 h-3.5" />}
-                      <span>{regenerating ? '重新解读中…' : '重新解读'}</span>
-                    </UiButton>
-                  )}
-                  {onSimplify && <SimplifyButton
-                    status={m.simplify?.status ?? 'idle'}
-                    expanded={m.simplify?.expanded ?? false}
-                    onRequest={() => onSimplify?.(i)}
-                    onToggle={() => onSimplifyToggle?.(i)}
-                  />}
                   {m.meta?.messageId && (
                     <MessageRating
+                      key={m.meta.messageId}
                       messageId={m.meta.messageId}
                       userRating={m.userRating}
                       paipanData={paipanData}
@@ -186,17 +158,6 @@ export function MessageList({
                     />
                   )}
                 </div>
-              )}
-
-              {/* 白话版面板 */}
-              {isAssistant && !isIntro && m.simplify && (
-                <SimplifyPanel
-                  status={m.simplify.status}
-                  content={m.simplify.content}
-                  expanded={m.simplify.expanded}
-                  error={m.simplify.error}
-                  Markdown={Markdown}
-                />
               )}
 
               {/* 推荐问题 */}

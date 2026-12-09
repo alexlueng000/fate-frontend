@@ -7,6 +7,9 @@ import { useRouter } from 'next/navigation';
 import { useRouteGuard } from '@/app/lib/useRouteGuard';
 import { api } from '@/app/lib/api';
 import { getAuthToken } from '@/app/lib/auth';
+import Link from 'next/link';
+import { historyApi, type ConversationListItem } from '@/app/lib/history/api';
+import styles from './profile.module.css';
 
 interface UserProfile {
   id: number;
@@ -17,6 +20,7 @@ interface UserProfile {
   birth_time: string;
   birth_location: string;
   bazi_chart: {
+    mingpan?: { four_pillars?: Partial<Record<'year' | 'month' | 'day' | 'hour', string[]>> };
     four_pillars?: {
       year?: string[];
       month?: string[];
@@ -36,6 +40,16 @@ export default function ViewProfilePage() {
   const [profile, setProfile] = useState<UserProfile | null>(null);
   const [fetching, setFetching] = useState(true);
   const [error, setError] = useState<string | null>(null);
+  const [recent, setRecent] = useState<ConversationListItem[]>([]);
+
+  useEffect(() => {
+    if (loading) return;
+    const controller = new AbortController();
+    historyApi.list('bazi', 0, 2, '', controller.signal)
+      .then(data => { if (!controller.signal.aborted) setRecent(data.items); })
+      .catch(() => { /* Optional history must not block the profile. */ });
+    return () => controller.abort();
+  }, [loading]);
 
   useEffect(() => {
     if (loading) return;
@@ -95,12 +109,13 @@ export default function ViewProfilePage() {
     );
   }
 
+  const pillars = profile.bazi_chart?.mingpan?.four_pillars ?? profile.bazi_chart?.four_pillars;
   return (
-    <main className="reading-workspace min-h-full px-4 py-8 sm:p-10">
+    <main className={`${styles.page} min-h-full px-4 py-8 sm:p-10`}>
       <div className="mx-auto w-full max-w-3xl">
         {/* Header */}
         <div className="mb-8 flex flex-wrap items-center justify-between gap-4">
-          <h1 className="font-serif text-3xl font-medium text-[var(--color-text-primary)]">我的命盘</h1>
+          <div><p className="mb-2 text-sm text-[var(--color-text-secondary)]">关于你，从这里慢慢了解</p><h1 className="font-serif text-3xl font-medium text-[var(--color-text-primary)]">我的命盘</h1><p className="mt-3 text-sm leading-7 text-[var(--color-text-secondary)]">你的出生资料、命盘与聊过的话，都可以从这里找回。</p></div>
           <div className="flex flex-wrap gap-2">
             <UiButton variant="plain"
               onClick={() => router.push('/profile/edit?returnTo=/profile/view')}
@@ -112,15 +127,15 @@ export default function ViewProfilePage() {
               onClick={() => router.push('/chat')}
               className="px-5 py-2.5 rounded-xl bg-[var(--color-primary)] text-white hover:bg-[#8c2b2b] transition-colors font-medium"
             >
-              开始咨询
+              继续聊
             </UiButton>
           </div>
         </div>
 
         {/* 基本信息 */}
-        <div className="bg-[var(--color-bg-elevated)] rounded-3xl border border-[var(--color-border)] p-5 sm:p-8 mb-6">
+        <div className="bg-[var(--color-bg-elevated)] rounded border border-[var(--color-border)] p-5 sm:p-6 mb-5">
           <h2 className="font-serif text-xl font-medium text-[var(--color-text-primary)] mb-6">基本信息</h2>
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
+          <div className="grid grid-cols-2 sm:grid-cols-3 gap-5">
             <InfoItem label="性别" value={profile.gender === 'male' ? '男' : '女'} />
             <InfoItem label="历法类型" value={profile.calendar_type === 'solar' ? '公历' : '农历'} />
             <InfoItem label="出生日期" value={String(profile.birth_date)} />
@@ -130,27 +145,33 @@ export default function ViewProfilePage() {
         </div>
 
         {/* 八字命盘 */}
-        {profile.bazi_chart?.four_pillars && (
-          <div className="bg-[var(--color-bg-elevated)] rounded-3xl border border-[var(--color-border)] p-5 sm:p-8">
-            <h2 className="font-serif text-xl font-medium text-[var(--color-text-primary)] mb-6">八字命盘</h2>
-            <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
-              <BaziPillar label="年柱" chars={profile.bazi_chart.four_pillars.year ?? []} />
-              <BaziPillar label="月柱" chars={profile.bazi_chart.four_pillars.month ?? []} />
-              <BaziPillar label="日柱" chars={profile.bazi_chart.four_pillars.day ?? []} />
-              <BaziPillar label="时柱" chars={profile.bazi_chart.four_pillars.hour ?? []} />
+          <section className="bg-[var(--color-bg-elevated)] rounded border border-[var(--color-border)] p-5 sm:p-6">
+            <h2 className="font-serif text-xl font-medium text-[var(--color-text-primary)] mb-5">命盘摘要</h2>
+            {pillars ? <div className="grid grid-cols-4 gap-2 sm:gap-4">
+              <BaziPillar label="年柱" chars={pillars.year ?? []} />
+              <BaziPillar label="月柱" chars={pillars.month ?? []} />
+              <BaziPillar label="日柱" chars={pillars.day ?? []} />
+              <BaziPillar label="时柱" chars={pillars.hour ?? []} />
+            </div> : <p className="text-sm text-[var(--color-text-secondary)]">这份档案还没有保存四柱信息，可以先核对出生资料。</p>}
+            <div className="mt-5">
+              <p className="text-sm text-[var(--color-text-secondary)] leading-7">命盘提供一个理解自己的视角。想知道这些字和你有什么关系，可以读读报告，也可以接着问小易。</p>
             </div>
-            <div className="mt-6 p-4 rounded-xl bg-[var(--color-bg-alt)] border border-[var(--color-border)]">
-              <p className="text-sm text-neutral-600 leading-relaxed">
-                八字命盘是根据您的出生时间计算得出，代表了您的先天命理格局。
-                您可以在聊天中询问关于命盘的详细解读。
-              </p>
-            </div>
-          </div>
-        )}
+          </section>
+
+        <section className={styles.report}>
+          <div><h2>完整命理报告</h2><p>查看详细的性格、事业、感情与阶段分析</p><p className={styles.caption}>把解读放回生活里，看看哪些地方与你的经历相呼应。</p></div>
+          <Link href="/report" className={styles.link}>查看报告 ↗</Link>
+        </section>
+
+        {recent.length > 0 && <section className={styles.recent}>
+          <header><h2>最近对话</h2><Link href="/history">查看全部 ↗</Link></header>
+          <p className={styles.caption}>不必每次从头说起，找到上次的话题，接着聊。</p>
+          <ul>{recent.map(item => <li key={item.id}><Link href={`/chat?conv_id=${item.id}`}><span><strong>{item.digest?.custom_title || item.digest?.title || item.title || '上次的对话'}</strong><small>{item.digest?.question || item.last_user_message || '回到这段对话，看看上次聊到了哪里。'}</small></span><span className={styles.continue}>继续聊 ↗</span></Link></li>)}</ul>
+        </section>}
 
         {/* 更新时间 */}
         <div className="mt-6 text-center text-sm text-neutral-500">
-          最后更新：{new Date(profile.updated_at).toLocaleString('zh-CN')}
+          资料更新于 {new Date(profile.updated_at).toLocaleDateString('zh-CN', { timeZone: 'Asia/Shanghai' })} · 传统文化参考，不替代现实判断
         </div>
       </div>
     </main>
@@ -168,8 +189,8 @@ function InfoItem({
 }) {
   return (
     <div className={className}>
-      <div className="text-sm text-neutral-500 mb-1">{label}</div>
-      <div className="text-base font-medium text-neutral-900">{value}</div>
+      <div className="text-sm text-[var(--color-text-secondary)] mb-1">{label}</div>
+      <div className="text-base font-medium text-[var(--color-text-primary)] break-words">{value}</div>
     </div>
   );
 }
@@ -180,9 +201,9 @@ function BaziPillar({ label, chars }: { label: string; chars: string[] }) {
   return (
     <div className="text-center">
       <div className="text-sm text-neutral-500 mb-3">{label}</div>
-      <div className="bg-gradient-to-b from-[var(--color-primary)]/10 to-[var(--color-primary)]/5 rounded-2xl border-2 border-[var(--color-primary)]/20 p-4">
-        <div className="text-2xl font-bold text-[var(--color-primary)] mb-1">{heavenly ?? '—'}</div>
-        <div className="text-2xl font-bold text-[var(--color-primary)]">{earthly ?? '—'}</div>
+      <div className="bg-[var(--color-bg-alt)] rounded py-4 px-1">
+        <div className="text-3xl font-serif text-[var(--color-text-primary)] mb-3">{heavenly ?? '—'}</div>
+        <div className="text-3xl font-serif text-[var(--color-text-primary)]">{earthly ?? '—'}</div>
       </div>
     </div>
   );
