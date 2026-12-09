@@ -1,8 +1,10 @@
 'use client';
 
 import { Msg, Paipan } from '@/app/lib/chat/types';
-import { ComponentType, ReactNode } from 'react';
+import { ComponentType, ReactNode, useState } from 'react';
 import Image from 'next/image';
+import { UserRound } from 'lucide-react';
+import { useUser } from '@/app/lib/auth';
 import { MessageRating } from './MessageRating';
 import { SuggestedQuestions } from './SuggestedQuestions';
 import { parseSuggestedQuestions } from '@/app/lib/chat/parser';
@@ -45,6 +47,9 @@ export function MessageList({
   containerClassName?: string;
   conversationId?: string | number | null;
 }) {
+  const { user } = useUser();
+  const [failedAvatarUrl, setFailedAvatarUrl] = useState<string | null>(null);
+  const userAvatarUrl = user?.avatar_url;
   const baseClass = containerClassName ?? 'rounded-xl border border-[var(--color-border)] bg-[var(--color-bg-elevated)]';
   const savedConversationId = String(conversationId ?? '').replace(/^(bazi_conv_|liuyao_conv_|conv_)/, '');
   const reportMessageIndex = messages.findIndex(message => {
@@ -112,6 +117,16 @@ export function MessageList({
 
         return (
           <div key={i} className={`flex gap-2 sm:gap-3 ${isAssistant ? '' : 'flex-row-reverse'}`}>
+            <div className="flex h-8 w-8 shrink-0 items-center justify-center overflow-hidden rounded-full border border-[var(--color-border)] bg-[var(--color-bg-alt)] text-[var(--color-text-muted)] sm:h-10 sm:w-10">
+              {isAssistant ? (
+                <Image src="/images/yifan-assistant-avatar.webp" alt="一帆命理助手" width={40} height={40} className="h-full w-full object-cover" />
+              ) : userAvatarUrl && userAvatarUrl !== failedAvatarUrl ? (
+                // Account avatars can use external hosts; load them without image optimization.
+                <Image src={userAvatarUrl} alt="我的头像" width={40} height={40} unoptimized className="h-full w-full object-cover" onError={() => setFailedAvatarUrl(userAvatarUrl)} />
+              ) : (
+                <UserRound className="h-5 w-5" role="img" aria-label="我的头像" />
+              )}
+            </div>
             {/* Message Bubble */}
             <div className="flex flex-col min-w-0 flex-1">
               <div
