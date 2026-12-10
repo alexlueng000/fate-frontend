@@ -1,7 +1,7 @@
 .page {
   --color-bg: #FBF7F2;
   --color-bg-alt: #F6F1E9;
-  --color-bg-elevated: #FFFFFF;
+  --color-bg-elevated: #FFFCF7;
   --color-primary: #C17B5A;
   --color-text-primary: #3D3429;
   --color-text-secondary: #7A6E63;
@@ -19,7 +19,7 @@
 .caption { color:#7A6E63; font-size:14px; line-height:1.9; margin-top:10px; }
 .link { display:inline-flex; min-height:46px; align-items:center; justify-content:center; padding:10px 18px; border:1px solid #CDB5A3; border-radius:4px; font-size:14px; }
 .link:hover { background:#FBF7F2; }
-.recent { background:#FFFFFF; }
+.recent { background:var(--color-bg-elevated); }
 .recent header { display:flex; align-items:center; justify-content:space-between; gap:16px; }
 .recent header a { display:inline-flex; align-items:center; min-height:44px; font-size:14px; }
 .recent ul { list-style:none; padding:0; margin-top:14px; }
@@ -31,3 +31,33 @@
 .recent li a:hover strong { text-decoration:underline; text-underline-offset:4px; }
 .continue { flex-shrink:0; font-size:13px; }
 @media(max-width:480px) { .report,.recent { padding:20px; } .link { width:100%; } .recent li a { align-items:flex-start; flex-direction:column; gap:10px; } }
+
+.content { width:100%; max-width:1040px; min-width:0; margin:auto; }
+.hero { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:28px; min-height:240px; padding:36px; margin-bottom:24px; border:1px solid var(--color-border); border-radius:4px; background:linear-gradient(90deg,rgba(251,247,242,.96),rgba(251,247,242,.72) 58%,rgba(251,247,242,.12)),url('/images/companion/landscape.png') center 64% / cover; }
+.hero > div:first-child { max-width:480px; }
+.hero button { border-radius:4px; }
+.pillar { display:flex; flex-direction:column; gap:14px; padding:18px 4px; border-top:1px solid var(--color-border); }
+.pillar[data-day="true"] { border-color:var(--color-primary); background:var(--color-bg-alt); }
+.pillar small { display:block; margin-top:5px; color:var(--color-text-secondary); font-size:12px; }
+.details { margin-top:20px; min-width:0; }
+.details table { min-width:540px; }
+.report { background:linear-gradient(90deg,rgba(246,241,233,.96) 20%,rgba(246,241,233,.87) 65%,rgba(246,241,233,.4)),url('/images/ink/plum-landscape.webp') center / cover; }
+.dayun { margin-top:28px; padding:24px 0; border-top:1px solid var(--color-border); border-bottom:1px solid var(--color-border); min-width:0; }
+.dayun header { display:flex; align-items:center; justify-content:space-between; gap:12px; }
+.dayun h2 { font-family:var(--font-display); font-size:24px; }
+.scrollActions { display:flex; gap:8px; }
+.scrollActions button { width:44px; border:1px solid var(--color-border); border-radius:4px; background:var(--color-bg-elevated); cursor:pointer; }
+.dayunScroll { position:relative; overflow-x:auto; overscroll-behavior-x:contain; padding:20px 0 12px; }
+.dayunScroll:focus-visible { outline:2px solid var(--color-primary); outline-offset:3px; }
+.timeline { display:flex; flex-flow:row nowrap; width:max-content; min-width:100%; list-style:none; margin:0; padding:0; }
+.timeline li { position:relative; display:flex; flex-direction:column; align-items:center; flex:1 0 116px; gap:10px; padding:14px 8px 20px; font-size:14px; }
+.timeline li::before { content:''; position:absolute; top:55px; left:0; right:0; height:1px; background:var(--color-border); }
+.timeline li[aria-current="step"] { background:var(--color-bg-alt); border-radius:4px; }
+.phase { font-size:12px; color:var(--color-text-secondary); height:18px; }
+.timeline li[aria-current="step"] .phase { color:var(--color-primary); font-weight:600; }
+.dot { z-index:1; width:9px; height:9px; margin:9px 0; border:1px solid var(--color-border); border-radius:50%; background:var(--color-bg); }
+.timeline li[aria-current="step"] .dot { background:var(--color-primary); border-color:var(--color-primary); }
+.dayunPillar { font-family:var(--font-display); font-size:28px; font-weight:500; letter-spacing:.12em; }
+.years { margin-top:6px; font-variant-numeric:tabular-nums; font-size:13px; }
+.timeline small { color:var(--color-text-secondary); }
+@media(max-width:600px) { .hero { padding:24px 20px; min-height:260px; background-position:center,65% center; } .dayun { padding:20px 0; } .timeline li { flex-basis:108px; } }

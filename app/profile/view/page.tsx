@@ -10,6 +10,10 @@ import { getAuthToken } from '@/app/lib/auth';
 import Link from 'next/link';
 import { historyApi, type ConversationListItem } from '@/app/lib/history/api';
 import styles from './profile.module.css';
+import { DetailedPaipanTable } from '@/app/components/chat/DetailedPaipanTable';
+import { getWuxing, wuxingColor } from '@/app/components/WuXing';
+import type { Paipan } from '@/app/lib/chat/types';
+import { ProfileDayun } from './ProfileDayun';
 
 interface UserProfile {
   id: number;
@@ -19,15 +23,7 @@ interface UserProfile {
   birth_date: string;
   birth_time: string;
   birth_location: string;
-  bazi_chart: {
-    mingpan?: { four_pillars?: Partial<Record<'year' | 'month' | 'day' | 'hour', string[]>> };
-    four_pillars?: {
-      year?: string[];
-      month?: string[];
-      day?: string[];
-      hour?: string[];
-    };
-  } | null;
+  bazi_chart: (Partial<Paipan> & { mingpan?: Partial<Paipan> }) | null;
   created_at: string;
   updated_at: string;
   display_info: string;
@@ -110,11 +106,14 @@ export default function ViewProfilePage() {
   }
 
   const pillars = profile.bazi_chart?.mingpan?.four_pillars ?? profile.bazi_chart?.four_pillars;
+  const chart = profile.bazi_chart?.mingpan ?? profile.bazi_chart;
+  const complete = pillars && [pillars.year, pillars.month, pillars.day, pillars.hour].every(p => p?.length === 2 && p.every(Boolean));
+  const paipan: Paipan | null = complete ? { ...chart, four_pillars: pillars, dayun: chart?.dayun ?? [] } : null;
   return (
     <main className={`${styles.page} min-h-full px-4 py-8 sm:p-10`}>
-      <div className="mx-auto w-full max-w-3xl">
+      <div className={styles.content}>
         {/* Header */}
-        <div className="mb-8 flex flex-wrap items-center justify-between gap-4">
+        <div className={styles.hero}>
           <div><p className="mb-2 text-sm text-[var(--color-text-secondary)]">关于你，从这里慢慢了解</p><h1 className="font-serif text-3xl font-medium text-[var(--color-text-primary)]">我的命盘</h1><p className="mt-3 text-sm leading-7 text-[var(--color-text-secondary)]">你的出生资料、命盘与聊过的话，都可以从这里找回。</p></div>
           <div className="flex flex-wrap gap-2">
             <UiButton variant="plain"
@@ -146,7 +145,7 @@ export default function ViewProfilePage() {
 
         {/* 八字命盘 */}
           <section className="bg-[var(--color-bg-elevated)] rounded border border-[var(--color-border)] p-5 sm:p-6">
-            <h2 className="font-serif text-xl font-medium text-[var(--color-text-primary)] mb-5">命盘摘要</h2>
+            <h2 className="font-serif text-xl font-medium text-[var(--color-text-primary)] mb-5">四柱命盘</h2>
             {pillars ? <div className="grid grid-cols-4 gap-2 sm:gap-4">
               <BaziPillar label="年柱" chars={pillars.year ?? []} />
               <BaziPillar label="月柱" chars={pillars.month ?? []} />
@@ -157,6 +156,9 @@ export default function ViewProfilePage() {
               <p className="text-sm text-[var(--color-text-secondary)] leading-7">命盘提供一个理解自己的视角。想知道这些字和你有什么关系，可以读读报告，也可以接着问小易。</p>
             </div>
           </section>
+
+        {paipan && <div className={styles.details}><DetailedPaipanTable paipan={paipan} /></div>}
+        <ProfileDayun items={chart?.dayun ?? []} dayGan={pillars?.day?.[0] ?? ''} />
 
         <section className={styles.report}>
           <div><h2>完整命理报告</h2><p>查看详细的性格、事业、感情与阶段分析</p><p className={styles.caption}>把解读放回生活里，看看哪些地方与你的经历相呼应。</p></div>
@@ -201,9 +203,11 @@ function BaziPillar({ label, chars }: { label: string; chars: string[] }) {
   return (
     <div className="text-center">
       <div className="text-sm text-neutral-500 mb-3">{label}</div>
-      <div className="bg-[var(--color-bg-alt)] rounded py-4 px-1">
-        <div className="text-3xl font-serif text-[var(--color-text-primary)] mb-3">{heavenly ?? '—'}</div>
-        <div className="text-3xl font-serif text-[var(--color-text-primary)]">{earthly ?? '—'}</div>
+      <div className={styles.pillar} data-day={label === '日柱'}>
+        {[heavenly, earthly].map((char, index) => <div key={index}>
+          <div className="text-3xl font-serif" style={{ color: wuxingColor(getWuxing(char ?? '')) }}>{char ?? '—'}</div>
+          <small>{getWuxing(char ?? '') || '—'}</small>
+        </div>)}
       </div>
     </div>
   );
