@@ -18,6 +18,9 @@
 .value, .formula { font-family: ui-monospace, SFMono-Regular, Consolas, monospace; font-variant-numeric: tabular-nums; }
 .value { font-size: 16px; font-weight: 600; }
 .tags { font-size: 12px; }
+.tags { display: flex; gap: 4px; flex-wrap: wrap; }
+.useful { background: #f1e3bc; color: #69501b; }
+.unfavorable { background: #e5e4e2; color: #53504c; }
 .tags span { padding: 2px 7px; border: 1px solid currentColor; border-radius: 20px; }
 .action { font-size: 12px; white-space: nowrap; }
 .track { grid-column: 1 / -1; height: 8px; overflow: hidden; background: var(--color-bg-deep, #efe7de); border-radius: 4px; }

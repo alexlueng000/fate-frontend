@@ -3,11 +3,12 @@
 import { useId, useState, type CSSProperties } from 'react';
 import type { ElementDistributionData } from '@/app/lib/bazi/elementDistribution';
 import styles from './FiveElementDistribution.module.css';
+import type { Interpretation } from '@/app/lib/bazi/useProfileAnalysis';
 
 const COLORS = { 木: '#3B8F5B', 火: '#E05A3C', 土: '#C4A35A', 金: '#B8B8B8', 水: '#2E5A88' };
 
 /** JSON-driven distribution view. Interpretation is intentionally not inferred from counts. */
-export default function FiveElementDistribution({ data }: { data: ElementDistributionData | null }) {
+export default function FiveElementDistribution({ data, interpretation }: { data: ElementDistributionData | null; interpretation?: Interpretation | null }) {
   const id = useId();
   const [expanded, setExpanded] = useState<string | null>(null);
   const [tooltip, setTooltip] = useState<string | null>(null);
@@ -36,7 +37,7 @@ export default function FiveElementDistribution({ data }: { data: ElementDistrib
                     onClick={() => { setExpanded(open ? null : row.name); setTooltip(null); }}>
                     <span className={styles.name}><i aria-hidden="true" />{row.name}</span>
                     <span className={styles.value}>{row.value}%</span>
-                    <span className={styles.tags}>{isDayMaster && <span>日主</span>}</span>
+                    <span className={styles.tags}>{isDayMaster && <span>日主</span>}{interpretation?.useful.elements.includes(row.name) && <span className={styles.useful}>喜</span>}{interpretation?.unfavorable.elements.includes(row.name) && <span className={styles.unfavorable}>忌</span>}</span>
                     <span className={styles.action}>{open ? '收起' : '详情'} <span aria-hidden="true">{open ? '−' : '+'}</span></span>
                     <span className={styles.track} aria-hidden="true"><span style={{ width: `${row.value}%` }} /></span>
                   </button>
@@ -55,9 +56,10 @@ export default function FiveElementDistribution({ data }: { data: ElementDistrib
           </div>
           <aside className={styles.conclusion} aria-label="日主强弱评估状态">
             <p className={styles.eyebrow}>日主强弱</p>
-            <h3>{data.dayMaster}<span>暂未评估</span></h3>
+            <h3>{data.dayMaster}<span>{interpretation ? interpretation.strength.uncertain ? '无法确定' : interpretation.strength.label : '尚未生成分析'}</span></h3>
             <p>日主是出生日的天干。判断强弱，还需要结合月令、通根及生克关系。</p>
-            <dl><div><dt>喜用神</dt><dd>暂未评估</dd></div><div><dt>忌神</dt><dd>暂未评估</dd></div></dl>
+            {interpretation && <ul>{interpretation.strength.basis.map((reason, i) => <li key={i}>{reason}</li>)}</ul>}
+            <dl><div><dt>扶抑喜用</dt><dd>{interpretation ? interpretation.useful.uncertain ? '无法确定' : interpretation.useful.elements.join('、') || '未指定' : '尚未生成'}</dd></div><div><dt>忌神</dt><dd>{interpretation ? interpretation.unfavorable.uncertain ? '无法确定' : interpretation.unfavorable.elements.join('、') || '未指定' : '尚未生成'}</dd></div></dl>
             <p className={styles.note}>五行数量多，不等于身强；数量少，也不等于身弱。</p>
           </aside>
         </div>

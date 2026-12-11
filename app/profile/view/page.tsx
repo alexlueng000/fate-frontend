@@ -110,7 +110,7 @@ export default function ViewProfilePage() {
   const complete = pillars && [pillars.year, pillars.month, pillars.day, pillars.hour].every(p => p?.length === 2 && p.every(Boolean));
   const paipan: ResultChart | null = complete ? { ...chart, four_pillars: pillars, dayun: chart?.dayun ?? [] } : null;
   return (
-    <main className={`${styles.page} min-h-full px-4 py-8 sm:p-10`}>
+    <main className={`${styles.page} min-h-full px-4 py-8 sm:px-8`}>
       <div className={styles.content}>
         {/* Header */}
         <div className={styles.hero}>
@@ -134,6 +134,7 @@ export default function ViewProfilePage() {
         {paipan ? <PaipanResult
           key={JSON.stringify(paipan)}
           chart={paipan}
+          profileId={profile.id}
           compact
           birth={{ gender: profile.gender === 'male' ? '男' : '女', calendar: profile.calendar_type === 'solar' ? 'gregorian' : 'lunar', birthDate: String(profile.birth_date), birthTime: String(profile.birth_time), birthplace: profile.birth_location }}
           reportLabel="查看完整命理报告"

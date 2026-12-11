@@ -11,6 +11,7 @@ import TimeCorrectionNotice from '@/app/components/chat/TimeCorrectionNotice';
 import { DetailedPaipanTable } from '@/app/components/chat/DetailedPaipanTable';
 import styles from './PaipanResult.module.css';
 import { getWuxing } from '@/app/components/WuXing';
+import { useProfileAnalysis } from '@/app/lib/bazi/useProfileAnalysis';
 
 export type ResultChart = Paipan & ElementEnrichment & { solar_date?: string };
 export type BirthSummary = { gender: string; calendar: string; birthDate: string; birthTime: string; birthplace: string };
@@ -29,7 +30,11 @@ function Relations({ items }: { items: ChartRelation[] }) {
   return items.length ? <ul className={styles.relations}>{items.map((r, i) => <li key={i}><strong data-tone={relationTone(r.type)}>{r.type}{!r.complete && '（两支出现，未齐）'}</strong><span>{r.members.join(' · ')}</span></li>)}</ul> : <p className={styles.muted}>未检出本模块支持的结构关系。</p>;
 }
 
-export default function PaipanResult({ chart, birth, onReport, compact = false, reportLabel = '生成完整命理解读' }: { chart: ResultChart; birth: BirthSummary; onReport: () => void; compact?: boolean; reportLabel?: string }) {
+export default function PaipanResult({ chart, birth, onReport, compact = false, reportLabel = '生成完整命理解读', profileId }: { chart: ResultChart; birth: BirthSummary; onReport: () => void; compact?: boolean; reportLabel?: string; profileId?: number }) {
+  const { analysis, error: analysisError, busy, generate, reload } = useProfileAnalysis(profileId);
+  const interpretation = analysis?.result;
+  const pending = analysis?.state === 'pending';
+  const emptyLabel = pending ? '生成中' : analysis?.state === 'failed' ? '生成失败，可重试' : '尚未生成';
   const detailed = calculateDetailedPaipan(chart);
   const distribution = buildElementDistribution(chart);
   const pillars = (Object.keys(POSITIONS) as (keyof typeof POSITIONS)[]).map(key => ({ key, label: POSITIONS[key], stem: chart.four_pillars[key][0], branch: chart.four_pillars[key][1] }));
@@ -51,8 +56,28 @@ export default function PaipanResult({ chart, birth, onReport, compact = false, 
   return <div className={`${styles.result} ${compact ? styles.compact : ''}`}>
     <section className={styles.overview} aria-label="命盘核心结论">
       <div><p>命盘概览</p><h1>{distribution?.dayMaster ?? '日主'}<small>日主</small></h1></div>
-      <dl>{['日主强弱', '格局', '喜用神', '忌神'].map(label => <div key={label}><dt>{label}</dt><dd>暂未评估</dd></div>)}</dl>
+      <dl>{[
+        ['日主强弱', interpretation ? (interpretation.strength.uncertain ? '无法确定' : interpretation.strength.label) : emptyLabel],
+        ['格局', interpretation ? (interpretation.pattern.uncertain ? '无法确定' : interpretation.pattern.label) : emptyLabel],
+        ['喜用神', interpretation ? (interpretation.useful.uncertain ? '无法确定' : interpretation.useful.elements.join('、') || '未指定') : emptyLabel],
+        ['忌神', interpretation ? (interpretation.unfavorable.uncertain ? '无法确定' : interpretation.unfavorable.elements.join('、') || '未指定') : emptyLabel],
+      ].map(([label, value]) => <div key={label}><dt>{label}</dt><dd>{value}</dd></div>)}</dl>
     </section>
+
+    {profileId && <section className={styles.section} aria-label="命盘分析">
+      <h2>AI 辅助命盘分析</h2>
+      <p className={styles.muted}>基于已保存的四柱分析强弱、格局、扶抑与调候。结论供参考，神煞不单独判定吉凶。</p>
+      <div className={styles.actions}>
+        {!interpretation && <button type="button" disabled={busy || pending} onClick={generate}>{busy || pending ? '分析生成中…' : analysis?.state === 'failed' ? '重试命盘分析' : '生成命盘分析'}</button>}
+        {analysisError && <button type="button" onClick={reload}>重新加载</button>}
+      </div>
+      <p role="status">{pending ? '生成后自动保存，重新打开页面可继续查看。' : analysis?.state === 'failed' ? '生成未完成或结果校验失败，请稍后重试。' : ''}</p>
+      {analysisError && <p role="alert">{analysisError}</p>}
+      {interpretation && <><p>{interpretation.summary}</p><details className={styles.period}><summary>查看结论依据与分析正文</summary>
+        {([['日主强弱', interpretation.strength], ['格局', interpretation.pattern], ['扶抑喜用', interpretation.useful], ['忌神', interpretation.unfavorable], ['调候', interpretation.climate]] as const).map(([label, item]) => <div key={label}><h3>{label} · {item.uncertain ? '无法确定' : 'label' in item ? item.label : item.elements.join('、') || '未指定'}</h3><ul>{item.basis.map((reason, i) => <li key={i}>{reason}</li>)}</ul></div>)}
+        <p style={{ whiteSpace: 'pre-wrap', lineHeight: 1.8 }}>{interpretation.report}</p><p className={styles.muted}>分析版本：{analysis?.version}。此正文与上方结论使用同一份结果；历史完整报告保留原文。</p>
+      </details></>}
+    </section>}
 
     <section className={styles.section} aria-label="出生与校正信息"><h2>基本信息</h2>
       <p>{birth.gender} · {birth.calendar === 'lunar' ? '农历' : '公历'} {birth.birthDate} {birth.birthTime} · {birth.birthplace}</p>
@@ -66,13 +91,16 @@ export default function PaipanResult({ chart, birth, onReport, compact = false, 
         <div className={styles.characters}><Ganzhi stem={p.stem} branch={p.branch} /></div>
         <p className={styles.muted}>纳音 · {detailed.na_yin[p.key] || '暂无数据'}</p>
         <details className={styles.hidden} title={detailed.cang_gan[p.key].map(g => `${g} ${getShiShen(pillars[2].stem, g)}`).join('、')}><summary>藏干与十神</summary><ul>{detailed.cang_gan[p.key].map(g => <li key={g}>{g} · {getShiShen(pillars[2].stem, g)}</li>)}</ul></details>
-        <p className={styles.muted}>神煞 · 暂未评估</p>
+        <details className={styles.hidden}><summary>神煞 · {analysis ? `${new Set(analysis.facts.shensha.filter(s => s.position === p.key).map(s => s.name)).size} 项` : '尚未加载'}</summary>
+          {analysis?.facts.shensha.filter(s => s.position === p.key).map((s, i) => <p key={i} className={styles.muted}><strong>{s.name}</strong>：{s.basis}</p>)}
+          <p className={styles.muted}>{analysis?.facts.method || '请在个人档案中加载神煞规则结果。'}</p>
+        </details>
         <div className={styles.tags}>{relations.filter(r => r.members.some(m => m.startsWith(p.label))).slice(0, 3).map((r, i) => <a key={i} data-tone={relationTone(r.type)} href="#chart-relations" title={r.members.join(' · ')}>{r.type}{!r.complete && '（未齐）'}</a>)}</div>
       </article>)}</div>
       <details className={styles.period}><summary>查看完整排盘表（十二长生、纳音、空亡）</summary><DetailedPaipanTable paipan={chart} /></details>
     </section>
 
-    <FiveElementDistribution data={distribution} />
+    <FiveElementDistribution data={distribution} interpretation={interpretation} />
 
     <section id="chart-relations" className={styles.section}><h2>干支关系分析</h2><p className={styles.muted}>展示干支的结构关系。组合齐全不等于合化成立，也不直接代表吉凶。</p><Relations items={relations} /></section>
 

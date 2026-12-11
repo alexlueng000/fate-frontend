@@ -32,7 +32,7 @@
 .continue { flex-shrink:0; font-size:13px; }
 @media(max-width:480px) { .report,.recent { padding:20px; } .link { width:100%; } .recent li a { align-items:flex-start; flex-direction:column; gap:10px; } }
 
-.content { width:100%; max-width:1040px; min-width:0; margin:auto; }
+.content { width:100%; min-width:0; }
 .hero { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:28px; min-height:240px; padding:36px; margin-bottom:24px; border:1px solid var(--color-border); border-radius:4px; background:linear-gradient(90deg,rgba(251,247,242,.96),rgba(251,247,242,.72) 58%,rgba(251,247,242,.12)),url('/images/companion/landscape.png') center 64% / cover; }
 .hero > div:first-child { max-width:480px; }
 .hero button { border-radius:4px; }
