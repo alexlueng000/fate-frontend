@@ -12,6 +12,7 @@ const STORAGE_KEY = 'sidenav_collapsed';
 
 export default function SideNav() {
   const [collapsed, setCollapsed] = useState(false);
+  const [moreOpen, setMoreOpen] = useState(false);
 
   useEffect(() => {
     const stored = localStorage.getItem(STORAGE_KEY);
@@ -44,7 +45,7 @@ export default function SideNav() {
         ))}
       </nav>
 
-      <details className={styles.more}><summary aria-label="更多功能" title="更多功能">···<span className={collapsed ? "sr-only" : ""}>更多</span></summary><nav aria-label="辅助导航" className={`flex flex-col gap-1 border-t border-[var(--color-border)] p-3 ${styles.secondary}`}>
+      <details className={styles.more} onToggle={(event) => setMoreOpen(event.currentTarget.open)}><summary aria-label={moreOpen ? '收起功能' : '更多功能'} title={moreOpen ? '收起功能' : '更多功能'}>···<span className={collapsed ? "sr-only" : ""}>{moreOpen ? '收起' : '更多'}</span></summary><nav aria-label="辅助导航" className={`flex flex-col gap-1 border-t border-[var(--color-border)] p-3 ${styles.secondary}`}>
         {SECONDARY_NAV.map(({ href, Icon, longLabel }) => (
           <NavLink
             key={href}

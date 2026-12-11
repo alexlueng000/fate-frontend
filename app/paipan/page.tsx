@@ -2,19 +2,13 @@
 import { Button as UiButton, Input as UiInput, Select as UiSelect } from '@/app/components/ui';
 
 
-import TimeCorrectionNotice from '@/app/components/chat/TimeCorrectionNotice';
-
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
-import { calculateDetailedPaipan } from '@/app/lib/bazi/calculator';
-import { getWuxing, colorClasses, type Wuxing } from '@/app/components/WuXing';
-
+import PaipanResult, { type ResultChart, type BirthSummary } from '@/app/components/charts/PaipanResult';
 type Gender = '男' | '女';
 type Calendar = 'gregorian' | 'lunar';
 
-type FourPillars = { year: string[]; month: string[]; day: string[]; hour: string[] };
-type DayunItem = { age: number; start_year: number; pillar: string[] };
-type Mingpan = import('@/app/lib/chat/types').TimeCorrectionInfo & { four_pillars: FourPillars; dayun: DayunItem[] };
+type Mingpan = ResultChart;
 
 const API_BASE = process.env.NEXT_PUBLIC_API_BASE;
 
@@ -31,7 +25,7 @@ export default function Page() {
   // 状态
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const [birthdayAdjusted, setBirthdayAdjusted] = useState<string | null>(null);
+  const [birthSnapshot, setBirthSnapshot] = useState<BirthSummary | null>(null);
   const [mingpan, setMingpan] = useState<Mingpan | null>(null);
 
   // 提交到后端进行排盘
@@ -63,7 +57,7 @@ export default function Page() {
       }
       const data = await res.json();
       if (data.error) throw new Error(String(data.error));
-      setBirthdayAdjusted(data.birthday_adjusted || null);
+      setBirthSnapshot({ gender, calendar, birthDate, birthTime, birthplace });
       setMingpan(data.mingpan || null);
     } catch (e: unknown) {
       setError(e instanceof Error ? e.message : String(e));
@@ -89,36 +83,12 @@ export default function Page() {
     }
   };
 
-  // 计算五行分布
-  const calculateWuxingDistribution = () => {
-    if (!mingpan) return null;
-    const counts: Record<Wuxing, number> = { 木: 0, 火: 0, 土: 0, 金: 0, 水: 0 };
-    const allChars = [
-      ...mingpan.four_pillars.year,
-      ...mingpan.four_pillars.month,
-      ...mingpan.four_pillars.day,
-      ...mingpan.four_pillars.hour,
-    ];
-    allChars.forEach(char => {
-      const wx = getWuxing(char);
-      if (wx) counts[wx]++;
-    });
-    const total = Object.values(counts).reduce((a, b) => a + b, 0);
-    return Object.entries(counts).map(([name, count]) => ({
-      name: name as Wuxing,
-      count,
-      percent: total > 0 ? Math.round((count / total) * 100) : 0,
-    }));
-  };
-
-  const wuxingData = calculateWuxingDistribution();
-  const detailedPaipan = mingpan ? calculateDetailedPaipan(mingpan) : null;
-
   return (
     <main className="reading-workspace min-h-full px-4 py-8 sm:p-10">
       <div className="mx-auto w-full max-w-5xl space-y-6">
 
         {/* ===== 信息输入表单 ===== */}
+        <details open={!mingpan}><summary className="mb-4 cursor-pointer py-3">{mingpan ? '修改出生信息 / 重新排盘' : '填写出生信息'}</summary>
         <div className="ink-card rounded-3xl bg-[var(--color-bg-elevated)] p-6 shadow border border-[var(--color-border)]">
           <h2 className="text-lg font-semibold text-stone-800">基本信息</h2>
           <div className="mt-4 grid grid-cols-1 gap-4 sm:grid-cols-2">
@@ -195,219 +165,10 @@ export default function Page() {
         </div>
 
 
+        </details>
         {error && <p role="alert" className="text-sm text-red-700">{error}</p>}
 
-        {/* ===== 命理分析报告标题 ===== */}
-        {mingpan && (
-          <div className="text-center space-y-3">
-            <h1 className="text-3xl font-bold text-stone-800">命理分析报告</h1>
-            <div className="text-sm text-stone-600">
-              {gender} | {birthDate} {birthTime} | {birthplace}
-            </div>
-            {birthdayAdjusted && <p className="text-sm text-stone-600">计算所用公历时间：{birthdayAdjusted}</p>}
-            <div className="h-px w-24 mx-auto bg-gradient-to-r from-transparent via-stone-400 to-transparent" />
-          </div>
-        )}
-
-        <TimeCorrectionNotice info={mingpan} />
-
-        {/* ===== 四柱命盘卡片 ===== */}
-        <div className="ink-card rounded-3xl bg-[var(--color-bg-elevated)] shadow-[var(--shadow-sm)] border border-[var(--color-border)]">
-          <div className="flex items-center justify-between px-6 py-5 border-b border-stone-100">
-            <h2 className="text-lg font-semibold text-[var(--color-primary)]">详细排盘</h2>
-            <UiButton variant="plain"
-              type="button"
-              onClick={goChat}
-              disabled={!mingpan}
-              className="rounded-full bg-[var(--color-primary)] px-4 py-2 text-sm font-medium text-white hover:bg-[#8c2b2b] disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
-              title={!mingpan ? '请先提交计算' : '跳转到对话页'}
-            >
-              💬 咨询解读
-            </UiButton>
-          </div>
-
-          <div className="px-6 py-6">
-            {mingpan && detailedPaipan ? (
-              // 详细视图 - 详细排盘表
-              <div className="overflow-x-auto">
-                <table className="w-full text-sm">
-                  <thead>
-                    <tr className="border-b border-stone-200 bg-stone-50">
-                      <th className="px-4 py-3 text-left text-xs font-semibold text-stone-600">项目</th>
-                      <th className="px-4 py-3 text-center text-xs font-semibold text-stone-600">年柱</th>
-                      <th className="px-4 py-3 text-center text-xs font-semibold text-stone-600">月柱</th>
-                      <th className="px-4 py-3 text-center text-xs font-semibold text-amber-700 bg-amber-50">日柱</th>
-                      <th className="px-4 py-3 text-center text-xs font-semibold text-stone-600">时柱</th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {/* 天干 */}
-                    <tr className="border-b border-stone-100">
-                      <td className="px-4 py-3 text-xs font-medium text-stone-700">天干</td>
-                      {[
-                        detailedPaipan.four_pillars.year[0],
-                        detailedPaipan.four_pillars.month[0],
-                        detailedPaipan.four_pillars.day[0],
-                        detailedPaipan.four_pillars.hour[0],
-                      ].map((gan, idx) => {
-                        const wx = getWuxing(gan);
-                        return (
-                          <td key={idx} className={`px-4 py-3 text-center ${idx === 2 ? 'bg-amber-50/30' : ''}`}>
-                            <span className={`text-xl font-serif font-bold ${wx ? colorClasses(wx, 'text') : 'text-stone-800'}`}>
-                              {gan}
-                            </span>
-                          </td>
-                        );
-                      })}
-                    </tr>
-
-                    {/* 地支 */}
-                    <tr className="border-b border-stone-100">
-                      <td className="px-4 py-3 text-xs font-medium text-stone-700">地支</td>
-                      {[
-                        detailedPaipan.four_pillars.year[1],
-                        detailedPaipan.four_pillars.month[1],
-                        detailedPaipan.four_pillars.day[1],
-                        detailedPaipan.four_pillars.hour[1],
-                      ].map((zhi, idx) => {
-                        const wx = getWuxing(zhi);
-                        return (
-                          <td key={idx} className={`px-4 py-3 text-center ${idx === 2 ? 'bg-amber-50/30' : ''}`}>
-                            <span className={`text-xl font-serif font-bold ${wx ? colorClasses(wx, 'text') : 'text-stone-800'}`}>
-                              {zhi}
-                            </span>
-                          </td>
-                        );
-                      })}
-                    </tr>
-
-                    {/* 藏干 */}
-                    <tr className="border-b border-stone-100">
-                      <td className="px-4 py-3 text-xs font-medium text-stone-700">藏干</td>
-                      {[
-                        detailedPaipan.cang_gan.year,
-                        detailedPaipan.cang_gan.month,
-                        detailedPaipan.cang_gan.day,
-                        detailedPaipan.cang_gan.hour,
-                      ].map((cangGanList, idx) => (
-                        <td key={idx} className={`px-4 py-3 text-center text-xs ${idx === 2 ? 'bg-amber-50/30' : ''}`}>
-                          {cangGanList.map((gan, i) => {
-                            const wx = getWuxing(gan);
-                            return (
-                              <span key={i} className={`font-serif ${wx ? colorClasses(wx, 'text') : 'text-stone-800'}`}>
-                                {gan}
-                                {wx && `(${wx})`}
-                                {i < cangGanList.length - 1 ? ' ' : ''}
-                              </span>
-                            );
-                          })}
-                        </td>
-                      ))}
-                    </tr>
-
-                    {/* 十神（天干）*/}
-                    <tr className="border-b border-stone-100">
-                      <td className="px-4 py-3 text-xs font-medium text-stone-700">十神（天干）</td>
-                      <td className="px-4 py-3 text-center text-xs text-stone-800">{detailedPaipan.shi_shen_gan.year}</td>
-                      <td className="px-4 py-3 text-center text-xs text-stone-800">{detailedPaipan.shi_shen_gan.month}</td>
-                      <td className="px-4 py-3 text-center text-xs text-stone-800 bg-amber-50/30">{detailedPaipan.shi_shen_gan.day}</td>
-                      <td className="px-4 py-3 text-center text-xs text-stone-800">{detailedPaipan.shi_shen_gan.hour}</td>
-                    </tr>
-
-                    {/* 十神（地支）*/}
-                    <tr className="border-b border-stone-100">
-                      <td className="px-4 py-3 text-xs font-medium text-stone-700">十神（地支）</td>
-                      <td className="px-4 py-3 text-center text-xs text-stone-800">{detailedPaipan.shi_shen_zhi.year}</td>
-                      <td className="px-4 py-3 text-center text-xs text-stone-800">{detailedPaipan.shi_shen_zhi.month}</td>
-                      <td className="px-4 py-3 text-center text-xs text-stone-800 bg-amber-50/30">{detailedPaipan.shi_shen_zhi.day}</td>
-                      <td className="px-4 py-3 text-center text-xs text-stone-800">{detailedPaipan.shi_shen_zhi.hour}</td>
-                    </tr>
-
-                    {/* 十二长生 */}
-                    <tr className="border-b border-stone-100">
-                      <td className="px-4 py-3 text-xs font-medium text-stone-700">十二长生</td>
-                      <td className="px-4 py-3 text-center text-xs text-stone-800">{detailedPaipan.chang_sheng.year}</td>
-                      <td className="px-4 py-3 text-center text-xs text-stone-800">{detailedPaipan.chang_sheng.month}</td>
-                      <td className="px-4 py-3 text-center text-xs text-stone-800 bg-amber-50/30">{detailedPaipan.chang_sheng.day}</td>
-                      <td className="px-4 py-3 text-center text-xs text-stone-800">{detailedPaipan.chang_sheng.hour}</td>
-                    </tr>
-
-                    {/* 纳音 */}
-                    <tr className="border-b border-stone-100">
-                      <td className="px-4 py-3 text-xs font-medium text-stone-700">纳音</td>
-                      <td className="px-4 py-3 text-center text-xs text-stone-800">{detailedPaipan.na_yin.year}</td>
-                      <td className="px-4 py-3 text-center text-xs text-stone-800">{detailedPaipan.na_yin.month}</td>
-                      <td className="px-4 py-3 text-center text-xs text-stone-800 bg-amber-50/30">{detailedPaipan.na_yin.day}</td>
-                      <td className="px-4 py-3 text-center text-xs text-stone-800">{detailedPaipan.na_yin.hour}</td>
-                    </tr>
-
-                    {/* 空亡 */}
-                    <tr>
-                      <td className="px-4 py-3 text-xs font-medium text-stone-700">空亡</td>
-                      <td colSpan={4} className="px-4 py-3 text-center text-xs text-stone-800">
-                        {detailedPaipan.xun_kong || '无'}
-                      </td>
-                    </tr>
-                  </tbody>
-                </table>
-              </div>
-            ) : (
-              <div className="text-center py-8 text-stone-500">请先提交计算，生成排盘结果</div>
-            )}
-          </div>
-        </div>
-
-        {/* ===== 五行平衡 ===== */}
-        {wuxingData && (
-          <div className="ink-card rounded-3xl bg-[var(--color-bg-elevated)] shadow-[var(--shadow-sm)] border border-[var(--color-border)] p-6">
-            <h2 className="text-lg font-semibold text-[var(--color-primary)] mb-4">五行平衡</h2>
-            <div className="space-y-3">
-              {wuxingData.map(({ name, percent }) => (
-                <div key={name} className="space-y-1">
-                  <div className="flex items-center justify-between text-sm">
-                    <span className={`font-semibold ${colorClasses(name, 'text')}`}>{name}</span>
-                    <span className="text-stone-600">{percent}%</span>
-                  </div>
-                  <div className="h-3 w-full bg-stone-100 rounded-full overflow-hidden">
-                    <div
-                      className={`h-full transition-all duration-500 ${colorClasses(name, 'text').replace('text-', 'bg-')}`}
-                      style={{ width: `${percent}%` }}
-                    />
-                  </div>
-                </div>
-              ))}
-            </div>
-            <p className="text-xs text-stone-500 mt-4">* 五行分布数据由命盘口诀计算</p>
-          </div>
-        )}
-        {/* ===== 大运 ===== */}
-        {mingpan && (
-          <div className="ink-card rounded-3xl bg-[var(--color-bg-elevated)] shadow-[var(--shadow-sm)] border border-[var(--color-border)] p-6">
-            <h2 className="text-lg font-semibold text-[var(--color-primary)] mb-4">大运</h2>
-            <div className="flex flex-wrap gap-3">
-              {mingpan.dayun.slice(0, 10).map((d, i) => {
-                const ganWuxing = getWuxing(d.pillar[0]);
-                const zhiWuxing = getWuxing(d.pillar[1]);
-                return (
-                  <div
-                    key={i}
-                    className="flex flex-col items-center gap-2 rounded-2xl bg-stone-50 border border-stone-200 px-4 py-3 min-w-[90px]"
-                  >
-                    <div className="flex items-center gap-1">
-                      <span className={`text-xl font-serif font-bold ${ganWuxing ? colorClasses(ganWuxing, 'text') : 'text-stone-800'}`}>
-                        {d.pillar[0]}
-                      </span>
-                      <span className={`text-xl font-serif font-bold ${zhiWuxing ? colorClasses(zhiWuxing, 'text') : 'text-stone-800'}`}>
-                        {d.pillar[1]}
-                      </span>
-                    </div>
-                    <div className="text-xs text-stone-500 font-sans">{d.age}岁起</div>
-                  </div>
-                );
-              })}
-            </div>
-          </div>
-        )}
+        {mingpan && birthSnapshot && <PaipanResult key={JSON.stringify(mingpan)} chart={mingpan} birth={birthSnapshot} onReport={goChat} />}
 
       </div>
     </main>
