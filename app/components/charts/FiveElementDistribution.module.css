@@ -1,8 +1,9 @@
 .module { padding: 24px; border: 1px solid var(--color-border, #e2d8ce); border-radius: 4px; background: color-mix(in srgb, var(--color-bg-elevated, #fbf8f4) 75%, #f1eae2); color: var(--color-text-primary, #2a2522); font-family: system-ui, 'PingFang SC', 'Microsoft YaHei', sans-serif; box-shadow: 0 2px 8px rgb(60 40 20 / 3%); }
-.module h2, .module h3 { font-family: inherit; }
+.module { font-family: 'PingFang SC', 'Microsoft YaHei', 'Noto Sans CJK SC', system-ui, sans-serif; font-size: 1rem; line-height: 1.75; }
+.module h2, .module h3, .module p { font-family: inherit; }
 .header { display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; margin-bottom: 24px; }
 .header h2 { margin: 0; font-size: 20px; font-weight: 650; }
-.header p, .hint, .note { color: var(--color-text-body, #4b433d); font-size: 13px; line-height: 1.7; }
+.header p, .hint, .note { color: var(--color-text-body, #4b433d); font-size: .875rem; line-height: 1.85; }
 .header p { margin: 6px 0 0; }
 .method { border: 1px solid var(--color-border); padding: 4px 8px; border-radius: 4px; font-size: 12px; white-space: nowrap; }
 .layout { display: grid; grid-template-columns: minmax(0, 1.65fr) minmax(0, 1fr); gap: 32px; }
@@ -29,11 +30,11 @@
 .detail { padding: 12px; font-size: 14px; line-height: 1.8; border-bottom: 1px solid var(--color-border); overflow-wrap: anywhere; }
 .detail h3 { font-size: 14px; font-weight: 650; margin: 0; }
 .detail p { margin: 8px 0; }
-.conclusion { border-left: 1px solid var(--color-border); padding-left: 28px; }
+.conclusion { border-left: 1px solid var(--color-border); padding-left: 28px; min-width: 0; overflow-wrap: anywhere; }
 .eyebrow { margin: 0 0 16px; font-size: 14px; }
-.conclusion h3 { font-size: 26px; font-weight: 650; margin: 0 0 20px; }
-.conclusion h3 span { display: block; margin-top: 8px; font-size: 14px; font-weight: 400; }
-.conclusion > p:not(.eyebrow):not(.note) { font-size: 16px; line-height: 1.8; margin-bottom: 24px; }
+.module .conclusion h3 { font-size: 1.75rem; font-weight: 600; line-height: 1.4; margin: 0 0 20px; }
+.conclusion h3 span { display: block; margin-top: 10px; font-size: 1rem; font-weight: 500; color: var(--color-text-body); }
+.conclusion > p:not(.eyebrow):not(.note) { font-size: 1rem; line-height: 1.95; margin-bottom: 24px; color: var(--color-text-body); }
 .conclusion dl { font-size: 14px; }
 .conclusion dl div { display: flex; justify-content: space-between; gap: 16px; padding: 12px 0; border-top: 1px solid var(--color-border); }
 .conclusion dd { margin: 0; }

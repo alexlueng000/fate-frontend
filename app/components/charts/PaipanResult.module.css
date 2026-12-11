@@ -1,4 +1,6 @@
-.result { display: grid; gap: 24px; font-family: system-ui, 'Microsoft YaHei', sans-serif; color: var(--color-text-primary); }
+.result { display: grid; gap: 24px; font-family: 'PingFang SC', 'Microsoft YaHei', 'Noto Sans CJK SC', system-ui, sans-serif; font-size: 1rem; line-height: 1.75; color: var(--color-text-primary); overflow-wrap: anywhere; }
+/* Keep UI text in the local sans stack, even inside typography wrappers. */
+.result :is(p, li, dt, dd, summary, button) { font-family: inherit; }
 .result h1, .result h2, .result h3 { font-family: inherit; }
 .result h2 { font-size: 20px; font-weight: 600; margin: 0 0 16px; }
 .result h3 { font-size: 16px; margin: 16px 0 8px; }
@@ -8,22 +10,24 @@
 .overview h1 { font-size: 32px; margin: 0; white-space: nowrap; color: #784c23; }
 .overview dd { color: #625c54; }
 .overview small { font-size: 12px; font-weight: 400; margin-left: 12px; }
-.overview dl { display: grid; grid-template-columns: repeat(4, 1fr); gap: 24px; flex: 1; }
+.overview dl { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 24px; flex: 1; min-width: 0; }
 .overview dt, .facts dt { font-size: 13px; margin-bottom: 8px; }
 .overview dd, .facts dd { margin: 0; font-size: 15px; }
 .facts { display: grid; gap: 16px; grid-template-columns: 1fr 1fr; margin-top: 20px; }
 .heading { display: flex; justify-content: space-between; gap: 16px; align-items: baseline; }
-.heading p, .muted { font-size: 13px; line-height: 1.8; color: var(--color-text-body); }
+.heading p, .muted { font-size: .875rem; line-height: 1.85; color: var(--color-text-body); }
 .pillars { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
 .pillars article { border-top: 2px solid var(--color-border); padding: 16px 12px; background: var(--color-bg-alt); min-width: 0; }
 .pillars article.day { outline: 2px solid #927044; outline-offset: -2px; background: color-mix(in srgb, #c4a35a 16%, var(--color-bg-elevated)); }
 .pillars header { display: flex; justify-content: space-between; align-items: center; gap: 8px; font-size: 12px; padding: 12px 10px; margin: -16px -12px 0; background: var(--element-tint, #eee9e1); }
 .pillars h3 { margin: 0; }
-.characters { display: flex; justify-content: center; gap: 20px; padding: 24px 0 16px; font-size: 32px; }
+.characters { display: flex; justify-content: center; gap: 20px; padding: 24px 0 16px; font-family: var(--font-display); font-size: 2rem; line-height: 1.5; }
 .hidden summary, .period summary, .years summary { cursor: pointer; min-height: 44px; padding: 12px 0; font-size: 14px; }
-.hidden ul { padding-left: 18px; font-size: 13px; line-height: 1.8; }
+.hidden ul { padding-left: 18px; margin: 0 0 12px; font-size: 1rem; line-height: 1.85; }
+.hidden li + li { margin-top: 4px; }
+.hidden summary { font-weight: 500; }
 .tags { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 12px; }
-.tags a { padding: 8px 6px; border: 1px solid var(--color-border); font-size: 12px; border-radius: 4px; }
+.tags a { padding: 6px 8px; border: 1px solid var(--color-border); font-size: .8125rem; line-height: 1.6; border-radius: 4px; }
 .relations { padding: 0; list-style: none; margin: 16px 0; }
 .relations li { display: flex; justify-content: space-between; gap: 16px; padding: 12px 0; border-top: 1px solid var(--color-border); font-size: 14px; line-height: 1.7; }
 .relations strong { font-weight: 500; }
@@ -67,6 +71,17 @@
 .compact .characters { padding: 14px 0 10px; font-size: 28px; gap: 14px; }
 .compact .pillars article { padding-bottom: 12px; }
 .compact .overview h1 { font-size: 28px; }
+.overview dd { font-size: 1rem; font-weight: 500; line-height: 1.65; color: var(--color-text-primary); }
+.overview dt, .facts dt { color: var(--color-text-body); font-size: .875rem; }
+.compact .facts dd { font-size: .875rem; font-variant-numeric: tabular-nums; }
+.analysis .actions { margin-top: 16px; padding-bottom: 0; }
+.analysisStatus:empty { display: none; }
+.analysisSummary, .analysisReport { max-width: 52em; font-size: 1rem; line-height: 1.95; color: var(--color-text-body); margin: 20px 0; }
+.analysisReport { white-space: pre-wrap; }
+.analysis .period { margin-top: 16px; }
+.analysis .period h3 { font-size: 1rem; font-weight: 600; margin-top: 24px; line-height: 1.65; }
+.analysis .period ul { max-width: 52em; padding-left: 1.4em; margin: 12px 0 20px; color: var(--color-text-body); }
+.analysis .period li { line-height: 1.85; margin-block: 8px; }
 @media (max-width: 767px) {
   .section, .overview { padding: 20px 14px; }
   .overview { display: block; }

@@ -64,18 +64,18 @@ export default function PaipanResult({ chart, birth, onReport, compact = false, 
       ].map(([label, value]) => <div key={label}><dt>{label}</dt><dd>{value}</dd></div>)}</dl>
     </section>
 
-    {profileId && <section className={styles.section} aria-label="命盘分析">
+    {profileId && <section className={`${styles.section} ${styles.analysis}`} aria-label="命盘分析">
       <h2>AI 辅助命盘分析</h2>
       <p className={styles.muted}>基于已保存的四柱分析强弱、格局、扶抑与调候。结论供参考，神煞不单独判定吉凶。</p>
-      <div className={styles.actions}>
+      {(!interpretation || analysisError) && <div className={styles.actions}>
         {!interpretation && <button type="button" disabled={busy || pending} onClick={generate}>{busy || pending ? '分析生成中…' : analysis?.state === 'failed' ? '重试命盘分析' : '生成命盘分析'}</button>}
         {analysisError && <button type="button" onClick={reload}>重新加载</button>}
-      </div>
-      <p role="status">{pending ? '生成后自动保存，重新打开页面可继续查看。' : analysis?.state === 'failed' ? '生成未完成或结果校验失败，请稍后重试。' : ''}</p>
+      </div>}
+      <p role="status" className={styles.analysisStatus}>{pending ? '生成后自动保存，重新打开页面可继续查看。' : analysis?.state === 'failed' ? '生成未完成或结果校验失败，请稍后重试。' : ''}</p>
       {analysisError && <p role="alert">{analysisError}</p>}
-      {interpretation && <><p>{interpretation.summary}</p><details className={styles.period}><summary>查看结论依据与分析正文</summary>
+      {interpretation && <><p className={styles.analysisSummary}>{interpretation.summary}</p><details className={styles.period}><summary>查看结论依据与分析正文</summary>
         {([['日主强弱', interpretation.strength], ['格局', interpretation.pattern], ['扶抑喜用', interpretation.useful], ['忌神', interpretation.unfavorable], ['调候', interpretation.climate]] as const).map(([label, item]) => <div key={label}><h3>{label} · {item.uncertain ? '无法确定' : 'label' in item ? item.label : item.elements.join('、') || '未指定'}</h3><ul>{item.basis.map((reason, i) => <li key={i}>{reason}</li>)}</ul></div>)}
-        <p style={{ whiteSpace: 'pre-wrap', lineHeight: 1.8 }}>{interpretation.report}</p><p className={styles.muted}>分析版本：{analysis?.version}。此正文与上方结论使用同一份结果；历史完整报告保留原文。</p>
+        <p className={styles.analysisReport}>{interpretation.report}</p><p className={styles.muted}>分析版本：{analysis?.version}。此正文与上方结论使用同一份结果；历史完整报告保留原文。</p>
       </details></>}
     </section>}
 
