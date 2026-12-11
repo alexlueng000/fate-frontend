@@ -75,7 +75,7 @@ export default function PaipanResult({ chart, birth, onReport, compact = false, 
       {analysisError && <p role="alert">{analysisError}</p>}
       {interpretation && <><p className={styles.analysisSummary}>{interpretation.summary}</p><details className={styles.period}><summary>查看结论依据与分析正文</summary>
         {([['日主强弱', interpretation.strength], ['格局', interpretation.pattern], ['扶抑喜用', interpretation.useful], ['忌神', interpretation.unfavorable], ['调候', interpretation.climate]] as const).map(([label, item]) => <div key={label}><h3>{label} · {item.uncertain ? '无法确定' : 'label' in item ? item.label : item.elements.join('、') || '未指定'}</h3><ul>{item.basis.map((reason, i) => <li key={i}>{reason}</li>)}</ul></div>)}
-        <p className={styles.analysisReport}>{interpretation.report}</p><p className={styles.muted}>分析版本：{analysis?.version}。此正文与上方结论使用同一份结果；历史完整报告保留原文。</p>
+        <p className={styles.analysisReport}>{interpretation.report}</p>
       </details></>}
     </section>}
 
@@ -97,7 +97,7 @@ export default function PaipanResult({ chart, birth, onReport, compact = false, 
         </details>
         <div className={styles.tags}>{relations.filter(r => r.members.some(m => m.startsWith(p.label))).slice(0, 3).map((r, i) => <a key={i} data-tone={relationTone(r.type)} href="#chart-relations" title={r.members.join(' · ')}>{r.type}{!r.complete && '（未齐）'}</a>)}</div>
       </article>)}</div>
-      <details className={styles.period}><summary>查看完整排盘表（十二长生、纳音、空亡）</summary><DetailedPaipanTable paipan={chart} /></details>
+      <details open className={styles.period}><summary>完整排盘表（十二长生、纳音、空亡）</summary><DetailedPaipanTable paipan={chart} /></details>
     </section>
 
     <FiveElementDistribution data={distribution} interpretation={interpretation} />
