@@ -1,4 +1,9 @@
 'use client';
+import { displayLabel } from '@/app/lib/i18n/display';
+
+import { t as localizedText } from '@/app/lib/i18n';
+import { displayText } from '@/app/lib/i18n/display';
+
 import { Button as UiButton, ChoiceInput as UiChoiceInput, Input as UiInput } from '@/app/components/ui';
 
 
@@ -17,9 +22,9 @@ import { ArrowRight, CheckCircle2, MapPin, ShieldCheck } from 'lucide-react';
 type FieldName = 'birthDate' | 'birthTime' | 'birthLocation';
 
 const ANALYSIS_STEPS = [
-  '填写出生信息',
-  '生成你的命盘',
-  '查看命理报告',
+  localizedText('ui_df94bd02f61774'),
+  localizedText('ui_7b128c93d3077e'),
+  localizedText('ui_3ffe15073d8add'),
 ];
 
 export default function ProfileSetupFlow({ user, returnTo = '/report' }: { user: User; returnTo?: string }) {
@@ -71,7 +76,7 @@ export default function ProfileSetupFlow({ user, returnTo = '/report' }: { user:
   if (!draft.ready || completed) {
     return (
       <div className="min-h-screen bg-[var(--color-bg)] flex items-center justify-center">
-        <div className="text-[var(--color-text-secondary)]" role="status" aria-live="polite">{completed ? '命盘已生成，正在打开解读…' : '正在准备你的空间…'}</div>
+        <div className="text-[var(--color-text-secondary)]" role="status" aria-live="polite">{displayLabel(completed ? localizedText('ui_351857165193e4') : localizedText('ui_4a6559aa3fe88a'))}</div>
       </div>
     );
   }
@@ -82,13 +87,13 @@ export default function ProfileSetupFlow({ user, returnTo = '/report' }: { user:
     setFieldErrors({});
 
     const nextFieldErrors: Partial<Record<FieldName, string>> = {};
-    if (!birthDate) nextFieldErrors.birthDate = '请选择出生日期';
-    if (!birthTime) nextFieldErrors.birthTime = '请选择出生时间';
-    if (!birthLocation.trim()) nextFieldErrors.birthLocation = '请输入出生地点';
+    if (!birthDate) nextFieldErrors.birthDate = localizedText('ui_06563618325737');
+    if (!birthTime) nextFieldErrors.birthTime = localizedText('ui_75ef597332ac02');
+    if (!birthLocation.trim()) nextFieldErrors.birthLocation = localizedText('ui_f438a1071e3914');
 
     if (Object.keys(nextFieldErrors).length > 0) {
       setFieldErrors(nextFieldErrors);
-      setError('请先补全标记的出生信息');
+      setError(localizedText('ui_59e70852aeeb3a'));
       trackEvent('profile_form_submit', {
         payload: { result: 'validation_failed', error_code: Object.keys(nextFieldErrors).join(',') },
       });
@@ -102,7 +107,7 @@ export default function ProfileSetupFlow({ user, returnTo = '/report' }: { user:
 
     try {
       const token = getAuthToken();
-      if (!token) { setError('未登录，请重新登录'); return; }
+      if (!token) { setError(localizedText('ui_1298ab829421ee')); return; }
 
       const response = await fetch(api('/profile/create'), {
         method: 'POST',
@@ -122,7 +127,7 @@ export default function ProfileSetupFlow({ user, returnTo = '/report' }: { user:
 
       if (!response.ok) {
         const text = await response.text();
-        let errorMsg = '创建档案失败';
+        let errorMsg = localizedText('profile_create_failed');
         try {
           const json = JSON.parse(text);
           // Handle Pydantic validation errors
@@ -155,7 +160,7 @@ export default function ProfileSetupFlow({ user, returnTo = '/report' }: { user:
       if (user) setUserCache({ ...user, has_profile: true });
       router.push(returnTo || '/report');
     } catch (err) {
-      const message = err instanceof Error ? err.message : '创建档案失败';
+      const message = err instanceof Error ? err.message : localizedText('ui_b4ea3af6403ff3');
       setError(message);
       trackEvent('profile_create_failed', {
         payload: { error_code: message.slice(0, 120) },
@@ -180,20 +185,18 @@ export default function ProfileSetupFlow({ user, returnTo = '/report' }: { user:
             className="max-w-xl text-[2.25rem] font-medium leading-[1.18] text-[var(--color-text-primary)] sm:text-[3rem] lg:text-[3.25rem]"
             style={{ fontFamily: 'var(--font-display)' }}
           >
-            先从你的出生信息开始
-          </h1>
+            {localizedText('ui_7634215ba333ea')}</h1>
           <p className="mt-5 max-w-md text-[1rem] leading-8 text-[var(--color-text-body)]">
-            只需要一次填写。之后命理报告、八字对话和每日提醒，都会基于这份命盘展开。
-          </p>
+            {localizedText('ui_915b08f1a657c9')}</p>
 
           <ol className="mt-10 space-y-4 border-t border-[var(--color-border)] pt-6">
             {ANALYSIS_STEPS.map((step, index) => (
               <li key={step} className="grid grid-cols-[auto_1fr] items-center gap-3">
                 <span className="flex h-7 w-7 items-center justify-center rounded-full border border-[var(--color-border)] bg-[var(--color-bg-elevated)] font-mono text-[11px] text-[var(--color-primary)]">
-                  {String(index + 1).padStart(2, '0')}
+                  {displayLabel(String(index + 1).padStart(2, '0'))}
                 </span>
                 <span className="text-sm leading-6 text-[var(--color-text-secondary)]">
-                  {step}
+                  {displayLabel(step)}
                 </span>
               </li>
             ))}
@@ -203,14 +206,12 @@ export default function ProfileSetupFlow({ user, returnTo = '/report' }: { user:
             <div className="flex gap-3">
               <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-[var(--color-primary)]" aria-hidden />
               <p className="text-sm leading-6 text-[var(--color-text-secondary)]">
-                出生日期、时间和地点先用于确定命盘，再进入 AI 解读环节。
-              </p>
+                {localizedText('ui_d238cb8bcc7d31')}</p>
             </div>
             <div className="flex gap-3">
               <ShieldCheck className="mt-0.5 h-4 w-4 shrink-0 text-[var(--color-primary)]" aria-hidden />
               <p className="text-sm leading-6 text-[var(--color-text-secondary)]">
-                内容仅供文化研究、娱乐与个人参考，不构成医疗、投资、法律或其他专业建议。
-              </p>
+                {localizedText('ui_ad9bd75ca3fd40')}</p>
             </div>
           </div>
         </section>
@@ -232,27 +233,25 @@ export default function ProfileSetupFlow({ user, returnTo = '/report' }: { user:
                   className={`${styles.formHeading} mt-2 text-xl font-medium text-[var(--color-text-primary)]`}
                   style={{ fontFamily: 'var(--font-display)' }}
                 >
-                  出生信息
-                </h2>
+                  {localizedText('ui_4e373e5bb4aa91')}</h2>
               </div>
               <p className="text-xs leading-5 text-[var(--color-text-muted)]">
-                约 1 分钟完成
-              </p>
+                {localizedText('ui_29ebf820738bbc')}</p>
             </div>
           </div>
 
           <div className={styles.draftNotice}>
-            <p role="status">{draft.canSave ? '草稿仅保存在此浏览器，7 天内可继续填写。' : '浏览器暂不支持保存草稿，请在本次填写完成。'}</p>
-            {(birthDate || birthTime || birthLocation) && <UiButton variant="plain" type="button" disabled={submitting} onClick={() => { draft.clearFields(); setError(null); setFieldErrors({}); startedFieldsRef.current.clear(); }}>清除已填内容</UiButton>}
+            <p role="status">{displayLabel(draft.canSave ? localizedText('ui_5c59bdec976a88') : localizedText('ui_350dca6a771a0a'))}</p>
+            {(birthDate || birthTime || birthLocation) && <UiButton variant="plain" type="button" disabled={submitting} onClick={() => { draft.clearFields(); setError(null); setFieldErrors({}); startedFieldsRef.current.clear(); }}>{localizedText('ui_b6509b2d59bbbc')}</UiButton>}
           </div>
           <div className="space-y-7 px-5 py-6 sm:px-8 sm:py-8">
 
           {/* Gender */}
           <div>
             <label className="block text-xs font-medium text-[var(--color-text-secondary)] mb-3">
-              性别 <span className="text-[var(--color-primary)]">*</span>
+              {localizedText('ui_994b33b3943da6')}<span className="text-[var(--color-primary)]">*</span>
             </label>
-            <div className="grid grid-cols-2 gap-3" role="group" aria-label="性别选择">
+            <div className="grid grid-cols-2 gap-3" role="group" aria-label={localizedText('ui_94efa54e3ecbb6')}>
               {(['男', '女'] as const).map((val) => (
                 <UiButton variant="plain"
                   key={val}
@@ -265,7 +264,7 @@ export default function ProfileSetupFlow({ user, returnTo = '/report' }: { user:
                       : 'border-[var(--color-border)] bg-[var(--color-bg-elevated)] text-[var(--color-text-secondary)] hover:border-[var(--color-border-strong)]'
                   }`}
                 >
-                  {val}
+                  {displayLabel(val)}
                 </UiButton>
               ))}
             </div>
@@ -274,9 +273,9 @@ export default function ProfileSetupFlow({ user, returnTo = '/report' }: { user:
           {/* Calendar type */}
           <div>
             <label className="block text-xs font-medium text-[var(--color-text-secondary)] mb-3">
-              历法类型 <span className="text-[var(--color-primary)]">*</span>
+              {localizedText('ui_b305d853e3d48b')}<span className="text-[var(--color-primary)]">*</span>
             </label>
-            <div className="flex gap-6" role="radiogroup" aria-label="历法类型选择">
+            <div className="flex gap-6" role="radiogroup" aria-label={localizedText('ui_f1faa41dbd1d32')}>
               {(['公历', '农历'] as const).map((type) => (
                 <label key={type} className="flex items-center gap-2 cursor-pointer group min-h-[44px]">
                   <UiChoiceInput
@@ -299,7 +298,7 @@ export default function ProfileSetupFlow({ user, returnTo = '/report' }: { user:
                   <span
                     className={`text-sm ${calendarType === type ? 'text-[var(--color-text-primary)] font-medium' : 'text-[var(--color-text-secondary)]'}`}
                   >
-                    {type}
+                    {displayText(type)}
                   </span>
                 </label>
               ))}
@@ -310,7 +309,7 @@ export default function ProfileSetupFlow({ user, returnTo = '/report' }: { user:
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
             <div>
               <label className="block text-xs font-medium text-[var(--color-text-secondary)] mb-3">
-                出生日期 <span className="text-[var(--color-primary)]">*</span>
+                {localizedText('ui_ac1678b8890355')}<span className="text-[var(--color-primary)]">*</span>
               </label>
               <PrettyDateField
                 value={birthDate}
@@ -319,20 +318,20 @@ export default function ProfileSetupFlow({ user, returnTo = '/report' }: { user:
                   if (value) setFieldErrors((prev) => ({ ...prev, birthDate: undefined }));
                   trackFieldStart('birth_date');
                 }}
-                placeholder="选择日期"
+                placeholder={localizedText('ui_680c78ec60f463')}
                 theme="panel"
                 showPresets={false}
                 helper=""
               />
               {fieldErrors.birthDate && (
                 <p className="mt-1.5 text-xs text-[var(--color-primary)]" role="alert">
-                  {fieldErrors.birthDate}
+                  {displayLabel(fieldErrors.birthDate)}
                 </p>
               )}
             </div>
             <div>
               <label className="block text-xs font-medium text-[var(--color-text-secondary)] mb-3">
-                出生时辰 <span className="text-[var(--color-primary)]">*</span>
+                {localizedText('ui_545af9bb537a4d')}<span className="text-[var(--color-primary)]">*</span>
               </label>
               <IOSWheelTime
                 value={birthTime}
@@ -341,12 +340,12 @@ export default function ProfileSetupFlow({ user, returnTo = '/report' }: { user:
                   if (value) setFieldErrors((prev) => ({ ...prev, birthTime: undefined }));
                   trackFieldStart('birth_time');
                 }}
-                placeholder="选择时间"
+                placeholder={localizedText('ui_3b8e6032ab48aa')}
                 theme="panel"
               />
               {fieldErrors.birthTime && (
                 <p className="mt-1.5 text-xs text-[var(--color-primary)]" role="alert">
-                  {fieldErrors.birthTime}
+                  {displayLabel(fieldErrors.birthTime)}
                 </p>
               )}
             </div>
@@ -355,7 +354,7 @@ export default function ProfileSetupFlow({ user, returnTo = '/report' }: { user:
           {/* Birth location */}
           <div>
             <label htmlFor="birth-location" className="block text-xs font-medium text-[var(--color-text-secondary)] mb-3">
-              出生地点 <span className="text-[var(--color-primary)]">*</span>
+              {localizedText('ui_102a2d12a68faf')}<span className="text-[var(--color-primary)]">*</span>
             </label>
             <div className="relative">
               <MapPin className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-[var(--color-text-hint)]" />
@@ -368,7 +367,7 @@ export default function ProfileSetupFlow({ user, returnTo = '/report' }: { user:
                   if (e.target.value.trim()) setFieldErrors((prev) => ({ ...prev, birthLocation: undefined }));
                   trackFieldStart('birth_location');
                 }}
-                placeholder="搜索城市或坐标"
+                placeholder={localizedText('ui_1399a8796d2bac')}
                 aria-invalid={Boolean(fieldErrors.birthLocation)}
                 aria-describedby={fieldErrors.birthLocation ? 'birth-location-error' : undefined}
                 className={`w-full pl-10 pr-4 py-3 rounded-[var(--radius-md)] border bg-[var(--color-bg-elevated)] text-[var(--color-text-primary)] placeholder:text-[var(--color-text-hint)] focus:border-[var(--color-primary)] focus:outline-none focus:ring-2 focus:ring-[var(--color-primary)]/24 transition-colors duration-200 ease-[cubic-bezier(0.16,1,0.3,1)] text-sm ${
@@ -377,11 +376,10 @@ export default function ProfileSetupFlow({ user, returnTo = '/report' }: { user:
               />
             </div>
             <p className="mt-1.5 text-xs text-[var(--color-text-muted)]">
-              出生地用于历法计算与经度时差修正，目前不含均时差。
-            </p>
+              {localizedText('ui_774f9bb8e04989')}</p>
             {fieldErrors.birthLocation && (
               <p id="birth-location-error" className="mt-1.5 text-xs text-[var(--color-primary)]" role="alert">
-                {fieldErrors.birthLocation}
+                {displayLabel(fieldErrors.birthLocation)}
               </p>
             )}
           </div>
@@ -389,7 +387,7 @@ export default function ProfileSetupFlow({ user, returnTo = '/report' }: { user:
           {/* Error */}
           {error && (
             <div className="rounded-[var(--radius-md)] bg-[var(--color-primary)]/8 border border-[var(--color-primary)]/30 p-3 text-sm text-[var(--color-primary)]" role="alert">
-              {error}
+              {displayLabel(error)}
             </div>
           )}
 
@@ -399,15 +397,14 @@ export default function ProfileSetupFlow({ user, returnTo = '/report' }: { user:
             disabled={submitting}
             className="group flex w-full min-h-[52px] items-center justify-center gap-2 rounded-[var(--radius-md)] bg-[var(--color-primary)] px-6 py-4 text-base font-semibold text-[var(--color-text-inverse)] transition-colors duration-200 ease-[cubic-bezier(0.16,1,0.3,1)] hover:bg-[var(--color-primary-hover)] disabled:cursor-not-allowed disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-primary)]/24"
           >
-            <span>{submitting ? '生成中...' : '生成命盘并查看报告'}</span>
+            <span>{displayLabel(submitting ? localizedText('ui_51d3629e97b93d') : localizedText('ui_18a02b7c442d09'))}</span>
             {!submitting && (
               <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-0.5" aria-hidden />
             )}
           </UiButton>
 
           <p className="text-center text-xs leading-5 text-[var(--color-text-muted)]">
-            专业术语会尽量翻译成白话，报告生成后可以继续进入对话追问。
-          </p>
+            {localizedText('ui_5c6b9f5215d5f6')}</p>
           </div>
         </form>
       </main>

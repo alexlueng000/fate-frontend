@@ -1,4 +1,4 @@
-// app/lib/liuyao/api.ts
+import { t as localizedText } from '@/app/lib/i18n';
 import { api } from '../api';
 import { trySSE } from '../chat/sse';
 import type { CareerTaskContext } from '../tasks/career';
@@ -211,11 +211,11 @@ export const liuyaoApi = {
     const response = await fetch(api(`/liuyao/${encodeURIComponent(hexagramId)}/chat/status`), {
       headers: getAuthHeaders(), cache: 'no-store',
     });
-    if (!response.ok) throw new Error('暂时无法查询首次解读，请稍后重新加载。');
+    if (!response.ok) throw new Error(localizedText('ui_b855980582c72b'));
     const value = await response.json();
-    if (!value || !['idle', 'pending', 'retryable', 'succeeded'].includes(value.state)) throw new Error('首次解读状态不完整，请稍后重新加载。');
+    if (!value || !['idle', 'pending', 'retryable', 'succeeded'].includes(value.state)) throw new Error(localizedText('ui_78e18dfda18bd5'));
     if (value.state === 'succeeded' && (typeof value.conversation_id !== 'string' || !Number.isSafeInteger(value.message_id) || value.message_id <= 0)) {
-      throw new Error('首次解读保存记录不完整，请从解读记录检查原对话。');
+      throw new Error(localizedText('ui_1e6cee26628b0d'));
     }
     return value;
   },

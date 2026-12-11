@@ -1,4 +1,8 @@
 'use client';
+import { displayLabel } from '@/app/lib/i18n/display';
+
+import { t as localizedText, formatMessage as localizedFormat } from '@/app/lib/i18n';
+
 import { Button as UiButton } from '@/app/components/ui';
 
 
@@ -34,7 +38,7 @@ export default function ReadingPage() {
   const identity = `${user?.id}:${id}`;
   const identityRef = useRef(identity);
   identityRef.current = identity;
-  const [title, setTitle] = useState('围绕这件事，继续聊');
+  const [title, setTitle] = useState(localizedText('ui_e3b7629b64a9f9'));
   const [kind, setKind] = useState('bazi');
   const [taskContext, setTaskContext] = useState<CareerTaskContext | null>(null);
   const [messages, setMessages] = useState<Msg[]>([]);
@@ -48,7 +52,7 @@ export default function ReadingPage() {
   const [checkout, setCheckout] = useState<WeChatCheckout | null>(null);
   const [qr, setQr] = useState<string | null>(null);
   const [paid, setPaid] = useState(false);
-  const [checkoutName, setCheckoutName] = useState('单问题深度解读');
+  const [checkoutName, setCheckoutName] = useState(localizedText('ui_1da5cf108c697b'));
   const endRef = useRef<HTMLDivElement | null>(null);
   const pageRef = useRef<HTMLElement | null>(null);
   const [awayFromBottom, setAwayFromBottom] = useState(false);
@@ -77,11 +81,11 @@ export default function ReadingPage() {
 
   useEffect(() => {
     if (authLoading) return;
-    if (!Number.isSafeInteger(id) || id <= 0) { setError('解读记录不存在'); setLoading(false); return; }
+    if (!Number.isSafeInteger(id) || id <= 0) { setError(localizedText('ui_86c79c5986b1d0')); setLoading(false); return; }
     let alive = true;
     setLoading(true); setError(''); setMessages([]); setPasses([]); setProducts([]); setTaskContext(null);
     Promise.all([refresh(), loadHistory(), getJSON<Product[]>(api('/consultations/catalog/products'), { headers: authHeaders() }).then(data => { if (alive) setProducts(data); })])
-      .catch(reason => { if (alive) setError(reason instanceof Error ? reason.message : '暂时无法读取解读'); })
+      .catch(reason => { if (alive) setError(reason instanceof Error ? reason.message : localizedText('ui_2f30478e491852')); })
       .finally(() => { if (alive) setLoading(false); });
     return () => { alive = false; };
   }, [authLoading, id, refresh, loadHistory]);
@@ -99,7 +103,7 @@ export default function ReadingPage() {
   useEffect(() => {
     let alive = true;
     setQr(null); setPaid(checkout?.order.status === 'PAID');
-    if (checkout?.code_url) QRCode.toDataURL(checkout.code_url, { width: 240, margin: 2 }).then(url => { if (alive) setQr(url); }).catch(() => setError('二维码生成失败，请重新打开支付。'));
+    if (checkout?.code_url) QRCode.toDataURL(checkout.code_url, { width: 240, margin: 2 }).then(url => { if (alive) setQr(url); }).catch(() => setError(localizedText('ui_416e1925e98ea2')));
     return () => { alive = false; };
   }, [checkout]);
   useEffect(() => {
@@ -112,8 +116,8 @@ export default function ReadingPage() {
         const order = await getOrder(checkout!.order.id);
         if (!alive) return;
         if (order.status === 'PAID') { setPaid(true); await refresh(); return; }
-        if (['REFUNDED', 'CLOSED', 'CANCELLED'].includes(order.status)) { setError('此订单已关闭或退款。'); return; }
-      } catch { if (alive) setError('暂时无法确认支付状态，可稍后刷新查看。'); }
+        if (['REFUNDED', 'CLOSED', 'CANCELLED'].includes(order.status)) { setError(localizedText('ui_76adac17899146')); return; }
+      } catch { if (alive) setError(localizedText('ui_bab76e64ccf063')); }
       if (alive && ++attempts < 120) timer = setTimeout(poll, 2500);
     }
     timer = setTimeout(poll, 1000);
@@ -124,14 +128,14 @@ export default function ReadingPage() {
     if (busy || turn.busy || turn.blocked) return;
     setBusy(true); setError('');
     try { await postJSON(api(`/consultations/${id}/bind`), { pass_id: pass.id }, { headers: authHeaders() }); await refresh(); setSelected(pass.id); }
-    catch (reason) { setError(reason instanceof Error ? reason.message : '权益关联失败'); }
+    catch (reason) { setError(reason instanceof Error ? reason.message : localizedText('ui_c9b8e8ad92c11c')); }
     finally { setBusy(false); }
   }
   async function buy(product: Product) {
     if (busy) return;
     setBusy(true); setError(''); setCheckoutName(product.name);
     try { const response = await startWeChatCheckout(product.code); if (response) setCheckout(response); }
-    catch (reason) { setError(reason instanceof Error ? reason.message : '暂时无法创建订单'); }
+    catch (reason) { setError(reason instanceof Error ? reason.message : localizedText('ui_33132a979eea6d')); }
     finally { setBusy(false); }
   }
   async function send() {
@@ -140,33 +144,33 @@ export default function ReadingPage() {
     await turn.run(input, active.id);
   }
   return <article ref={pageRef} className="consult-page">
-    <Link className="inline-flex min-h-11 items-center text-sm underline underline-offset-4" href="/history">返回解读记录</Link>
-    <p className="consult-eyebrow mt-6">单问题深度解读</p><h1>{title}</h1>
-    <p className="mt-4 mb-6 text-sm leading-7 text-[var(--color-text-secondary)]">这份权益只用于当前问题。更换主题请开始新的解读。历史内容在到期后仍可查看。</p>
-    {loading ? <p role="status">正在读取原问题与解读权益…</p> : <>
+    <Link className="inline-flex min-h-11 items-center text-sm underline underline-offset-4" href="/history">{localizedText('ui_24d133a0006f80')}</Link>
+    <p className="consult-eyebrow mt-6">{localizedText('ui_1da5cf108c697b')}</p><h1>{displayLabel(title)}</h1>
+    <p className="mt-4 mb-6 text-sm leading-7 text-[var(--color-text-secondary)]">{localizedText('ui_da59def5e3d99d')}</p>
+    {loading ? <p role="status">{localizedText('ui_58391f3697f947')}</p> : <>
       <div className="flex flex-wrap items-center justify-between gap-3 border-y border-[var(--color-border)] py-4">
-        <p className="text-sm">{active ? `剩余 ${active.remaining} 次成功回复 · 有效至 ${new Date(active.expires_at!).toLocaleString('zh-CN', { hour12: false })}` : '选择一份权益用于这个问题'}</p>
-        <ContextDrawer title="当前问题的解读权益" description="单问题权益与原有次数独立，不会同时扣除。" trigger={<UiButton variant="plain" className="consult-secondary">查看权益与购买</UiButton>}>
+        <p className="text-sm">{displayLabel(active ? localizedFormat('ui_0dd1bd5dc2f52f', { value0: active.remaining, value1: new Date(active.expires_at!).toLocaleString('zh-CN', { hour12: false }) }) : localizedText('ui_2bf15a41174699'))}</p>
+        <ContextDrawer title={localizedText('ui_3c825824b4b7ad')} description={localizedText('ui_84c6f384261495')} trigger={<UiButton variant="plain" className="consult-secondary">{localizedText('ui_e4b6a3eb9c2699')}</UiButton>}>
           <div className="space-y-5">{passes.map(pass => <section key={pass.id} className="border-b border-[var(--color-border)] pb-5">
-            <p>订单 #{pass.order_id} · {pass.conversation_id ? '当前问题' : '尚未选择问题'}</p><p className="my-2 text-sm">剩余 {pass.remaining} 次 · {pass.available ? '可用' : pass.status === 'REVOKED' ? '已撤销' : '已到期或用完'}</p>
-            {pass.available && <UiButton variant="plain" disabled={busy || turn.busy || turn.blocked} className="consult-secondary" onClick={() => pass.conversation_id ? setSelected(pass.id) : void bind(pass)}>{pass.conversation_id ? '选择这份权益' : '确认用于当前问题'}</UiButton>}
+            <p>{localizedText('ui_81f0767decab8b')}{pass.order_id} · {displayLabel(pass.conversation_id ? localizedText('ui_a500bd5efd41f7') : localizedText('ui_4bcc03d03df919'))}</p><p className="my-2 text-sm">{localizedText('ui_486d6e6da921b6')}{pass.remaining} {localizedText('ui_af7682789a292e')}{displayLabel(pass.available ? localizedText('ui_4d99c976beb882') : pass.status === 'REVOKED' ? localizedText('ui_fef96e34f77b74') : localizedText('ui_47e7fc8799d7fc'))}</p>
+            {pass.available && <UiButton variant="plain" disabled={busy || turn.busy || turn.blocked} className="consult-secondary" onClick={() => pass.conversation_id ? setSelected(pass.id) : void bind(pass)}>{displayLabel(pass.conversation_id ? localizedText('ui_1a9045b750052e') : localizedText('ui_f537285ebd3360'))}</UiButton>}
           </section>)}</div>
-          <div className="mt-7 space-y-6">{products.map(product => <section key={product.code}><h3 className="font-serif text-lg">{product.name}</h3><p className="my-3 text-2xl">¥{price(product.price_cents)}</p><p className="text-sm leading-7">一个问题，支付成功起 {product.duration_hours} 小时内，包含 {product.reply_limit} 次成功回复。失败不扣次数，到期保留记录。购买后需要确认用于当前问题。</p><UiButton variant="plain" disabled={busy} className="consult-primary mt-4" onClick={() => void buy(product)}>{busy ? '正在处理…' : '购买这份解读'}</UiButton></section>)}{!products.length && <p className="text-sm">目前没有上架的单问题解读商品。</p>}</div>
-          <Link href={`${kind === 'liuyao' ? '/liuyao' : '/chat'}?conv_id=${id}`} className="mt-6 inline-block min-h-11 text-sm underline">返回普通对话，使用原有次数</Link>
+          <div className="mt-7 space-y-6">{products.map(product => <section key={product.code}><h3 className="font-serif text-lg">{displayLabel(product.name)}</h3><p className="my-3 text-2xl">¥{displayLabel(price(product.price_cents))}</p><p className="text-sm leading-7">{localizedText('ui_8092fb265b0136')}{product.duration_hours} {localizedText('ui_fa263e6441ce8c')}{product.reply_limit} {localizedText('ui_aca5abe4d63255')}</p><UiButton variant="plain" disabled={busy} className="consult-primary mt-4" onClick={() => void buy(product)}>{displayLabel(busy ? localizedText('ui_574ec7517de147') : localizedText('ui_a2eea1d07864a2'))}</UiButton></section>)}{!products.length && <p className="text-sm">{localizedText('ui_36735b05968e1e')}</p>}</div>
+          <Link href={`${kind === 'liuyao' ? '/liuyao' : '/chat'}?conv_id=${id}`} className="mt-6 inline-block min-h-11 text-sm underline">{localizedText('ui_4646529c42289b')}</Link>
         </ContextDrawer>
       </div>
-      <MessageList conversationId={id} messages={messages} Markdown={Markdown} loading={sending} onQuestionClick={turn.onInputChange} containerClassName="bg-transparent" emptyTitle="原问题已准备好" emptyDescription="选择权益后，可以围绕同一问题继续深入。" />
+      <MessageList conversationId={id} messages={messages} Markdown={Markdown} loading={sending} onQuestionClick={turn.onInputChange} containerClassName="bg-transparent" emptyTitle={localizedText('ui_594074e24b3ced')} emptyDescription={localizedText('ui_6c55943b3a006e')} />
       <div ref={endRef} style={{ scrollMarginBottom: 260 }} />
       {taskContext && <ReviewNotes conversationId={id} context={taskContext} />}
       <div className="sticky bottom-0 border-t border-[var(--color-border)] bg-[var(--color-bg)] py-4">
-        {awayFromBottom && <UiButton variant="plain" className="mb-2 min-h-11 text-sm underline" onClick={() => { followRef.current = true; endRef.current?.scrollIntoView({ block: 'end' }); }}>回到最新回复</UiButton>}
-        {error && <p role="alert" className="mb-3 text-sm leading-6 text-[var(--color-primary)]">{error}</p>}
+        {awayFromBottom && <UiButton variant="plain" className="mb-2 min-h-11 text-sm underline" onClick={() => { followRef.current = true; endRef.current?.scrollIntoView({ block: 'end' }); }}>{localizedText('ui_982d23033a6e0c')}</UiButton>}
+        {error && <p role="alert" className="mb-3 text-sm leading-6 text-[var(--color-primary)]">{displayLabel(error)}</p>}
         <TurnRecovery {...turn} />
-        <InputArea value={input} onChange={turn.onInputChange} canSend={Boolean(active && input.trim() && !turn.busy && !turn.blocked)} sending={sending} disabled={(!active && !sending) || (turn.busy && !sending)} onSend={() => void send()} onRegenerate={() => {}} onStop={turn.stop} showRegenerate={false} showClear={false} maxLength={4000} placeholder={active ? '继续聊聊这个问题…' : '请先选择当前问题的解读权益'} />
-        <UiButton variant="plain" className="mt-2 min-h-11 text-sm underline" disabled={turn.busy} onClick={() => { setError(''); void turn.recover(); }}>刷新记录与权益</UiButton>
+        <InputArea value={input} onChange={turn.onInputChange} canSend={Boolean(active && input.trim() && !turn.busy && !turn.blocked)} sending={sending} disabled={(!active && !sending) || (turn.busy && !sending)} onSend={() => void send()} onRegenerate={() => {}} onStop={turn.stop} showRegenerate={false} showClear={false} maxLength={4000} placeholder={displayLabel(active ? localizedText('ui_0f07c3307b4569') : localizedText('ui_3b9bf7756bbb87'))} />
+        <UiButton variant="plain" className="mt-2 min-h-11 text-sm underline" disabled={turn.busy} onClick={() => { setError(''); void turn.recover(); }}>{localizedText('ui_632a64382ec58d')}</UiButton>
       </div>
     </>}
-    {loading && error && <p role="alert">{error}</p>}
-    {checkout && <PaymentDialog checkout={checkout} productName={checkoutName} qrDataUrl={qr} error={error || null} onClose={() => setCheckout(null)} onComplete={() => { setCheckout(null); void refresh().catch(e => setError(String(e))); }} success={paid ? { title: '支付已确认', description: '请在权益面板确认将本次解读用于当前问题。', actionLabel: '返回选择权益' } : undefined} />}
+    {loading && error && <p role="alert">{displayLabel(error)}</p>}
+    {checkout && <PaymentDialog checkout={checkout} productName={displayLabel(checkoutName)} qrDataUrl={qr} error={error || null} onClose={() => setCheckout(null)} onComplete={() => { setCheckout(null); void refresh().catch(e => setError(String(e))); }} success={paid ? { title: localizedText('ui_b6993356f0041a'), description: localizedText('ui_39efec3d1de0d1'), actionLabel: localizedText('ui_25dddf57b606d0') } : undefined} />}
   </article>;
 }

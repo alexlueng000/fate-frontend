@@ -1,3 +1,4 @@
+import { t as localizedText, formatMessage as localizedFormat } from '@/app/lib/i18n';
 import { NextRequest, NextResponse } from 'next/server';
 import { LOCAL_PREVIEW, previewUser } from '@/app/lib/local-preview/config';
 import { previewChart, previewConversations, previewOverview, previewProfile, previewReply, previewReport } from '@/app/lib/local-preview/fixtures';
@@ -25,8 +26,8 @@ async function handle(request: NextRequest, context: { params: Promise<{ path?: 
     if (path === '/me') return json(previewUser);
     if (path === '/profile/me') return json(previewProfile);
     if (path === '/config/quick_buttons') return json(QUICK_BUTTONS);
-    if (path === '/config/bazi_intro') return json({ content: '已载入演示命盘。你想先了解自己，还是讨论最近的一件具体事情？发送后将看到固定演示回复。' });
-    if (path === '/bazi/today_reminder') return json({ lunar_display: '本地示例', theme: '先整理，再行动', title: '给重要的事情留一点空间', suitable_actions: ['梳理计划', '补充资料', '耐心沟通'], caution_actions: ['冲动承诺', '一次定死'], reminder: '先理清条件，再做选择。', closing_sentence: '把今天最重要的一件事写下来，从小处开始。', basis: '固定演示文案，未运行每日计算' });
+    if (path === '/config/bazi_intro') return json({ content: localizedText('ui_b11522524f35c5') });
+    if (path === '/bazi/today_reminder') return json({ lunar_display: '本地示例', theme: '先整理，再行动', title: localizedText('ui_9496890ee9538c'), suitable_actions: ['梳理计划', '补充资料', '耐心沟通'], caution_actions: ['冲动承诺', '一次定死'], reminder: '先理清条件，再做选择。', closing_sentence: '把今天最重要的一件事写下来，从小处开始。', basis: '固定演示文案，未运行每日计算' });
     if (path.startsWith('/quota/me')) {
       const quota = (quota_type: string) => ({ quota_type, total: 50, used: 8, remaining: 42, is_unlimited: false });
       return json(path.endsWith('/all') ? { chat: quota('chat'), liuyao_chat: quota('liuyao_chat') } : quota('chat'));
@@ -38,11 +39,11 @@ async function handle(request: NextRequest, context: { params: Promise<{ path?: 
       const limit = Math.max(1, Number(q.get('limit')) || 20);
       return json({ items: matching.slice(offset, offset + limit), total: matching.length, has_more: offset + limit < matching.length });
     }
-    if (path === '/conversations/9000') return json({ id: 9000, type: 'bazi', title: '个人报告（固定演示）', profile: previewProfile,
-      messages: [{ id: 1, role: 'user', content: '我的命盘信息如下：固定演示', created_at: '2026-09-17T02:30:00Z' },
+    if (path === '/conversations/9000') return json({ id: 9000, type: 'bazi', title: localizedText('ui_cfb2a968c884ae'), profile: previewProfile,
+      messages: [{ id: 1, role: 'user', content: localizedText('ui_b077c394e25292'), created_at: '2026-09-17T02:30:00Z' },
         { id: 2, role: 'assistant', content: previewReport, created_at: '2026-09-17T02:30:00Z' }] });
     if (path === '/conversations/9000/report') return json({ conversation_id: 9000, source_message_id: 2, type: 'bazi', kind: 'personal',
-      title: '个人报告（固定演示）', question: null, facts: {}, generated_at: '2026-09-17T02:30:00Z', content: previewReport,
+      title: localizedText('ui_cfb2a968c884ae'), question: null, facts: {}, generated_at: '2026-09-17T02:30:00Z', content: previewReport,
       sections: previewReport.split(/^### /m).filter(Boolean).map(section => { const [title, ...body] = section.split('\n'); return { title: title.trim(), body: body.join('\n').trim() }; }),
       profile: previewProfile, profile_changed: false, task_context: null, demo: true });
     const match = path.match(/^\/conversations\/(\d+)(\/digest)?$/);
@@ -52,7 +53,7 @@ async function handle(request: NextRequest, context: { params: Promise<{ path?: 
       if (match[2]) return json({ title: item.title, custom_title: null, question: item.last_user_message, summary: item.last_assistant_preview, topic: '事业', status: 'ready', generated_at: item.updated_at, source_message_id: 2, stale: false });
       return json({ ...item, type: 'bazi', profile: previewProfile, profile_changed: false, messages: [
         { id: 1, role: 'user', content: item.last_user_message, created_at: item.created_at },
-        { id: 2, role: 'assistant', content: `### 思路整理\n\n${item.last_assistant_preview}\n\n${previewReply}`, created_at: item.updated_at },
+        { id: 2, role: 'assistant', content: localizedFormat('ui_7bad635e72639a', { value0: item.last_assistant_preview, value1: previewReply }), created_at: item.updated_at },
       ] });
     }
     if (path === '/admin/stats/overview') return json(previewOverview);
@@ -60,7 +61,7 @@ async function handle(request: NextRequest, context: { params: Promise<{ path?: 
       const length = request.nextUrl.searchParams.get('period') === '7d' ? 7 : 30;
       return json({ data: Array.from({ length }, (_, i) => ({ date: new Date(Date.UTC(2026, 8, 17 - length + 1 + i)).toISOString().slice(0, 10), count: [2, 4, 1, 0, 3, 5, 3][i % 7] })) });
     }
-    if (path === '/admin/stats/users/source') return json({ data: [{ source: 'web', label: '网站演示', count: 90 }, { source: 'email', label: '邮箱演示', count: 30 }] });
+    if (path === '/admin/stats/users/source') return json({ data: [{ source: 'web', label: localizedText('ui_270dd7aeadc401'), count: 90 }, { source: 'email', label: localizedText('ui_fa006e4344a796'), count: 30 }] });
   }
   if (method === 'POST') {
     if (path === '/events/track') return json({ ok: true, demo: true });

@@ -1,4 +1,6 @@
 'use client';
+import { displayLabel } from '@/app/lib/i18n/display';
+
 
 import React from 'react';
 
@@ -59,7 +61,7 @@ export function WuxingBadge({ char }: { char: string }) {
   if (!el) {
     return (
       <span className="px-2 py-1 rounded-lg border border-[rgba(142,129,116,0.15)] bg-[#fffbf7] text-[#1a1816]">
-        {char || '—'}
+        {displayLabel(char || '—')}
       </span>
     );
   }
@@ -72,8 +74,8 @@ export function WuxingBadge({ char }: { char: string }) {
         colorClasses(el, 'text'),
       ].join(' ')}
     >
-      {char}
-      <span className="ml-1 text-xs opacity-80">({el})</span>
+      {displayLabel(char)}
+      <span className="ml-1 text-xs opacity-80">({displayLabel(el)})</span>
     </span>
   );
 }
@@ -82,7 +84,7 @@ export function WuxingBar({ name, percent }: { name: Wuxing; percent: number }) 
   return (
     <div className="space-y-1">
       <div className="flex items-center justify-between text-sm font-medium text-neutral-800">
-        <span className={[colorClasses(name, 'text'), 'font-semibold'].join(' ')}>{name}</span>
+        <span className={[colorClasses(name, 'text'), 'font-semibold'].join(' ')}>{displayLabel(name)}</span>
         <span>{percent}%</span>
       </div>
       <div

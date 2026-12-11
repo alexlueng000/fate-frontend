@@ -1,7 +1,8 @@
+import { t as localizedText } from '@/app/lib/i18n';
 import type { Metadata } from 'next';
 
 export const metadata: Metadata = {
-  title: '命理首页',
+  title: localizedText('ui_0899ad69278a4a'),
 };
 
 export default function DashboardLayout({ children }: { children: React.ReactNode }) {

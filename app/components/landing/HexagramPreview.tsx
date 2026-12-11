@@ -1,4 +1,8 @@
 "use client";
+import { displayLabel } from '@/app/lib/i18n/display';
+
+import { t as localizedText } from '@/app/lib/i18n';
+
 import { Button as UiButton } from '@/app/components/ui';
 
 
@@ -52,8 +56,7 @@ export default function HexagramPreview() {
   return (
     <div className="w-full max-w-md space-y-5">
       <div className="text-[0.6875rem] uppercase tracking-[0.12em] text-[var(--color-text-muted)] text-center">
-        卦象演示
-      </div>
+        {localizedText('ui_7b8ebe7936df5e')}</div>
 
       <MotionScene key={phase} className="space-y-5">
         {/* Reveal lines from bottom to top, following the casting order. */}
@@ -66,7 +69,7 @@ export default function HexagramPreview() {
               borderRadius: "var(--radius-md)",
             }}
             role="img"
-            aria-label={`${meta.name}，${meta.note}`}
+            aria-label={displayLabel(`${meta.name}，${meta.note}`)}
           >
             {[...gua].reverse().map((yang, i) => (
               <Yao
@@ -83,9 +86,9 @@ export default function HexagramPreview() {
               className="text-[1.25rem] font-medium"
               style={{ fontFamily: "var(--font-display)", color: accent }}
             >
-              {meta.name}
+              {displayLabel(meta.name)}
             </span>
-            <span className="text-[0.75rem] text-[var(--color-text-hint)]">{meta.note}</span>
+            <span className="text-[0.75rem] text-[var(--color-text-hint)]">{displayLabel(meta.note)}</span>
           </div>
 
         </div>
@@ -97,15 +100,15 @@ export default function HexagramPreview() {
           className="border-t border-[var(--color-border)] pt-4 space-y-2"
         >
           <div className="text-[0.6875rem] uppercase tracking-[0.12em] text-[var(--color-text-muted)]">
-            {phase === "ben" ? "卦象分析" : "变卦提示"}
+            {displayLabel(phase === "ben" ? localizedText('ui_475c1c7d04cd20') : localizedText('ui_684f1adbce3337'))}
           </div>
           <p
             className="text-[0.9375rem] text-[var(--color-text-body)] leading-relaxed"
             style={{ fontFamily: "var(--font-display)" }}
           >
-            {phase === "ben"
-              ? "此卦主家，问事以内部协调为先，宜稳不宜急。第四爻动，需关注关键变数。"
-              : "变为天火同人，格局开阔，原有阻碍趋于化解，合作与沟通将带来转机。"}
+            {displayLabel(phase === "ben"
+              ? localizedText('ui_2b862e381c4621')
+              : localizedText('ui_1895205cdcc272'))}
           </p>
         </section>
 
@@ -122,7 +125,7 @@ export default function HexagramPreview() {
                 borderRadius: "var(--radius-sm)",
               }}
             >
-              {tag}
+              {displayLabel(tag)}
             </li>
           ))}
         </ul>
@@ -132,9 +135,9 @@ export default function HexagramPreview() {
           type="button"
           onClick={() => setPhase((p) => (p === "ben" ? "bian" : "ben"))}
           className="btn btn-ghost text-[0.8125rem]"
-          aria-label={phase === "ben" ? "查看变卦" : "回到本卦"}
+          aria-label={displayLabel(phase === "ben" ? localizedText('ui_5f5556b187fd15') : localizedText('ui_423ad27eba02a3'))}
         >
-          {phase === "ben" ? "查看变卦 →" : "← 回到本卦"}
+          {displayLabel(phase === "ben" ? localizedText('ui_505d545171bc9d') : localizedText('ui_ad70ec5d211473'))}
         </UiButton>
       </div>
     </div>

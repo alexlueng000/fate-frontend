@@ -1,21 +1,23 @@
 'use client';
+import { t as localizedText } from '@/app/lib/i18n';
+
 
 import Link from 'next/link';
 
 export default function PreviewBanner() {
   return (
-    <aside aria-label="本地演示模式" className="border-b border-amber-300 bg-amber-50 px-4 py-3 text-sm text-amber-950">
-      <p><strong>本地演示 · 模拟数据</strong>　无需登录，不连接数据库或 AI。命盘及回复均为固定示例，操作不影响线上。</p>
-      <nav aria-label="演示页面" className="mt-2 flex flex-wrap gap-x-5 gap-y-2 underline underline-offset-4">
-        <Link href="/">官网首页</Link>
-        <Link href="/dashboard">登录后首页</Link>
-        <Link href="/report">命盘报告</Link>
-        <Link href="/chat?conv_id=9001">历史对话</Link>
-        <Link href="/panel">开始咨询</Link>
-        <Link href="/history">历史记录</Link>
-        <Link href="/admin/dashboard">统计看板</Link>
+    <aside aria-label={localizedText('ui_cb7fcf07acca26')} className="border-b border-amber-300 bg-amber-50 px-4 py-3 text-sm text-amber-950">
+      <p><strong>{localizedText('ui_b939b8a67e226b')}</strong>　{localizedText('ui_16151f1005316e')}</p>
+      <nav aria-label={localizedText('ui_b6736cdc3420fd')} className="mt-2 flex flex-wrap gap-x-5 gap-y-2 underline underline-offset-4">
+        <Link href="/">{localizedText('ui_fff49c1e182c26')}</Link>
+        <Link href="/dashboard">{localizedText('ui_e3f18a532ce4ea')}</Link>
+        <Link href="/report">{localizedText('ui_64cdf5c4d5907a')}</Link>
+        <Link href="/chat?conv_id=9001">{localizedText('ui_60636ba247a001')}</Link>
+        <Link href="/panel">{localizedText('ui_54fc1618db9a88')}</Link>
+        <Link href="/history">{localizedText('ui_5467922dce50a3')}</Link>
+        <Link href="/admin/dashboard">{localizedText('ui_d0d5fde44d88d0')}</Link>
       </nav>
-      <p className="mt-1 text-xs">展示当前已实现的页面；编辑、删除、支付等未模拟操作会提示不可用。关闭演示请停止服务。</p>
+      <p className="mt-1 text-xs">{localizedText('ui_21350e42cde9f5')}</p>
     </aside>
   );
 }

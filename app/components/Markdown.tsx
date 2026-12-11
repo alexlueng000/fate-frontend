@@ -1,8 +1,11 @@
 'use client';
+import { displayLabel } from '@/app/lib/i18n/display';
+
 
 import React from 'react';
 import ReactMarkdown from 'react-markdown';
 import remarkGfm from 'remark-gfm';
+import { rehypeTraditionalText } from '@/app/lib/i18n/display';
 // import remarkBreaks from 'remark-breaks';  // 暂时禁用，可能导致标题换行问题
 import rehypeRaw from 'rehype-raw';
 import rehypeHighlight from 'rehype-highlight';
@@ -117,10 +120,10 @@ export default function MarkdownView({ content }: MarkdownViewProps) {
     <div className="msg-md">
       <ReactMarkdown
         remarkPlugins={[remarkGfm]}
-        rehypePlugins={[rehypeRaw, rehypeHighlight]}
+        rehypePlugins={[rehypeRaw, rehypeHighlight, rehypeTraditionalText]}
         components={components}
       >
-        {content}
+        {displayLabel(content)}
       </ReactMarkdown>
     </div>
   );

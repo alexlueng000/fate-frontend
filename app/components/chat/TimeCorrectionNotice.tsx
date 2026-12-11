@@ -1,3 +1,5 @@
+import { displayLabel } from '@/app/lib/i18n/display';
+import { t as localizedText } from '@/app/lib/i18n';
 import type { TimeCorrectionInfo } from '@/app/lib/chat/types';
 
 /** Only show metadata from the actual chart; do not infer settings for old records. */
@@ -11,9 +13,9 @@ export default function TimeCorrectionNotice({ info }: { info?: TimeCorrectionIn
   }
   if (!warnings.length) return null;
   return (
-    <aside aria-label="排盘时间说明" className="my-3 border border-[var(--color-border)] bg-[var(--color-bg-alt)] px-4 py-3 text-sm leading-6 text-[var(--color-text-secondary)]">
-      <p className="font-medium text-[var(--color-text-primary)]">排盘时间说明</p>
-      {warnings.map(text => <p key={text}>{text}</p>)}
+    <aside aria-label={localizedText('ui_7d13f35e0c34c4')} className="my-3 border border-[var(--color-border)] bg-[var(--color-bg-alt)] px-4 py-3 text-sm leading-6 text-[var(--color-text-secondary)]">
+      <p className="font-medium text-[var(--color-text-primary)]">{localizedText('ui_7d13f35e0c34c4')}</p>
+      {warnings.map(text => <p key={text}>{displayLabel(text)}</p>)}
     </aside>
   );
 }

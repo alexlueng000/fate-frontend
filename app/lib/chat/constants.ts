@@ -1,8 +1,9 @@
+import { t as localizedText, formatMessage as localizedFormat } from '@/app/lib/i18n';
 export const SYSTEM_INTRO =
-  "你好呀～😊（微笑）\n" +
-  "我不是来剧透你人生的编剧🎬，只是帮你找找藏在命盘里的小彩蛋🥚——可能是你还没发现的潜力，或是未来路上悄悄亮起的路灯✨\n" +
-  "毕竟你才是人生的主角🌟，我嘛…只是个带地图🗺️的导游～（轻松摊手）\n" +
-  "准备好一起逛逛你的‘人生剧本杀’了吗？🕵️‍♀️ 别担心，不会泄露天机🔮，今天的‘仙气’储备已满格⚡！\n";
+  localizedText('ui_8d9bcf11c3e3e5') +
+  localizedText('ui_c5d1e057858794') +
+  localizedText('ui_a27d36c7744a75') +
+  localizedText('ui_03ec375d34e0db');
 
 
 export type Msg = {

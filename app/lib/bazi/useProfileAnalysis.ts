@@ -1,4 +1,6 @@
 'use client';
+import { t as localizedText } from '@/app/lib/i18n';
+
 import { useEffect, useState, useCallback } from 'react';
 import { api } from '@/app/lib/api';
 import { getAuthToken } from '@/app/lib/auth';
@@ -22,10 +24,10 @@ export function useProfileAnalysis(profileId?: number) {
       try {
         const response = await fetch(api('/profile/analysis'), { headers: { Authorization: `Bearer ${getAuthToken()}` }, signal: controller.signal });
         const data = await response.json();
-        if (!response.ok) throw new Error(data.detail || '读取分析失败');
+        if (!response.ok) throw new Error(data.detail || localizedText('ui_adf5db6e7f2df4'));
         setAnalysis(data); setError('');
         if (data.state === 'pending') timer = setTimeout(load, 3000);
-      } catch (e) { if (!controller.signal.aborted) setError(e instanceof Error ? e.message : '读取失败'); }
+      } catch (e) { if (!controller.signal.aborted) setError(e instanceof Error ? e.message : localizedText('ui_6aa27f14bff16f')); }
     };
     void load();
     return () => { controller.abort(); clearTimeout(timer); };
@@ -35,9 +37,9 @@ export function useProfileAnalysis(profileId?: number) {
     try {
       const response = await fetch(api('/profile/analysis'), { method: 'POST', headers: { Authorization: `Bearer ${getAuthToken()}` } });
       const data = await response.json();
-      if (!response.ok) throw new Error(data.detail || '生成失败');
+      if (!response.ok) throw new Error(data.detail || localizedText('ui_470f92db3d64db'));
       setAnalysis(data); setRevision(n => n + 1);
-    } catch (e) { setError(e instanceof Error ? e.message : '生成失败'); }
+    } catch (e) { setError(e instanceof Error ? e.message : localizedText('ui_470f92db3d64db')); }
     finally { setBusy(false); }
   }, []);
   return { analysis, error, busy, generate, reload: () => setRevision(n => n + 1) };

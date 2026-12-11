@@ -1,4 +1,8 @@
 'use client';
+import { displayLabel } from '@/app/lib/i18n/display';
+
+import { t as localizedText } from '@/app/lib/i18n';
+
 
 import { useEffect, useState } from 'react';
 import Link from 'next/link';
@@ -35,11 +39,11 @@ export default function CreateProfilePage() {
   }, [loading, user?.has_profile, returnTo, router]);
 
   if (accountError && !user) {
-    return <div className="mx-auto max-w-lg px-6 py-20 text-center"><p role="alert">暂时无法读取账号信息，请重新登录后继续。</p><Link href="/login?redirect=%2Fprofile%2Fcreate" className="btn btn-primary mt-6">重新登录</Link></div>;
+    return <div className="mx-auto max-w-lg px-6 py-20 text-center"><p role="alert">{localizedText('ui_a29859d0c41134')}</p><Link href="/login?redirect=%2Fprofile%2Fcreate" className="btn btn-primary mt-6">{localizedText('ui_957244cdb9f232')}</Link></div>;
   }
 
   if (loading || !user || !returnTo || user.has_profile) {
-    return <div className="min-h-screen bg-[var(--color-bg)] flex items-center justify-center"><p role="status" className="text-[var(--color-text-secondary)]">{user?.has_profile ? '正在打开你的解读…' : '正在准备你的空间…'}</p></div>;
+    return <div className="min-h-screen bg-[var(--color-bg)] flex items-center justify-center"><p role="status" className="text-[var(--color-text-secondary)]">{displayLabel(user?.has_profile ? localizedText('ui_be9ea7f8201ba4') : localizedText('ui_4a6559aa3fe88a'))}</p></div>;
   }
 
   return <ProfileSetupFlow key={user.id} user={user} returnTo={returnTo} />;

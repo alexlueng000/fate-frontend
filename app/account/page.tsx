@@ -1,4 +1,6 @@
 'use client';
+import { t as localizedText } from '@/app/lib/i18n';
+
 
 import { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
@@ -41,12 +43,12 @@ export default function AccountPage() {
       signal: controller.signal,
     })
       .then(async (response) => {
-        if (!response.ok) throw new Error('暂时无法获取额度，请重试');
+        if (!response.ok) throw new Error(localizedText('ui_77ac1278cae0f7'));
         const data: AccountQuota = await response.json();
         if (!controller.signal.aborted) setQuota(data);
       })
       .catch(() => {
-        if (!controller.signal.aborted) setQuotaError('暂时无法获取额度，请重试');
+        if (!controller.signal.aborted) setQuotaError(localizedText('ui_77ac1278cae0f7'));
       })
       .finally(() => {
         if (!controller.signal.aborted) setQuotaLoading(false);
@@ -62,7 +64,7 @@ export default function AccountPage() {
       await logout();
       router.replace('/');
     } catch {
-      setLogoutError('退出失败，请重试');
+      setLogoutError(localizedText('ui_f0fc10ee9250aa'));
       setLoggingOut(false);
     }
   }
@@ -76,10 +78,10 @@ export default function AccountPage() {
           onRetry={() => setRetry((value) => value + 1)} onLogout={handleLogout}
         />
       ) : (
-        <div className={styles.loading} role="status" aria-label="正在加载账户">
+        <div className={styles.loading} role="status" aria-label={localizedText('ui_54c6051ecc5107')}>
           <div className={styles.loadingTitle} aria-hidden="true" />
           <div className={styles.loadingPanel} aria-hidden="true" />
-          <p className={styles.loadingText}>正在加载账户…</p>
+          <p className={styles.loadingText}>{localizedText('ui_8acea587f096fe')}</p>
         </div>
       )}
       <Footer />

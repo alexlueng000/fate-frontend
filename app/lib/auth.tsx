@@ -1,4 +1,6 @@
 'use client';
+import { t as localizedText, formatMessage as localizedFormat } from '@/app/lib/i18n';
+
 
 import {
   createContext,
@@ -88,7 +90,7 @@ export async function loginWeb(payload: { email: string; password: string }) {
     credentials: 'include',
     body: JSON.stringify(payload),
   }).catch((err: unknown) => {
-    throw new Error(`网络错误：${(err as Error)?.message || '可能是 CORS/域名/协议问题'}`);
+    throw new Error(localizedFormat('ui_7b1b0438406c0e', { value0: (err as Error)?.message || localizedText('ui_35f58678fd6d6a') }));
   });
 
   if (!resp.ok) {
@@ -107,7 +109,7 @@ export async function loginWeb(payload: { email: string; password: string }) {
   }
 
   const data = await resp.json().catch(() => null);
-  if (!data) throw new Error('服务器返回了无效的 JSON');
+  if (!data) throw new Error(localizedText('ui_10b489892d0a03'));
 
   return data as LoginResp;
 }
@@ -145,7 +147,7 @@ export async function loginPhone(payload: {
     credentials: 'include',
     body: JSON.stringify(payload),
   }).catch((err: unknown) => {
-    throw new Error(`网络错误：${(err as Error)?.message || '可能是 CORS/域名/协议问题'}`);
+    throw new Error(localizedFormat('ui_7b1b0438406c0e', { value0: (err as Error)?.message || localizedText('ui_35f58678fd6d6a') }));
   });
 
   if (!resp.ok) {
@@ -163,7 +165,7 @@ export async function loginPhone(payload: {
   }
 
   const data = await resp.json().catch(() => null);
-  if (!data) throw new Error('服务器返回了无效的 JSON');
+  if (!data) throw new Error(localizedText('ui_10b489892d0a03'));
 
   return data as LoginResp;
 }

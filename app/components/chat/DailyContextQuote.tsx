@@ -1,4 +1,8 @@
 'use client';
+import { displayLabel } from '@/app/lib/i18n/display';
+
+import { t as localizedText } from '@/app/lib/i18n';
+
 
 export type DailyChatContext = { theme: string; reminder: string };
 
@@ -16,10 +20,10 @@ export function readDailyContext(params: URLSearchParams): DailyChatContext | nu
 export function DailyContextQuote({ context }: { context: DailyChatContext }) {
   return <details className="companion-context">
     <summary>
-      <span className="companion-context-label">接着今天的提醒</span>
-      <span className="companion-context-theme">{context.theme}</span>
-      <span className="companion-context-toggle" aria-hidden="true">展开 / 收起</span>
+      <span className="companion-context-label">{localizedText('ui_b073476ec27e06')}</span>
+      <span className="companion-context-theme">{displayLabel(context.theme)}</span>
+      <span className="companion-context-toggle" aria-hidden="true">{localizedText('ui_266b6e66004c11')}</span>
     </summary>
-    <p>{context.reminder || '可以从这个主题说起，也可以聊聊你现在更在意的事。'}</p>
+    <p>{displayLabel(context.reminder || localizedText('ui_5fee6a33f5bfbe'))}</p>
   </details>;
 }

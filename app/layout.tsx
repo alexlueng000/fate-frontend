@@ -1,5 +1,6 @@
+import { t, locale, ogLocale } from '@/app/lib/i18n';
 import type { Metadata, Viewport } from 'next';
-import { Geist, Geist_Mono, Noto_Serif_SC } from 'next/font/google';
+import { Geist, Geist_Mono, Noto_Serif_TC } from 'next/font/google';
 import './globals.css';
 import './consultation.css';
 import './ink-theme.css';
@@ -8,7 +9,7 @@ import ClientLayout from './ClientLayout';
 
 const geistSans = Geist({ variable: '--font-geist-sans', subsets: ['latin'] });
 const geistMono = Geist_Mono({ variable: '--font-geist-mono', subsets: ['latin'] });
-const notoSerifSC = Noto_Serif_SC({
+const notoSerifTC = Noto_Serif_TC({
   variable: '--font-noto-serif-sc',
   subsets: ['latin'],
   weight: ['400', '500', '600', '700'],
@@ -19,43 +20,43 @@ const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL || 'https://fateinsight.site';
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
   title: {
-    default: '易凡文化 - AI八字排盘与性格分析',
-    template: '%s | 易凡文化',
+    default: t('shell_1587ca6d8678'),
+    template: t('shell_56e5b190588e'),
   },
   description:
-    '易凡文化融合传统文化与AI技术，提供八字排盘、白话命盘解读、情绪记录与六爻文化参考。输入出生信息，免费生成首次分析，用东方视角重新认识自己的性格与节奏。',
+    t('shell_81db5e748479'),
   keywords: [
-    '八字',
-    '八字排盘',
-    '八字入门',
-    '四柱',
-    '性格分析',
-    '五行',
-    '天干地支',
-    '日主',
-    '六爻',
-    '情绪记录',
-    'AI解读',
-    '传统文化',
-    '易凡文化',
+    t('shell_912da9f38626'),
+    t('shell_c011bb396bdc'),
+    t('shell_8c7715b86a64'),
+    t('shell_1b9f2241133a'),
+    t('shell_f05ddb0babec'),
+    t('shell_af06ee2ab982'),
+    t('shell_0cc3f0436515'),
+    t('shell_fe520ad4b6f7'),
+    t('shell_58199a8d6bb0'),
+    t('shell_cf4d8cbff911'),
+    t('shell_3858775a4ef6'),
+    t('shell_7b42288ebd25'),
+    t('shell_da69aa1b1d50'),
   ],
   alternates: {
     canonical: '/',
   },
   openGraph: {
     type: 'website',
-    locale: 'zh_CN',
+    locale: ogLocale,
     url: SITE_URL,
-    siteName: '易凡文化',
-    title: '易凡文化 - AI八字排盘与性格分析',
+    siteName: t('shell_da69aa1b1d50'),
+    title: t('shell_1587ca6d8678'),
     description:
-      '输入出生信息，免费生成首次八字分析。融合传统命理与AI，帮你把性格、情绪和选择整理得更清楚。',
+      t('shell_49b0b7930095'),
   },
   twitter: {
     card: 'summary_large_image',
-    title: '易凡文化 - AI八字排盘与性格分析',
+    title: t('shell_1587ca6d8678'),
     description:
-      '输入出生信息，免费生成首次八字分析。融合传统命理与AI，帮你把性格、情绪和选择整理得更清楚。',
+      t('shell_49b0b7930095'),
   },
   robots: {
     index: true,
@@ -79,8 +80,8 @@ export const viewport: Viewport = {
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="zh-CN">
-      <body className={`${geistSans.variable} ${geistMono.variable} ${notoSerifSC.variable} antialiased`}>
+    <html lang={locale}>
+      <body className={`${geistSans.variable} ${geistMono.variable} ${notoSerifTC.variable} antialiased`}>
         <ClientLayout>{children}</ClientLayout>
       </body>
     </html>

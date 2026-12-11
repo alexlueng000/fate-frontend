@@ -1,8 +1,9 @@
+import { t as localizedText } from '@/app/lib/i18n';
 import type { Metadata } from 'next';
 
 export const metadata: Metadata = {
-  title: 'AI命理对话',
-  description: '与易凡文化AI进行命理对话，深入解读你的八字命盘，解答事业、感情、财运等人生困惑。',
+  title: localizedText('ui_10740f137069fc'),
+  description: localizedText('ui_361d2a43021e5a'),
 };
 
 export default function ChatLayout({ children }: { children: React.ReactNode }) {

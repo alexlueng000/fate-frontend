@@ -1,4 +1,6 @@
 'use client';
+import { displayLabel } from '@/app/lib/i18n/display';
+
 import { Card as UiCard } from '@/app/components/ui';
 
 
@@ -30,7 +32,7 @@ export default function MetricCard({ title, value, subtitle, icon, trend, color 
   return (
     <UiCard className="card p-4 flex flex-col gap-2">
       <div className="flex items-center justify-between">
-        <span className="text-sm text-[var(--color-text-muted)]">{title}</span>
+        <span className="text-sm text-[var(--color-text-muted)]">{displayLabel(title)}</span>
         {icon && <span style={{ color: accentColor }}>{icon}</span>}
       </div>
 
@@ -40,13 +42,13 @@ export default function MetricCard({ title, value, subtitle, icon, trend, color 
         </span>
         {trend && (
           <span className={`text-sm ${trend === 'up' ? 'text-green-400' : trend === 'down' ? 'text-red-400' : 'text-gray-400'}`}>
-            {trend === 'up' ? '↑' : trend === 'down' ? '↓' : '→'}
+            {displayLabel(trend === 'up' ? '↑' : trend === 'down' ? '↓' : '→')}
           </span>
         )}
       </div>
 
       {subtitle && (
-        <span className="text-xs text-[var(--color-text-hint)]">{subtitle}</span>
+        <span className="text-xs text-[var(--color-text-hint)]">{displayLabel(subtitle)}</span>
       )}
     </UiCard>
   );

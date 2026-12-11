@@ -1,4 +1,8 @@
 'use client';
+import { displayLabel } from '@/app/lib/i18n/display';
+
+import { t as localizedText, formatMessage as localizedFormat } from '@/app/lib/i18n';
+
 import { Button as UiButton, Textarea as UiTextarea } from '@/app/components/ui';
 
 
@@ -44,7 +48,7 @@ export function InputArea({
   onStop,
   onClear,
   confirmClear = false,
-  placeholder = '请输入你的问题，Enter 发送，Shift+Enter 换行…',
+  placeholder = localizedText('ui_a03618d388e9d9'),
   autoFocus = false,
   allowEnterToSend = true,
   maxRows = 6,
@@ -121,11 +125,11 @@ export function InputArea({
               value={value}
               onChange={(e) => onChange(e.target.value)}
               onKeyDown={handleKeyDown}
-              placeholder={placeholder}
+              placeholder={displayLabel(placeholder)}
               className="w-full min-h-[72px] max-h-[160px] resize-none rounded-[var(--radius-md)] border border-[var(--color-border)] bg-[var(--color-bg-elevated)] px-3 py-2.5 text-[16px] leading-relaxed text-[var(--color-text-primary)] placeholder:text-[var(--color-text-hint)] outline-none focus:border-[var(--color-primary)]/40 focus-visible:ring-2 focus-visible:ring-[var(--color-primary)]/24 disabled:opacity-50 transition-colors"
               disabled={disabled}
               rows={1}
-              aria-label="对话输入框"
+              aria-label={localizedText('ui_f0458234ab2e15')}
             />
             {countInfo && (
               <div
@@ -133,7 +137,7 @@ export function InputArea({
                   countInfo.warn ? 'text-[var(--color-primary)]' : 'text-[var(--color-text-hint)]'
                 }`}
               >
-                {countInfo.len}{typeof maxLength === 'number' ? ` / ${maxLength}` : ''}
+                {countInfo.len}{displayLabel(typeof maxLength === 'number' ? ` / ${maxLength}` : '')}
               </div>
             )}
           </div>
@@ -142,8 +146,8 @@ export function InputArea({
             <UiButton variant="primary"
               onClick={onSend}
               disabled={!canSend || disabled || Boolean(countInfo?.warn)}
-              aria-label="发送"
-              title="发送"
+              aria-label={localizedText('ui_edecf0ae6e5144')}
+              title={localizedText('ui_edecf0ae6e5144')}
               className="flex-shrink-0 w-11 h-11 rounded-full bg-[var(--color-primary)] text-white flex items-center justify-center hover:opacity-90 disabled:opacity-40 disabled:cursor-not-allowed transition-opacity focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-primary)]/24"
             >
               <Send className="w-4 h-4" />
@@ -152,8 +156,8 @@ export function InputArea({
             <UiButton variant="icon"
               onClick={() => onStop?.()}
               disabled={disabled}
-              aria-label="停止"
-              title="停止"
+              aria-label={localizedText('ui_ca4d973c0b006b')}
+              title={localizedText('ui_ca4d973c0b006b')}
               className="flex-shrink-0 w-11 h-11 rounded-full border border-[var(--color-border)] bg-[var(--color-bg-elevated)] text-[var(--color-text-secondary)] flex items-center justify-center hover:bg-[var(--color-bg-hover)] disabled:opacity-50 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-primary)]/24"
             >
               <Square className="w-3.5 h-3.5" />
@@ -164,7 +168,7 @@ export function InputArea({
         {(quota != null) && (
           <p className="mt-1.5 px-1 text-xs text-[var(--color-text-hint)] flex justify-end">
             <span className={!quota.is_unlimited && quota.remaining <= 3 ? 'text-[var(--color-primary)]' : ''}>
-              {quota.is_unlimited ? '次数：内测免费' : `剩余：${quota.remaining}`}
+              {displayLabel(quota.is_unlimited ? localizedText('ui_2ed8c3045717d9') : localizedFormat('ui_a77ae6daf785b8', { value0: quota.remaining }))}
             </span>
           </p>
         )}
@@ -182,11 +186,11 @@ export function InputArea({
             value={value}
             onChange={(e) => onChange(e.target.value)}
             onKeyDown={handleKeyDown}
-            placeholder={placeholder}
+            placeholder={displayLabel(placeholder)}
             className="w-full min-h-11 max-h-[160px] resize-none rounded-2xl border border-[var(--color-border)] bg-[var(--color-bg-elevated)] px-3 py-2 text-sm text-[var(--color-text-primary)] placeholder:text-[var(--color-text-hint)] outline-none focus:border-[var(--color-gold-dark)] focus:ring-1 focus:ring-[var(--color-gold)]/20 disabled:opacity-50 transition-all"
             disabled={disabled}
             rows={1}
-            aria-label="对话输入框"
+            aria-label={localizedText('ui_f0458234ab2e15')}
           />
           {countInfo && (
             <div
@@ -194,7 +198,7 @@ export function InputArea({
                 countInfo.warn ? 'text-[var(--color-primary)]' : 'text-[var(--color-text-hint)]'
               }`}
             >
-              {countInfo.len}{typeof maxLength === 'number' ? ` / ${maxLength}` : ''}
+              {countInfo.len}{displayLabel(typeof maxLength === 'number' ? ` / ${maxLength}` : '')}
             </div>
           )}
         </div>
@@ -205,21 +209,21 @@ export function InputArea({
             <UiButton variant="primary"
               onClick={onSend}
               disabled={!canSend || disabled || Boolean(countInfo?.warn)}
-              aria-label="发送"
+              aria-label={localizedText('ui_edecf0ae6e5144')}
               className="h-11 px-4 rounded-2xl bg-[var(--color-primary)] text-white font-medium flex items-center gap-1.5 hover:opacity-90 disabled:opacity-50 disabled:cursor-not-allowed transition-all shadow-md shadow-[var(--color-primary)]/20"
             >
               <Send className="w-3.5 h-3.5" />
-              <span className="hidden sm:inline">发送</span>
+              <span className="hidden sm:inline">{localizedText('ui_edecf0ae6e5144')}</span>
             </UiButton>
           ) : (
             <UiButton variant="icon"
               onClick={() => onStop?.()}
               disabled={disabled}
-              aria-label="停止"
+              aria-label={localizedText('ui_ca4d973c0b006b')}
               className="h-11 px-4 rounded-2xl border border-[var(--color-border)] bg-[var(--color-bg-elevated)] text-[var(--color-text-secondary)] font-medium flex items-center gap-1.5 hover:bg-[var(--color-bg-hover)] disabled:opacity-50 transition-all"
             >
               <Square className="w-3.5 h-3.5" />
-              <span className="hidden sm:inline">停止</span>
+              <span className="hidden sm:inline">{localizedText('ui_ca4d973c0b006b')}</span>
             </UiButton>
           )}
 
@@ -229,8 +233,8 @@ export function InputArea({
                 onClick={onRegenerate}
                 disabled={sending || disabled}
                 className="flex-1 min-h-11 px-2 rounded-2xl border border-[var(--color-border)] bg-[var(--color-bg-elevated)] text-[var(--color-text-muted)] text-sm flex items-center justify-center hover:bg-[var(--color-bg-hover)] hover:text-[var(--color-text-secondary)] disabled:opacity-50 transition-all"
-                title="重新解读"
-                aria-label="重新解读"
+                title={localizedText('ui_98b10d652f4ece')}
+                aria-label={localizedText('ui_98b10d652f4ece')}
               >
                 <RotateCcw className="w-3 h-3" />
               </UiButton>
@@ -241,10 +245,10 @@ export function InputArea({
                 onClick={handleClear}
                 disabled={sending || disabled}
                 className={`${actionsInline ? 'h-11 px-3' : 'min-h-11 px-2'} flex-1 rounded-2xl border border-[var(--color-primary)]/30 bg-[var(--color-primary)]/5 text-[var(--color-primary)] text-sm flex items-center justify-center hover:bg-[var(--color-primary)]/10 disabled:opacity-50 transition-all`}
-                title="清空对话"
+                title={localizedText('ui_c7d90ae0401695')}
               >
                 <Trash2 className="w-3 h-3" />
-                <span className="ml-1 whitespace-nowrap">清空对话</span>
+                <span className="ml-1 whitespace-nowrap">{localizedText('ui_c7d90ae0401695')}</span>
               </UiButton>
             )}
           </div>
@@ -252,10 +256,10 @@ export function InputArea({
       </div>
 
       <p className="mt-1.5 px-1 text-xs text-[var(--color-text-hint)] flex items-center justify-between">
-        <span className="hidden sm:inline">Enter 发送 · Shift+Enter 换行</span>
+        <span className="hidden sm:inline">{localizedText('ui_9223c3eef15ca9')}</span>
         {quota != null && (
           <span className={`ml-auto ${!quota.is_unlimited && quota.remaining <= 3 ? 'text-[var(--color-primary)]' : ''}`}>
-            {quota.is_unlimited ? '次数：内测免费' : `剩余：${quota.remaining}`}
+            {displayLabel(quota.is_unlimited ? localizedText('ui_2ed8c3045717d9') : localizedFormat('ui_a77ae6daf785b8', { value0: quota.remaining }))}
           </span>
         )}
       </p>

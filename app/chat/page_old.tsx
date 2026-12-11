@@ -1,4 +1,8 @@
 'use client';
+import { displayLabel } from '@/app/lib/i18n/display';
+
+import { t as localizedText, formatMessage as localizedFormat } from '@/app/lib/i18n';
+
 
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useRouter } from 'next/navigation';
@@ -106,7 +110,7 @@ export default function ChatPage() {
           if (!calcRes.ok) throw new Error(await calcRes.text());
           const calcData = await calcRes.json();
           const mingpan = calcData?.mingpan as Paipan | undefined;
-          if (!mingpan) throw new Error('后端未返回命盘（mingpan）。');
+          if (!mingpan) throw new Error(localizedText('ui_f6d63c4cdff949'));
 
           setPaipan(mingpan);
           savePaipanLocal(mingpan);
@@ -289,7 +293,7 @@ export default function ChatPage() {
 
 
   const sendStream = async (content: string) => {
-    if (!conversationId) throw new Error('缺少会话，请返回首页重新创建。');
+    if (!conversationId) throw new Error(localizedText('ui_45aa01f0d83580'));
 
     // 先插入占位的 assistant
     let assistantIndex = -1;
@@ -407,7 +411,7 @@ export default function ChatPage() {
       return;
     }
     setErr(null);
-    setMsgs((m) => [...m, { role: 'user', content: `${label}分析` }]);
+    setMsgs((m) => [...m, { role: 'user', content: localizedFormat('ui_864a6865772611', { value0: label }) }]);
     setLoading(true);
     try {
       await sendStream(fullPrompt);
@@ -557,12 +561,12 @@ export default function ChatPage() {
         {(booting || loading) && (
           <div className="flex items-center gap-2 rounded-2xl bg-white/90 border border-red-200 p-3 text-sm text-neutral-800">
             <span className="inline-block h-4 w-4 animate-spin rounded-full border-2 border-red-300 border-t-red-600" />
-            {booting ? '正在解读中…' : '发送中…'}
+            {displayLabel(booting ? localizedText('ui_7a6e06a858cbb0') : localizedText('ui_364970d8168ca5'))}
           </div>
         )}
         {err && (
           <div className="rounded-2xl bg-red-50 p-3 text-sm text-red-700 border border-red-200">
-            错误：{err}
+            {localizedText('ui_2227758ede179f')}{displayLabel(err)}
           </div>
         )}
 

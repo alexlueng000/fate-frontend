@@ -1,4 +1,6 @@
 "use client";
+import { t as localizedText } from '@/app/lib/i18n';
+
 
 import MotionScene from "@/app/components/landing/MotionScene";
 import FeatureCard from "./FeatureCard";
@@ -9,24 +11,24 @@ import HexagramPreview from "./HexagramPreview";
 const FEATURES = [
   {
     id: "feature-bazi",
-    title: "从一份命盘，看见性格的底色。",
-    subtitle: "八字文化 · 看清你是谁",
+    title: localizedText('ui_32b3633f011e82'),
+    subtitle: localizedText('ui_7894f1a8f11cce'),
     painPoints: [
-      "为什么我总是在同样的地方摔跤？",
-      "我的优势到底在哪里？",
-      "为什么有些事我总是绕不过去？",
+      localizedText('ui_8299c9d712b711'),
+      localizedText('ui_162b8dfb0b92b4'),
+      localizedText('ui_8372d22dbce895'),
     ],
     solution: {
-      intro: "基于出生信息生成八字文化分析内容，包括：",
+      intro: localizedText('ui_6d12cd1fe604f5'),
       points: [
-        "传统文化中的性格倾向描述",
-        "不同阶段的节律观察",
-        "个人优势与注意事项参考",
+        localizedText('ui_4ea99c36b966e4'),
+        localizedText('ui_a41df3fa19b53d'),
+        localizedText('ui_c5b34bb81dba7c'),
       ],
     },
-    value: "它不会替你定义人生，但能帮你换一个角度看清自己。",
+    value: localizedText('ui_221b31e74d0a21'),
     visual: <BaziPreview />,
-    ctaText: "生成首次分析",
+    ctaText: localizedText('ui_455ae3dfd21395'),
     ctaLink: "/analysis/start",
     themeColor: "var(--color-feature-bazi)",
     reversed: false,
@@ -34,50 +36,50 @@ const FEATURES = [
   {
     id: "feature-xinji",
     hidden: true,
-    title: "情绪出现时，先把它照亮。",
-    subtitle: "心镜灯 · 看懂你的情绪",
+    title: localizedText('ui_d9f0a74ef3f6ef'),
+    subtitle: localizedText('ui_d9c606a0198eb3'),
     painPoints: [
-      "为什么我总是莫名烦躁？",
-      "我的情绪模式是什么？",
-      "如何更好地理解自己的感受？",
+      localizedText('ui_14d5e0286d3d56'),
+      localizedText('ui_ccd4b8b2c41e53'),
+      localizedText('ui_ea3c61c11389a9'),
     ],
     solution: {
-      intro: "每日情绪记录 + AI 对话分析：",
+      intro: localizedText('ui_3a6ad46ceca64b'),
       points: [
-        "追踪情绪变化趋势",
-        "发现情绪触发模式",
-        "结合传统文化视角的性格观察",
-        "整理可尝试的日常行动",
+        localizedText('ui_28376c38b6586e'),
+        localizedText('ui_28fea854d929b3'),
+        localizedText('ui_3a53f82ae76670'),
+        localizedText('ui_fea399b869057f'),
       ],
     },
-    value: "记录不是为了评判自己，而是让你慢慢看见情绪背后的节奏。",
+    value: localizedText('ui_4459862448f84f'),
     visual: <EmotionChart />,
-    ctaText: "开始情绪追踪",
+    ctaText: localizedText('ui_baa880d4a5bee2'),
     ctaLink: "/xinji",
     themeColor: "var(--color-feature-xinji)",
     reversed: true,
   },
   {
     id: "feature-liuyao",
-    title: "站在选择路口时，多一个参考角度。",
-    subtitle: "六爻文化 · 看清下一步",
+    title: localizedText('ui_259d033cd2fabe'),
+    subtitle: localizedText('ui_45735ec82eeff9'),
     painPoints: [
-      "这个工作机会该不该接受？",
-      "这段关系还要不要继续？",
-      "这个决定的风险在哪里？",
+      localizedText('ui_eb09b11f6b1910'),
+      localizedText('ui_a571e4c6fbd4fc'),
+      localizedText('ui_1829a633ab6285'),
     ],
     solution: {
-      intro: "围绕一个具体问题生成六爻文化参考：",
+      intro: localizedText('ui_a110c0164a4992'),
       points: [
-        "解释结构与传统含义",
-        "整理问题中的不同因素",
-        "提供可供比较的思考角度",
-        "提醒结合现实信息自行判断",
+        localizedText('ui_a39b2ab50a8d0c'),
+        localizedText('ui_4b848fa9872798'),
+        localizedText('ui_c9885f82861023'),
+        localizedText('ui_563f7902d5fe1a'),
       ],
     },
-    value: "它不替你选 A 或 B，只帮你把已有信息拆开来看。",
+    value: localizedText('ui_38bdb0cea7f1e8'),
     visual: <HexagramPreview />,
-    ctaText: "试着整理一个问题",
+    ctaText: localizedText('ui_5e66d30c8c7cdd'),
     ctaLink: "/liuyao",
     themeColor: "var(--color-feature-liuyao)",
     reversed: false,
@@ -97,17 +99,14 @@ export default function FeatureShowcase() {
         <MotionScene>
           <header data-reveal className="space-y-3 text-center">
             <p className="text-[0.6875rem] uppercase tracking-[0.12em] text-[var(--color-text-muted)]">
-              两个工具
-            </p>
+              {localizedText('ui_5997750ea5cffb')}</p>
             <h2
               className="text-[1.75rem] md:text-[2rem] lg:text-[2.25rem] font-medium leading-[1.25] text-[var(--color-text-primary)]"
               style={{ fontFamily: "var(--font-display)" }}
             >
-              两个工具，帮你整理自己
-            </h2>
+              {localizedText('ui_e243514326b49a')}</h2>
             <p className="mx-auto max-w-xl text-[1rem] md:text-[1.0625rem] text-[var(--color-text-secondary)] leading-relaxed">
-              看清性格、整理选择。
-            </p>
+              {localizedText('ui_2b97b3b8b6c8fd')}</p>
           </header>
         </MotionScene>
 

@@ -1,4 +1,8 @@
 "use client";
+import { displayLabel } from '@/app/lib/i18n/display';
+
+import { t as localizedText } from '@/app/lib/i18n';
+
 
 interface ScenarioCardProps {
   persona: string;
@@ -24,22 +28,22 @@ export default function ScenarioCard({
         className="text-[var(--color-text-body)] leading-[1.75] text-[1rem] md:text-[1.0625rem]"
         style={{ fontFamily: "var(--font-display)" }}
       >
-        {scenario}
+        {displayLabel(scenario)}
       </blockquote>
 
       {/* 署名 */}
       <footer className="flex flex-col gap-2 pt-1">
         <div className="text-[0.9375rem] font-medium text-[var(--color-text-primary)]">
-          {persona}
-          <span className="ml-2 text-[var(--color-text-muted)] font-normal">{role}</span>
+          {displayLabel(persona)}
+          <span className="ml-2 text-[var(--color-text-muted)] font-normal">{displayLabel(role)}</span>
         </div>
 
         {/* 关联功能 · 排版式标记，不用色块 */}
         <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-[0.8125rem] text-[var(--color-text-muted)]">
-          <span className="text-[var(--color-text-hint)]">基于</span>
+          <span className="text-[var(--color-text-hint)]">{localizedText('ui_e6a20027a916c5')}</span>
           {features.map((f, i) => (
             <span key={f} className="text-[var(--color-text-secondary)]">
-              {f}
+              {displayLabel(f)}
               {i < features.length - 1 && <span className="ml-2 text-[var(--color-text-hint)]">·</span>}
             </span>
           ))}
@@ -48,7 +52,7 @@ export default function ScenarioCard({
               <span className="mx-1 h-3 w-px bg-[var(--color-border-strong)]" aria-hidden="true" />
               {tags.map((t) => (
                 <span key={t} className="text-[var(--color-text-muted)]">
-                  {t}
+                  {displayLabel(t)}
                 </span>
               ))}
             </>

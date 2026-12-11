@@ -1,4 +1,8 @@
 'use client';
+import { displayLabel } from '@/app/lib/i18n/display';
+
+import { t as localizedText } from '@/app/lib/i18n';
+
 import { Button as UiButton } from '@/app/components/ui';
 
 
@@ -31,7 +35,7 @@ export function MessageRating({ messageId, userRating, paipanData, onRated }: Pr
       setSavedRating(rating && (rating.rating_type === 'up' || rating.rating_type === 'down')
         ? { ratingType: rating.rating_type, reason: rating.reason } : undefined);
     }).catch(() => {
-      if (active) setError('暂时无法读取评价状态，可以重新提交。');
+      if (active) setError(localizedText('ui_6226b3f564dc21'));
     }).finally(() => { if (active) setIsLoading(false); });
     return () => { active = false; };
   }, [messageId]);
@@ -48,7 +52,7 @@ export function MessageRating({ messageId, userRating, paipanData, onRated }: Pr
       onRated({ ratingType: 'up' });
     } catch (error) {
       console.error('点赞失败:', error);
-      setError('点赞未保存，请稍后重试。');
+      setError(localizedText('ui_8a28b519addf8c'));
     } finally {
       setIsSubmitting(false);
     }
@@ -90,8 +94,8 @@ export function MessageRating({ messageId, userRating, paipanData, onRated }: Pr
               ? 'text-[var(--color-gold)] bg-[var(--color-gold)]/20 shadow-sm'
               : 'text-[var(--color-text-muted)] hover:text-[var(--color-gold)] hover:bg-[var(--color-bg-hover)]'
           } ${currentRating === 'down' ? 'opacity-40 cursor-not-allowed' : ''} ${isSubmitting ? 'opacity-50' : ''}`}
-          aria-label="点赞"
-          title={currentRating === 'up' ? '已点赞' : '点赞'}
+          aria-label={localizedText('ui_aced5d7f9fc9be')}
+          title={displayLabel(currentRating === 'up' ? localizedText('ui_c903960ea17423') : localizedText('ui_aced5d7f9fc9be'))}
         >
           <ThumbsUp className={`w-4 h-4 ${currentRating === 'up' ? 'fill-current' : ''}`} />
         </UiButton>
@@ -106,14 +110,14 @@ export function MessageRating({ messageId, userRating, paipanData, onRated }: Pr
               ? 'text-[var(--color-primary)] bg-[var(--color-primary)]/20 shadow-sm'
               : 'text-[var(--color-text-muted)] hover:text-[var(--color-primary)] hover:bg-[var(--color-bg-hover)]'
           } ${currentRating === 'up' || currentRating === 'down' ? 'opacity-40 cursor-not-allowed' : ''} ${isSubmitting ? 'opacity-50' : ''}`}
-          aria-label="点踩"
-          title={currentRating === 'down' ? '已点踩' : '点踩'}
+          aria-label={localizedText('ui_85b73b139d61bc')}
+          title={displayLabel(currentRating === 'down' ? localizedText('ui_f03e2f46ddaebc') : localizedText('ui_85b73b139d61bc'))}
         >
           <ThumbsDown className={`w-4 h-4 ${currentRating === 'down' ? 'fill-current' : ''}`} />
         </UiButton>
       </div>
       <span role="status" className="text-xs text-[var(--color-text-secondary)]">
-        {error || (isSubmitting ? '正在保存…' : currentRating === 'up' ? '已点赞' : currentRating === 'down' ? '已反馈' : '')}
+        {displayLabel(error || (isSubmitting ? localizedText('ui_6bdb4435095e5d') : currentRating === 'up' ? localizedText('ui_c903960ea17423') : currentRating === 'down' ? localizedText('ui_f824947b0404c1') : ''))}
       </span>
 
       {/* 点踩原因弹窗 */}

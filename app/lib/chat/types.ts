@@ -1,3 +1,4 @@
+import { t as localizedText } from '@/app/lib/i18n';
 export type Msg = {
   role: 'user' | 'assistant';
   content: string;
@@ -29,11 +30,11 @@ export type Paipan = TimeCorrectionInfo & { four_pillars: FourPillars; dayun: Da
 export type Wuxing = '木' | '火' | '土' | '金' | '水';
 
 export const QUICK_BUTTONS: Array<{ label: string; prompt: string }> = [
-  { label: '看我的优势和短板', prompt: '请基于当前命盘，用白话总结我的三个优势、两个容易卡住的地方，并给出可以自我验证的问题。不要使用确定性断言。' },
-  { label: '分析职业方向', prompt: '请基于当前命盘分析我更适合的工作方式和职业方向。先给结论，再说明依据，并引导我补充当前行业、经验和选择难点。' },
-  { label: '解读当前关注主题', prompt: '请基于当前命盘指出我最近最值得关注的一个主题，用传统文化参考的方式表达，并说明这只是观察视角，不替我做决定。' },
-  { label: '用通俗语言解释命盘', prompt: '请把当前命盘中的专业术语翻译成通俗语言，先解释“这与我有什么关系”，再补充必要的术语依据。' },
-  { label: '整理成行动建议', prompt: '请把当前命盘分析转成一个温和、可执行的行动建议清单，包含本周可以做的一件小事和需要避免的一个误区。' },
+  { label: localizedText('ui_875b2e03ff3511'), prompt: '请基于当前命盘，用白话总结我的三个优势、两个容易卡住的地方，并给出可以自我验证的问题。不要使用确定性断言。' },
+  { label: localizedText('ui_f1eb5886421b6b'), prompt: '请基于当前命盘分析我更适合的工作方式和职业方向。先给结论，再说明依据，并引导我补充当前行业、经验和选择难点。' },
+  { label: localizedText('ui_39463e7bd4473a'), prompt: '请基于当前命盘指出我最近最值得关注的一个主题，用传统文化参考的方式表达，并说明这只是观察视角，不替我做决定。' },
+  { label: localizedText('ui_6e6e369cbfff0a'), prompt: '请把当前命盘中的专业术语翻译成通俗语言，先解释“这与我有什么关系”，再补充必要的术语依据。' },
+  { label: localizedText('ui_79099e6d899e9f'), prompt: '请把当前命盘分析转成一个温和、可执行的行动建议清单，包含本周可以做的一件小事和需要避免的一个误区。' },
 ];
 
 /** 轻量 Markdown 归一化 */

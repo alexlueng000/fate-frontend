@@ -1,4 +1,8 @@
 'use client';
+import { displayLabel } from '@/app/lib/i18n/display';
+
+import { t as localizedText } from '@/app/lib/i18n';
+
 
 import { useMemo, type ComponentType } from 'react';
 import { consultationSections } from '@/app/lib/consultation/sections';
@@ -12,9 +16,9 @@ export function ReadingBody({ content, streaming, Markdown }: {
   return <div className="consult-reading">
     {parsed.preamble.trim() && <Markdown content={parsed.preamble + '\n' + parsed.definitions} />}
     {parsed.sections.map((section, i) => i === 1
-      ? <EvidencePanel key={section.id} title="查看分析依据"><div className="msg-md consult-prose"><Markdown content={section.body + '\n' + parsed.definitions} /></div></EvidencePanel>
+      ? <EvidencePanel key={section.id} title={localizedText('ui_2153841995eead')}><div className="msg-md consult-prose"><Markdown content={section.body + '\n' + parsed.definitions} /></div></EvidencePanel>
       : <section key={section.id} className="consult-reading-section">
-          <p className="consult-eyebrow">{i === 0 ? '01 · 核心观察' : '02 · 现实建议'}</p>
+          <p className="consult-eyebrow">{displayLabel(i === 0 ? localizedText('ui_a4c82efcdb19d3') : localizedText('ui_e686136c670fee'))}</p>
           <div className="msg-md consult-prose"><Markdown content={section.body + '\n' + parsed.definitions} /></div>
         </section>)}
   </div>;

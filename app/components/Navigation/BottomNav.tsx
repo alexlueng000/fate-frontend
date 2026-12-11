@@ -1,4 +1,8 @@
 'use client';
+import { displayLabel } from '@/app/lib/i18n/display';
+
+import { t } from '@/app/lib/i18n';
+
 import { Button as UiButton } from '@/app/components/ui';
 
 
@@ -29,25 +33,25 @@ export default function BottomNav() {
           <section
             role="dialog"
             aria-modal="true"
-            aria-label="更多功能"
+            aria-label={t('shell_9c7a9fcee92f')}
             className="absolute inset-x-3 bottom-[calc(68px+env(safe-area-inset-bottom))] overflow-hidden rounded-[var(--radius-lg)] border border-[var(--color-border)] bg-[var(--color-bg-elevated)] shadow-[var(--shadow-lg)]"
             onClick={(event) => event.stopPropagation()}
           >
             <header className="flex items-center justify-between border-b border-[var(--color-border)] px-4 py-3">
               <div>
-                <p className="text-[15px] font-medium text-[var(--color-text-primary)]">更多功能</p>
-                <p className="mt-1 text-xs text-[var(--color-text-muted)]">意见反馈、命理报告与解读记录</p>
+                <p className="text-[15px] font-medium text-[var(--color-text-primary)]">{t('shell_9c7a9fcee92f')}</p>
+                <p className="mt-1 text-xs text-[var(--color-text-muted)]">{t('shell_9881a77b1d34')}</p>
               </div>
               <UiButton variant="icon"
                 type="button"
                 onClick={() => setMoreOpen(false)}
-                aria-label="关闭更多功能"
+                aria-label={t('shell_50e7d58bcf0e')}
                 className="flex h-11 w-11 items-center justify-center rounded-[var(--radius-md)] text-[var(--color-text-secondary)]"
               >
                 <X size={20} />
               </UiButton>
             </header>
-            <nav aria-label="更多功能导航" className="grid grid-cols-2 gap-px bg-[var(--color-border)]">
+            <nav aria-label={t('shell_818f2d6b40e4')} className="grid grid-cols-2 gap-px bg-[var(--color-border)]">
               {MORE_NAV.map(({ href, Icon, longLabel }) => (
                 <Link
                   key={href}
@@ -55,7 +59,7 @@ export default function BottomNav() {
                   className="flex min-h-20 items-center gap-3 bg-[var(--color-bg-elevated)] px-4 text-[14px] font-medium text-[var(--color-text-primary)]"
                 >
                   <Icon size={21} strokeWidth={1.5} className="text-[var(--color-primary)]" />
-                  {longLabel}
+                  {displayLabel(longLabel)}
                 </Link>
               ))}
             </nav>
@@ -64,7 +68,7 @@ export default function BottomNav() {
       )}
 
       <div className="ink-bottom-nav fixed bottom-0 left-0 right-0 z-40 border-t border-[var(--color-border)] bg-[var(--color-bg-elevated)] shadow-[var(--shadow-lg)] pb-[env(safe-area-inset-bottom)]">
-        <nav aria-label="底部导航" className="flex items-stretch justify-around">
+        <nav aria-label={t('shell_0053b10bb55a')} className="flex items-stretch justify-around">
           {BOTTOM_NAV.map(({ href, Icon, shortLabel }) => {
             const active = matchActive(pathname, href);
             return (
@@ -77,7 +81,7 @@ export default function BottomNav() {
                 }`}
               >
                 <Icon size={22} strokeWidth={1.5} aria-hidden="true" />
-                <span className="text-xs font-medium leading-none">{shortLabel}</span>
+                <span className="text-xs font-medium leading-none">{displayLabel(shortLabel)}</span>
               </Link>
             );
           })}
@@ -90,7 +94,7 @@ export default function BottomNav() {
             }`}
           >
             <MoreHorizontal size={22} strokeWidth={1.5} aria-hidden="true" />
-            <span className="text-xs font-medium leading-none">更多</span>
+            <span className="text-xs font-medium leading-none">{t('shell_38844b135cf7')}</span>
           </UiButton>
         </nav>
       </div>

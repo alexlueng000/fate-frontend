@@ -1,4 +1,6 @@
 "use client";
+import { displayLabel } from '@/app/lib/i18n/display';
+
 import { Card as UiCard } from '@/app/components/ui';
 
 
@@ -43,13 +45,13 @@ export default function FeatureCard({
           className="text-[1.625rem] md:text-[1.75rem] lg:text-[2rem] font-medium leading-[1.25] text-[var(--color-text-primary)]"
           style={{ fontFamily: "var(--font-display)" }}
         >
-          {title}
+          {displayLabel(title)}
         </h3>
         <p
           className="text-[0.9375rem] font-medium tracking-wide"
           style={{ color: themeColor, fontFamily: "var(--font-body)" }}
         >
-          {subtitle}
+          {displayLabel(subtitle)}
         </p>
       </header>
 
@@ -61,7 +63,7 @@ export default function FeatureCard({
             className="text-[0.9375rem] text-[var(--color-text-secondary)] leading-relaxed"
             style={{ fontFamily: "var(--font-display)" }}
           >
-            {p}
+            {displayLabel(p)}
           </li>
         ))}
       </ul>
@@ -69,7 +71,7 @@ export default function FeatureCard({
       {/* 解决方案 */}
       <div className="space-y-2">
         <p className="text-[1rem] text-[var(--color-text-body)] leading-relaxed">
-          {solution.intro}
+          {displayLabel(solution.intro)}
         </p>
         <ul className="space-y-1.5 pl-0">
           {solution.points.map((pt, idx) => (
@@ -81,9 +83,9 @@ export default function FeatureCard({
                 className="font-mono text-[0.75rem] text-[var(--color-text-hint)] tabular-nums"
                 aria-hidden="true"
               >
-                {String(idx + 1).padStart(2, "0")}
+                {displayLabel(String(idx + 1).padStart(2, "0"))}
               </span>
-              <span>{pt}</span>
+              <span>{displayLabel(pt)}</span>
             </li>
           ))}
         </ul>
@@ -94,13 +96,13 @@ export default function FeatureCard({
         className="text-[0.9375rem] text-[var(--color-text-secondary)] leading-relaxed"
         style={{ fontFamily: "var(--font-display)" }}
       >
-        {value}
+        {displayLabel(value)}
       </p>
 
       {/* CTA */}
       <div>
         <Link href={ctaLink} className="btn btn-primary group">
-          {ctaText}
+          {displayLabel(ctaText)}
           <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-0.5" />
         </Link>
       </div>

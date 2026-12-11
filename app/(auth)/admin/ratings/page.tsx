@@ -1,4 +1,8 @@
 'use client';
+import { displayLabel } from '@/app/lib/i18n/display';
+
+import { t as localizedText } from '@/app/lib/i18n';
+
 import { Button as UiButton, Card as UiCard, Input as UiInput, Select as UiSelect } from '@/app/components/ui';
 
 
@@ -85,14 +89,14 @@ export default function MessageRatingsPage() {
         },
       });
 
-      if (!response.ok) throw new Error('加载失败');
+      if (!response.ok) throw new Error(localizedText('ui_d1d044826a45ef'));
 
       const data: RatingListResponse = await response.json();
       setRatings(data.items);
       setTotal(data.total);
     } catch (error) {
       console.error('加载评价列表失败:', error);
-      alert('加载失败，请重试');
+      alert(localizedText('ui_caa47445ca65a3'));
     } finally {
       setLoading(false);
     }
@@ -135,17 +139,14 @@ export default function MessageRatingsPage() {
             className="inline-flex items-center gap-2 text-[var(--color-text-muted)] hover:text-[var(--color-text-primary)] transition-colors mb-4"
           >
             <ArrowLeft className="w-4 h-4" />
-            返回管理后台
-          </Link>
+            {localizedText('ui_cc11b6991e2855')}</Link>
 
           <div className="flex items-center justify-between">
             <div>
               <h1 className="text-3xl font-bold text-[var(--color-text-primary)] mb-2">
-                消息评价管理
-              </h1>
+                {localizedText('ui_68982f68ae6ccf')}</h1>
               <p className="text-[var(--color-text-muted)]">
-                共 {total} 条评价
-              </p>
+                {localizedText('ui_2428420e407fe2')}{total} {localizedText('ui_3a02d8c86c7786')}</p>
             </div>
           </div>
         </div>
@@ -158,7 +159,7 @@ export default function MessageRatingsPage() {
               <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-[var(--color-text-muted)]" />
               <UiInput
                 type="text"
-                placeholder="搜索消息内容、理由、用户..."
+                placeholder={localizedText('ui_d7a65730f4ef74')}
                 value={searchTerm}
                 onChange={(e) => setSearchTerm(e.target.value)}
                 className="w-full pl-10 pr-3 py-2 rounded-lg border border-[var(--color-border)] bg-[var(--color-bg-elevated)] text-[var(--color-text-primary)] placeholder:text-[var(--color-text-muted)] focus:border-[var(--color-primary)] focus:ring-2 focus:ring-[var(--color-primary)]/10 outline-none transition-all"
@@ -174,9 +175,9 @@ export default function MessageRatingsPage() {
               }}
               className="px-3 py-2 rounded-lg border border-[var(--color-border)] bg-[var(--color-bg-elevated)] text-[var(--color-text-primary)] focus:border-[var(--color-primary)] focus:ring-2 focus:ring-[var(--color-primary)]/10 outline-none transition-all"
             >
-              <option value="">全部评价</option>
-              <option value="down">仅点踩</option>
-              <option value="up">仅点赞</option>
+              <option value="">{localizedText('ui_7f1095829e20c1')}</option>
+              <option value="down">{localizedText('ui_94ff4ccbbc5102')}</option>
+              <option value="up">{localizedText('ui_1d24f2d898a782')}</option>
             </UiSelect>
           </div>
         </UiCard>
@@ -189,7 +190,7 @@ export default function MessageRatingsPage() {
                 <ThumbsDown className="w-5 h-5 text-red-600" />
               </div>
               <div>
-                <div className="text-xs text-[var(--color-text-muted)]">点踩数量</div>
+                <div className="text-xs text-[var(--color-text-muted)]">{localizedText('ui_31649cb7234414')}</div>
                 <div className="text-xl font-bold text-[var(--color-text-primary)]">
                   {ratings.filter(r => r.rating_type === 'down').length}
                 </div>
@@ -202,7 +203,7 @@ export default function MessageRatingsPage() {
                 <ThumbsUp className="w-5 h-5 text-green-600" />
               </div>
               <div>
-                <div className="text-xs text-[var(--color-text-muted)]">点赞数量</div>
+                <div className="text-xs text-[var(--color-text-muted)]">{localizedText('ui_580e72bb0a8af0')}</div>
                 <div className="text-xl font-bold text-[var(--color-text-primary)]">
                   {ratings.filter(r => r.rating_type === 'up').length}
                 </div>
@@ -215,7 +216,7 @@ export default function MessageRatingsPage() {
                 <MessageSquare className="w-5 h-5 text-blue-600" />
               </div>
               <div>
-                <div className="text-xs text-[var(--color-text-muted)]">总评价数</div>
+                <div className="text-xs text-[var(--color-text-muted)]">{localizedText('ui_98a564a47576b3')}</div>
                 <div className="text-xl font-bold text-[var(--color-text-primary)]">
                   {total}
                 </div>
@@ -229,7 +230,7 @@ export default function MessageRatingsPage() {
           {filteredRatings.length === 0 ? (
             <UiCard className="card p-12 text-center">
               <MessageSquare className="w-12 h-12 text-[var(--color-text-hint)] mx-auto mb-4" />
-              <p className="text-[var(--color-text-muted)]">暂无评价</p>
+              <p className="text-[var(--color-text-muted)]">{localizedText('ui_d5a5fa436248c0')}</p>
             </UiCard>
           ) : (
             filteredRatings.map((rating) => (
@@ -258,11 +259,11 @@ export default function MessageRatingsPage() {
                             : 'bg-green-600'
                         }`}
                       >
-                        {rating.rating_type === 'down' ? '点踩' : '点赞'}
+                        {displayLabel(rating.rating_type === 'down' ? localizedText('ui_85b73b139d61bc') : localizedText('ui_aced5d7f9fc9be'))}
                       </span>
                       {rating.reason && (
                         <span className="px-2 py-0.5 rounded text-xs font-medium bg-gray-100 text-gray-700">
-                          {REASON_MAP[rating.reason] || rating.reason}
+                          {displayLabel(REASON_MAP[rating.reason] || rating.reason)}
                         </span>
                       )}
                       <span className="text-xs text-[var(--color-text-muted)]">
@@ -275,25 +276,22 @@ export default function MessageRatingsPage() {
                 {/* Message Content */}
                 <div className="bg-[var(--color-bg-elevated)] rounded-lg p-4 mb-4">
                   <div className="text-xs text-[var(--color-text-muted)] mb-2">
-                    AI 回复内容:
-                  </div>
+                    {localizedText('ui_a2206c12923f8f')}</div>
                   {rating.message_content && rating.message_content.length > 300 ? (
                     <details className="group">
                       <summary className="cursor-pointer text-[var(--color-text-primary)] list-none">
                         <div className="line-clamp-3 group-open:line-clamp-none">
-                          {rating.message_content}
+                          {displayLabel(rating.message_content)}
                         </div>
                         <div className="text-xs text-[var(--color-primary)] mt-2 group-open:hidden">
-                          点击展开完整内容 ▼
-                        </div>
+                          {localizedText('ui_a937b303dca3dd')}</div>
                         <div className="text-xs text-[var(--color-primary)] mt-2 hidden group-open:block">
-                          点击收起 ▲
-                        </div>
+                          {localizedText('ui_47c6f8adbebff7')}</div>
                       </summary>
                     </details>
                   ) : (
                     <div className="text-[var(--color-text-primary)] whitespace-pre-wrap">
-                      {rating.message_content || '（无内容）'}
+                      {displayLabel(rating.message_content || localizedText('ui_fdf5b2f1f53506'))}
                     </div>
                   )}
                 </div>
@@ -302,10 +300,9 @@ export default function MessageRatingsPage() {
                 {rating.reason && rating.reason.length > 20 && (
                   <div className="bg-yellow-50 border border-yellow-200 rounded-lg p-3 mb-4">
                     <div className="text-xs text-yellow-800 mb-1 font-medium">
-                      用户自定义理由:
-                    </div>
+                      {localizedText('ui_381bf4be5ceea7')}</div>
                     <div className="text-sm text-yellow-900">
-                      {rating.reason}
+                      {displayLabel(rating.reason)}
                     </div>
                   </div>
                 )}
@@ -315,18 +312,18 @@ export default function MessageRatingsPage() {
                   <div className="flex items-center gap-1">
                     <User className="w-3 h-3" />
                     <span>
-                      {rating.user_username || rating.user_email || '匿名用户'}
+                      {rating.user_username || rating.user_email || localizedText('ui_dbb89159557849')}
                     </span>
                   </div>
                   <span>•</span>
                   <div className="flex items-center gap-1">
                     <Calendar className="w-3 h-3" />
-                    <span>{formatDate(rating.created_at)}</span>
+                    <span>{displayLabel(formatDate(rating.created_at))}</span>
                   </div>
                   {rating.message_created_at && (
                     <>
                       <span>•</span>
-                      <span>消息时间: {formatDate(rating.message_created_at)}</span>
+                      <span>{localizedText('ui_12eb0e38314d31')}{displayLabel(formatDate(rating.message_created_at))}</span>
                     </>
                   )}
                 </div>
@@ -336,23 +333,21 @@ export default function MessageRatingsPage() {
                   <details className="mt-4 group">
                     <summary className="text-sm font-medium text-[var(--color-text-primary)] cursor-pointer hover:text-[var(--color-primary)] transition-colors list-none flex items-center gap-2">
                       <span className="group-open:rotate-90 transition-transform">▶</span>
-                      查看命盘数据
-                    </summary>
+                      {localizedText('ui_2e618cf2e78f68')}</summary>
                     <div className="mt-3 p-4 bg-[var(--color-bg-elevated)] rounded-lg">
                       {/* Four Pillars */}
                       {rating.paipan_data.four_pillars && (
                         <div className="mb-4">
                           <div className="text-xs font-medium text-[var(--color-text-muted)] mb-2">
-                            四柱八字
-                          </div>
+                            {localizedText('ui_d75644772bfa88')}</div>
                           <div className="grid grid-cols-4 gap-2">
                             {['year', 'month', 'day', 'hour'].map((pillar, idx) => {
                               const pillarData = rating.paipan_data.four_pillars[pillar];
-                              const labels = ['年柱', '月柱', '日柱', '时柱'];
+                              const labels = [localizedText('ui_a414cdfcb7ca1b'), localizedText('ui_d52437338764c8'), localizedText('ui_c8b5087177c36f'), localizedText('ui_c46edd1dbd7f56')];
                               return (
                                 <div key={pillar} className="bg-white rounded-lg p-3 text-center border border-[var(--color-border)]">
                                   <div className="text-xs text-[var(--color-text-muted)] mb-1">
-                                    {labels[idx]}
+                                    {displayLabel(labels[idx])}
                                   </div>
                                   <div className="text-lg font-bold text-[var(--color-text-primary)]">
                                     {pillarData ? pillarData.join('') : '-'}
@@ -368,14 +363,12 @@ export default function MessageRatingsPage() {
                       {rating.paipan_data.dayun && rating.paipan_data.dayun.length > 0 && (
                         <div>
                           <div className="text-xs font-medium text-[var(--color-text-muted)] mb-2">
-                            大运（前5步）
-                          </div>
+                            {localizedText('ui_588f78820c47d5')}</div>
                           <div className="grid grid-cols-5 gap-2">
                             {rating.paipan_data.dayun.slice(0, 5).map((du: any, idx: number) => (
                               <div key={idx} className="bg-white rounded-lg p-2 text-center border border-[var(--color-border)]">
                                 <div className="text-xs text-[var(--color-text-muted)]">
-                                  {du.age}岁
-                                </div>
+                                  {du.age}{localizedText('ui_43e84a7a98a4fc')}</div>
                                 <div className="text-sm font-bold text-[var(--color-text-primary)]">
                                   {du.pillar ? du.pillar.join('') : '-'}
                                 </div>
@@ -391,7 +384,7 @@ export default function MessageRatingsPage() {
                       {/* Raw JSON (fallback) */}
                       {!rating.paipan_data.four_pillars && !rating.paipan_data.dayun && (
                         <pre className="text-xs overflow-auto text-[var(--color-text-primary)]">
-                          {JSON.stringify(rating.paipan_data, null, 2)}
+                          {displayLabel(JSON.stringify(rating.paipan_data, null, 2))}
                         </pre>
                       )}
                     </div>
@@ -410,18 +403,15 @@ export default function MessageRatingsPage() {
               disabled={page === 1}
               className="px-4 py-2 rounded-lg border border-[var(--color-border)] bg-[var(--color-bg-elevated)] text-[var(--color-text-primary)] hover:bg-[var(--color-bg-hover)] disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
             >
-              上一页
-            </UiButton>
+              {localizedText('ui_c9b9ae7a61444a')}</UiButton>
             <span className="text-[var(--color-text-muted)]">
-              第 {page} / {Math.ceil(total / pageSize)} 页
-            </span>
+              {localizedText('ui_9552fe3bd366b2')}{page} / {Math.ceil(total / pageSize)} {localizedText('ui_85ca81cf6abd88')}</span>
             <UiButton variant="plain"
               onClick={() => setPage(p => Math.min(Math.ceil(total / pageSize), p + 1))}
               disabled={page >= Math.ceil(total / pageSize)}
               className="px-4 py-2 rounded-lg border border-[var(--color-border)] bg-[var(--color-bg-elevated)] text-[var(--color-text-primary)] hover:bg-[var(--color-bg-hover)] disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
             >
-              下一页
-            </UiButton>
+              {localizedText('ui_8a8542f6964852')}</UiButton>
           </div>
         )}
       </div>

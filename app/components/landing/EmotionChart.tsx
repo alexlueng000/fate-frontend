@@ -1,4 +1,8 @@
 "use client";
+import { displayLabel } from '@/app/lib/i18n/display';
+
+import { t as localizedText } from '@/app/lib/i18n';
+
 
 const DAYS = ["一", "二", "三", "四", "五", "六", "日"];
 const SCORES = [62, 48, 71, 55, 80, 88, 74];
@@ -23,15 +27,14 @@ export default function EmotionChart() {
   return (
     <div className="w-full max-w-md space-y-5">
       <div className="text-[0.6875rem] uppercase tracking-[0.12em] text-[var(--color-text-muted)] text-center">
-        本周情绪曲线
-      </div>
+        {localizedText('ui_c6bbb9634943c0')}</div>
 
       {/* 折线图 */}
       <div
         className="border border-[var(--color-border)] p-3"
         style={{ background: "var(--color-bg-deep)", borderRadius: "var(--radius-md)" }}
       >
-        <svg viewBox={`0 0 ${W} ${H}`} className="w-full" role="img" aria-label="本周情绪指数曲线">
+        <svg viewBox={`0 0 ${W} ${H}`} className="w-full" role="img" aria-label={localizedText('ui_abb18a09e2289c')}>
           {/* 横向网格线 */}
           {[25, 50, 75].map((y) => (
             <line
@@ -78,7 +81,7 @@ export default function EmotionChart() {
               fill="var(--color-text-muted)"
               fontFamily="var(--font-display)"
             >
-              {DAYS[i]}
+              {displayLabel(DAYS[i])}
             </text>
           ))}
         </svg>
@@ -91,16 +94,15 @@ export default function EmotionChart() {
         <span
           className="text-[0.6875rem] uppercase tracking-[0.12em] text-[var(--color-text-muted)]"
         >
-          今日
-        </span>
+          {localizedText('ui_5c9cf5e0dd47dc')}</span>
         <span
           className="text-[1rem] font-medium text-[var(--color-text-primary)]"
           style={{ fontFamily: "var(--font-display)" }}
         >
-          满 · 情绪指数 {todayScore}
+          {localizedText('ui_d8bfee55398974')}{todayScore}
         </span>
         <span className="text-[0.75rem] text-[var(--color-text-hint)] tabular-nums">
-          周均 {avg}
+          {localizedText('ui_38a0acc77fc6ee')}{avg}
         </span>
       </section>
 
@@ -117,7 +119,7 @@ export default function EmotionChart() {
               borderRadius: "var(--radius-full)",
             }}
           >
-            {tag}
+            {displayLabel(tag)}
           </span>
         ))}
       </div>

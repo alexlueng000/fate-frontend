@@ -1,11 +1,9 @@
-// trySSE.ts
-
-/** 配额耗尽错误。前端可按 instanceof 分支显示充值引导。 */
+import { t as localizedText } from '@/app/lib/i18n';
 export class QuotaExhaustedError extends Error {
   status = 429;
   detail: string;
   constructor(detail: string) {
-    super(detail || '配额已用完');
+    super(detail || localizedText('quota_exhausted'));
     this.name = 'QuotaExhaustedError';
     this.detail = detail;
   }
@@ -108,7 +106,7 @@ async function readSSE(
 
   // 配额耗尽：抛出可识别的错误，避免被一次性兜底覆盖
   if (res.status === 429) {
-    let detail = '配额已用完';
+    let detail = localizedText('quota_exhausted');
     try {
       const txt = await res.text();
       try {
@@ -118,7 +116,7 @@ async function readSSE(
         detail = txt || detail;
       }
     } catch { /* ignore */ }
-    throw new QuotaExhaustedError(typeof detail === 'string' ? detail : '配额已用完');
+    throw new QuotaExhaustedError(typeof detail === 'string' ? detail : localizedText('quota_exhausted'));
   }
 
   const ct = res.headers.get('content-type') || '';
@@ -367,7 +365,7 @@ async function readSSE(
       processBlock(rawBuf);
     }
     if (streamError) throw streamError;
-    if (opts?.requireDone && !receivedDone) throw new Error('连接已中断，请刷新确认本次解读状态。');
+    if (opts?.requireDone && !receivedDone) throw new Error(localizedText('ui_42a4a773afa0b3'));
 
     // 最后一发
     const normalized = normalize(text);

@@ -1,4 +1,8 @@
 'use client';
+import { displayLabel } from '@/app/lib/i18n/display';
+
+import { t as localizedText } from '@/app/lib/i18n';
+
 import { Button as UiButton, Textarea as UiTextarea } from '@/app/components/ui';
 
 
@@ -88,32 +92,30 @@ export function RelationshipTaskCard({ task, onTaskUpdate }: RelationshipTaskCar
     <div className="border border-[var(--color-primary)]/25 bg-[var(--color-bg-elevated)] p-4">
       <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
         <p className="text-xs font-medium tracking-[0.04em] text-[var(--color-primary)]">
-          正在处理的感情任务
-        </p>
+          {localizedText('ui_f6972cb3afc220')}</p>
         <span className="text-xs text-[var(--color-text-muted)]">
-          {task.mode === 'bazi' ? '八字长期模式' : '六爻具体关系'}
+          {displayLabel(task.mode === 'bazi' ? localizedText('ui_e980c8382e318c') : localizedText('ui_a4991d97df771b'))}
         </span>
       </div>
       <h3 className="text-sm font-medium leading-6 text-[var(--color-text-primary)]">
-        {task.title}
+        {displayLabel(task.title)}
       </h3>
       <p className="mt-1 text-xs leading-5 text-[var(--color-text-secondary)]">
-        {task.nextAction}
+        {displayLabel(task.nextAction)}
       </p>
 
       {(task.lastProgress || reviewDate) && (
         <div className="mt-3 grid gap-2 border-t border-[var(--color-border)] pt-3 text-xs leading-5 text-[var(--color-text-secondary)]">
           {task.lastProgress && (
             <p>
-              <span className="font-medium text-[var(--color-text-primary)]">上次进展：</span>
-              {task.lastProgress}
+              <span className="font-medium text-[var(--color-text-primary)]">{localizedText('ui_68c275e4d8390e')}</span>
+              {displayLabel(task.lastProgress)}
             </p>
           )}
           {reviewDate && (
             <p>
-              <span className="font-medium text-[var(--color-text-primary)]">复盘提醒：</span>
-              {reviewDate} 回来看观察结果。
-            </p>
+              <span className="font-medium text-[var(--color-text-primary)]">{localizedText('ui_ef2c4af928a83a')}</span>
+              {displayLabel(reviewDate)} {localizedText('ui_06c6ff4b090448')}</p>
           )}
         </div>
       )}
@@ -122,13 +124,12 @@ export function RelationshipTaskCard({ task, onTaskUpdate }: RelationshipTaskCar
         <div className="mt-3 border border-[var(--color-border)] bg-[var(--color-bg)] p-3">
           <label className="block">
             <span className="mb-2 block text-xs font-medium text-[var(--color-text-primary)]">
-              今天有什么新进展？
-            </span>
+              {localizedText('ui_88daf095c19f51')}</span>
             <UiTextarea
               value={progress}
               onChange={(event) => setProgress(event.target.value)}
               rows={3}
-              placeholder="例如：对方主动联系了；或者我沟通后发现自己没有那么焦虑了。"
+              placeholder={localizedText('ui_9b9f58c874d58f')}
               className="w-full resize-none rounded-[3px] border border-[var(--color-border)] bg-[var(--color-bg-elevated)] px-3 py-2 text-sm leading-6 text-[var(--color-text-primary)] outline-none placeholder:text-[var(--color-text-hint)] focus:border-[var(--color-primary)] focus:ring-[3px] focus:ring-[rgba(181,68,52,0.12)]"
             />
           </label>
@@ -139,7 +140,7 @@ export function RelationshipTaskCard({ task, onTaskUpdate }: RelationshipTaskCar
               disabled={!progress.trim() || isSaving}
               className="inline-flex min-h-10 items-center justify-center rounded-[3px] bg-[var(--color-primary)] px-4 text-sm font-medium text-[var(--color-text-inverse)] transition-colors hover:bg-[var(--color-primary-hover)] disabled:cursor-not-allowed disabled:opacity-60"
             >
-              {isSaving ? '保存中' : '保存进展'}
+              {displayLabel(isSaving ? localizedText('ui_a1a1720d3eb58a') : localizedText('ui_d82e60019747c0'))}
             </UiButton>
             <UiButton variant="plain"
               type="button"
@@ -149,8 +150,7 @@ export function RelationshipTaskCard({ task, onTaskUpdate }: RelationshipTaskCar
               }}
               className="inline-flex min-h-10 items-center justify-center rounded-[3px] px-4 text-sm font-medium text-[var(--color-primary)] transition-colors hover:bg-[var(--color-bg-hover)]"
             >
-              取消
-            </UiButton>
+              {localizedText('ui_2cd0f3be8738a8')}</UiButton>
           </div>
         </div>
       )}
@@ -160,8 +160,7 @@ export function RelationshipTaskCard({ task, onTaskUpdate }: RelationshipTaskCar
           href={task.href}
           className="inline-flex min-h-11 items-center justify-center gap-2 rounded-[3px] bg-[var(--color-primary)] px-4 text-sm font-medium text-[var(--color-text-inverse)] transition-colors hover:bg-[var(--color-primary-hover)] focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-[rgba(181,68,52,0.12)]"
         >
-          继续这个任务
-          <ArrowRight className="h-4 w-4" strokeWidth={1.6} />
+          {localizedText('ui_561627faabcf97')}<ArrowRight className="h-4 w-4" strokeWidth={1.6} />
         </Link>
         <UiButton variant="plain"
           type="button"
@@ -169,8 +168,7 @@ export function RelationshipTaskCard({ task, onTaskUpdate }: RelationshipTaskCar
           className="inline-flex min-h-11 items-center justify-center gap-2 rounded-[3px] px-4 text-sm font-medium text-[var(--color-primary)] transition-colors hover:bg-[var(--color-bg-hover)] focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-[rgba(181,68,52,0.12)]"
         >
           <PenLine className="h-4 w-4" strokeWidth={1.6} />
-          记录进展
-        </UiButton>
+          {localizedText('ui_7e3aff0610b469')}</UiButton>
         <UiButton variant="plain"
           type="button"
           onClick={scheduleReview}
@@ -178,14 +176,13 @@ export function RelationshipTaskCard({ task, onTaskUpdate }: RelationshipTaskCar
           className="inline-flex min-h-11 items-center justify-center gap-2 rounded-[3px] px-4 text-sm font-medium text-[var(--color-primary)] transition-colors hover:bg-[var(--color-bg-hover)] focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-[rgba(181,68,52,0.12)]"
         >
           <CalendarClock className="h-4 w-4" strokeWidth={1.6} />
-          {isScheduling ? '设置中' : '3天后复盘'}
+          {displayLabel(isScheduling ? localizedText('ui_f5ccf33df7800b') : localizedText('ui_812a9e64721f3e'))}
         </UiButton>
         <Link
           href="/relationship"
           className="inline-flex min-h-11 items-center justify-center rounded-[3px] px-4 text-sm font-medium text-[var(--color-primary)] transition-colors hover:bg-[var(--color-bg-hover)] focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-[rgba(181,68,52,0.12)]"
         >
-          重新分诊
-        </Link>
+          {localizedText('ui_a17037b65df0c9')}</Link>
       </div>
     </div>
   );

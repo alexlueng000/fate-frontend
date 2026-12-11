@@ -1,8 +1,9 @@
+import { t as localizedText } from '@/app/lib/i18n';
 import type { Metadata } from 'next';
 
 export const metadata: Metadata = {
-  title: '示例报告',
-  description: '查看易凡文化AI命理分析示例报告，了解八字命盘解读的专业深度和个性化分析风格。',
+  title: localizedText('ui_7265a2ae9e69b7'),
+  description: localizedText('ui_cb457319eef5f1'),
 };
 
 export default function DemoLayout({ children }: { children: React.ReactNode }) {

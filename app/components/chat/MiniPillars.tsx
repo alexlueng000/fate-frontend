@@ -1,4 +1,8 @@
 'use client';
+import { displayLabel } from '@/app/lib/i18n/display';
+
+import { t as localizedText } from '@/app/lib/i18n';
+
 
 interface FourPillars {
   year?: string[];
@@ -13,10 +17,10 @@ interface MiniPillarsProps {
 }
 
 const PILLARS = [
-  { key: 'year',  label: '年柱', latin: 'YEAR' },
-  { key: 'month', label: '月柱', latin: 'MONTH' },
-  { key: 'day',   label: '日主', latin: 'DAY' },
-  { key: 'hour',  label: '时柱', latin: 'HOUR' },
+  { key: 'year',  label: localizedText('ui_a414cdfcb7ca1b'), latin: 'YEAR' },
+  { key: 'month', label: localizedText('ui_d52437338764c8'), latin: 'MONTH' },
+  { key: 'day',   label: localizedText('ui_fe520ad4b6f767'), latin: 'DAY' },
+  { key: 'hour',  label: localizedText('ui_c46edd1dbd7f56'), latin: 'HOUR' },
 ] as const;
 
 export function MiniPillars({ fourPillars, loading }: MiniPillarsProps) {
@@ -31,7 +35,7 @@ export function MiniPillars({ fourPillars, loading }: MiniPillarsProps) {
     <div
       className="grid grid-cols-4 divide-x divide-[var(--color-border)]"
       role="group"
-      aria-label="四柱命盘"
+      aria-label={localizedText('ui_e96ea823dbd3ec')}
     >
       {PILLARS.map(({ key, label, latin }, i) => {
         const { gan, zhi } = data[i];
@@ -42,13 +46,13 @@ export function MiniPillars({ fourPillars, loading }: MiniPillarsProps) {
           <div
             key={key}
             className="flex flex-col items-center pt-1 pb-1.5"
-            aria-label={`${label} ${gan ?? ''}${zhi ?? ''}`.trim()}
+            aria-label={displayLabel(`${label} ${gan ?? ''}${zhi ?? ''}`.trim())}
           >
             <span
               className="font-sans text-[10px] font-medium tracking-[0.14em] text-[var(--color-text-muted)] mb-1"
               aria-hidden
             >
-              {latin}
+              {displayLabel(latin)}
             </span>
             {showSkeleton ? (
               <div className="flex flex-col items-center gap-1 py-0.5">
@@ -64,10 +68,10 @@ export function MiniPillars({ fourPillars, loading }: MiniPillarsProps) {
                       : 'text-[var(--color-text-primary)]'
                   }`}
                 >
-                  {gan || '—'}
+                  {displayLabel(gan || '—')}
                 </span>
                 <span className="mt-0.5 text-[1.0625rem] sm:text-[1.1875rem] font-normal text-[var(--color-text-body)]">
-                  {zhi || '—'}
+                  {displayLabel(zhi || '—')}
                 </span>
               </div>
             )}

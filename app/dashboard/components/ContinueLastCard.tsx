@@ -1,4 +1,8 @@
 'use client';
+import { displayLabel } from '@/app/lib/i18n/display';
+
+import { t as localizedText } from '@/app/lib/i18n';
+
 
 import Link from 'next/link';
 import { ArrowRight, History, RefreshCw } from 'lucide-react';
@@ -27,8 +31,7 @@ function LoadingState() {
     <div className="border border-[var(--color-border-strong)] bg-[var(--color-bg-elevated)] p-5 shadow-[0_2px_12px_rgba(60,40,20,0.08)] sm:p-8">
       <div className="mb-4 flex items-center gap-2 text-sm font-medium text-[var(--color-text-secondary)]">
         <RefreshCw className="h-4 w-4 text-[var(--color-text-muted)]" strokeWidth={1.6} />
-        正在读取上次的问题
-      </div>
+        {localizedText('ui_22cf73fc1bba98')}</div>
       <div className="space-y-3">
         <div className="h-5 w-40 bg-[var(--color-bg-hover)]" />
         <div className="h-4 w-full max-w-xl bg-[var(--color-bg-hover)]" />
@@ -44,10 +47,9 @@ function EmptyState() {
       <div className="mb-3 flex h-10 w-10 items-center justify-center rounded-full border border-[var(--color-border)] text-[var(--color-text-secondary)]">
         <History className="h-5 w-5" strokeWidth={1.6} />
       </div>
-      <h2 className="font-serif text-lg font-medium text-[var(--color-text-primary)]">还没有解读记录</h2>
+      <h2 className="font-serif text-lg font-medium text-[var(--color-text-primary)]">{localizedText('ui_3094907af5c393')}</h2>
       <p className="mt-2 text-sm leading-6 text-[var(--color-text-secondary)]">
-        可以先从八字看长期趋势，或用六爻问一件具体事。记录会在这里形成回访入口。
-      </p>
+        {localizedText('ui_e0a93e6aa0ba6e')}</p>
     </div>
   );
 }
@@ -69,25 +71,24 @@ export function ContinueLastCard({ latest, loading }: ContinueLastCardProps) {
       <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
         <div className="flex items-center gap-2 text-sm font-medium text-[var(--color-text-secondary)]">
           <RefreshCw className="h-4 w-4 text-[var(--color-text-muted)]" strokeWidth={1.6} />
-          继续上次解读
-        </div>
-        <span className="text-xs text-[var(--color-text-muted)]">{formatRelative(latest.item.updated_at)}</span>
+          {localizedText('ui_cf3c0d41eadaae')}</div>
+        <span className="text-xs text-[var(--color-text-muted)]">{displayLabel(formatRelative(latest.item.updated_at))}</span>
       </div>
       <div className="grid gap-6 lg:grid-cols-[1fr_220px] lg:items-end">
         <div>
           <p className="text-xs font-medium tracking-[0.04em] text-[var(--color-text-muted)]">
-            {typeLabel(latest.type)}
+            {displayLabel(typeLabel(latest.type))}
           </p>
           <h2 className="mt-2 font-serif text-[1.55rem] font-medium leading-snug text-[var(--color-text-primary)] sm:text-[1.9rem]">
-            {displayTitle(latest.item, latest.type)}
+            {displayLabel(displayTitle(latest.item, latest.type))}
           </h2>
           <p className="mt-3 max-w-[64ch] text-[16px] leading-7 text-[var(--color-text-body)]">
-            问题摘要：{question}
+            {localizedText('ui_b9077c2299e75e')}{displayLabel(question)}
           </p>
           <div className="mt-5 grid gap-3 border-t border-[var(--color-border)] pt-4">
             <p className="text-sm leading-6 text-[var(--color-text-secondary)]">
-              <span className="font-medium text-[var(--color-text-primary)]">解读摘要：</span>
-              {conclusion}
+              <span className="font-medium text-[var(--color-text-primary)]">{localizedText('ui_fcb37c3a1f750a')}</span>
+              {displayLabel(conclusion)}
             </p>
           </div>
         </div>
@@ -105,8 +106,7 @@ export function ContinueLastCard({ latest, loading }: ContinueLastCardProps) {
             }}
             className="inline-flex min-h-12 items-center justify-center gap-2 rounded-[3px] bg-[var(--color-primary)] px-5 text-sm font-medium text-[var(--color-text-inverse)] transition-colors hover:bg-[var(--color-primary-hover)] focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-[rgba(181,68,52,0.12)]"
           >
-            继续分析
-            <ArrowRight className="h-4 w-4" strokeWidth={1.6} />
+            {localizedText('ui_f97872382f182b')}<ArrowRight className="h-4 w-4" strokeWidth={1.6} />
           </Link>
           <Link
             href={href}
@@ -119,8 +119,7 @@ export function ContinueLastCard({ latest, loading }: ContinueLastCardProps) {
             }}
             className="inline-flex min-h-11 items-center justify-center gap-2 rounded-[3px] px-4 text-sm font-medium text-[var(--color-primary)] transition-colors hover:bg-[var(--color-bg-hover)] focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-[rgba(181,68,52,0.12)]"
           >
-            查看上次结论
-          </Link>
+            {localizedText('ui_e3971fead38019')}</Link>
         </div>
       </div>
     </div>

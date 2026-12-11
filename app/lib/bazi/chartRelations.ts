@@ -1,3 +1,4 @@
+import { formatMessage as localizedFormat } from '@/app/lib/i18n';
 import { getDizhiRelations, getTianganRelations } from './dizhi_relations';
 
 export type LocatedPillar = { label: string; stem: string; branch: string };
@@ -33,7 +34,7 @@ export function chartRelations(pillars: LocatedPillar[]): ChartRelation[] {
 /** A year's named Gan-Zhi cycle; this is not a calculation of the Li-Chun instant. */
 export function yearPillar(year: number): LocatedPillar {
   const index = ((year - 1984) % 60 + 60) % 60;
-  return { label: `${year}流年`, stem: '甲乙丙丁戊己庚辛壬癸'[index % 10], branch: '子丑寅卯辰巳午未申酉戌亥'[index % 12] };
+  return { label: localizedFormat('ui_b998f7b12d9d21', { value0: year }), stem: '甲乙丙丁戊己庚辛壬癸'[index % 10], branch: '子丑寅卯辰巳午未申酉戌亥'[index % 12] };
 }
 
 export function currentDayunIndex(dayun: { start_year: number; pillar: string[] }[], year: number) {

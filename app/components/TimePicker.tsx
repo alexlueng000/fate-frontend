@@ -1,4 +1,8 @@
 'use client';
+import { displayLabel } from '@/app/lib/i18n/display';
+
+import { t as localizedText } from '@/app/lib/i18n';
+
 import { Button as UiButton } from '@/app/components/ui';
 
 import { useEffect, useMemo, useRef, useState } from 'react';
@@ -132,11 +136,11 @@ export function IOSWheelTime({
     >
       <div className="flex items-center justify-between px-3 py-2">
         <div className="text-sm text-neutral-700">
-          已选 <span className={`ml-1 ${themeConfig.selectedText}`}>{pad(h)}:{pad(m)}</span>
+          {localizedText('ui_52c963128eab12')}<span className={`ml-1 ${themeConfig.selectedText}`}>{displayLabel(pad(h))}:{displayLabel(pad(m))}</span>
         </div>
         <div className="flex gap-2">
-          <UiButton variant="plain" onClick={clear} className={`rounded-lg border px-2.5 py-1.5 text-xs ${themeConfig.popupButtonSecondary}`}>清空</UiButton>
-          <UiButton variant="plain" onClick={() => confirm()} className={`rounded-lg px-3 py-1.5 text-xs font-medium ${themeConfig.popupButton}`}>完成</UiButton>
+          <UiButton variant="plain" onClick={clear} className={`rounded-lg border px-2.5 py-1.5 text-xs ${themeConfig.popupButtonSecondary}`}>{localizedText('ui_1ef3de06b32e52')}</UiButton>
+          <UiButton variant="plain" onClick={() => confirm()} className={`rounded-lg px-3 py-1.5 text-xs font-medium ${themeConfig.popupButton}`}>{localizedText('ui_c0b3fbff51ccc4')}</UiButton>
         </div>
       </div>
 
@@ -149,7 +153,7 @@ export function IOSWheelTime({
         <div className="grid grid-cols-2 gap-3">
           {/* 小时列 */}
           <div>
-            <div className="mb-1 text-xs text-neutral-600">小时</div>
+            <div className="mb-1 text-xs text-neutral-600">{localizedText('ui_3b6fefc50febac')}</div>
             <div
               ref={colHRef}
               onScroll={onScrollH}
@@ -168,7 +172,7 @@ export function IOSWheelTime({
                     colHRef.current?.scrollTo({ top: i * ROW_H, behavior: 'smooth' });
                   }}
                 >
-                  {pad(i)}
+                  {displayLabel(pad(i))}
                 </div>
               ))}
               <div style={{ height: (VIEW_H - ROW_H) / 2 }} />
@@ -176,7 +180,7 @@ export function IOSWheelTime({
           </div>
           {/* 分钟列 */}
           <div>
-            <div className="mb-1 text-xs text-neutral-600">分钟</div>
+            <div className="mb-1 text-xs text-neutral-600">{localizedText('ui_bd957bc497aa1a')}</div>
             <div
               ref={colMRef}
               onScroll={onScrollM}
@@ -194,7 +198,7 @@ export function IOSWheelTime({
                     colMRef.current?.scrollTo({ top: idx * ROW_H, behavior: 'smooth' });
                   }}
                 >
-                  {pad(mm)}
+                  {displayLabel(pad(mm))}
                 </div>
               ))}
               <div style={{ height: (VIEW_H - ROW_H) / 2 }} />
@@ -216,9 +220,9 @@ export function IOSWheelTime({
         className={`w-full rounded-xl text-left text-sm text-neutral-900 outline-none ${themeConfig.trigger} ${themeConfig.triggerPadding}`}
         aria-haspopup="dialog"
         aria-expanded={open}
-        aria-label="选择时间"
+        aria-label={localizedText('ui_3b8e6032ab48aa')}
       >
-        {value || placeholder}
+        {displayLabel(value || placeholder)}
       </UiButton>
 
       {/* 弹层：默认 portal 到 body，避免撑开布局/被裁切 */}

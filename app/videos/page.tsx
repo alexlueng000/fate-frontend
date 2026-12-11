@@ -1,4 +1,8 @@
 'use client';
+import { displayLabel } from '@/app/lib/i18n/display';
+
+import { t as localizedText } from '@/app/lib/i18n';
+
 
 import Link from 'next/link';
 import { useEffect, useState } from 'react';
@@ -19,7 +23,7 @@ export default function VideosPage() {
   useEffect(() => {
     getVideoCourses()
       .then(setCourses)
-      .catch((e) => setError((e as Error).message || '加载失败'))
+      .catch((e) => setError((e as Error).message || localizedText('ui_d1d044826a45ef')))
       .finally(() => setLoading(false));
   }, []);
 
@@ -31,16 +35,14 @@ export default function VideosPage() {
             VIDEO STUDY
           </p>
           <h1 className="font-serif text-[1.75rem] font-medium leading-tight text-[var(--color-text-primary)]">
-            视频学习
-          </h1>
+            {localizedText('ui_40f04c5c4aa3e0')}</h1>
           <p className="mt-3 max-w-[62ch] text-[15px] leading-7 text-[var(--color-text-secondary)]">
-            选购包含课程权益的套餐，可在有效期内观看对应课程。
-          </p>
+            {localizedText('ui_12331ef1679f43')}</p>
         </header>
 
         {error && (
           <p className="mb-5 border border-[rgba(181,68,52,0.24)] bg-[var(--color-bg-card)] px-4 py-3 text-[14px] text-[var(--color-primary)]">
-            {error}
+            {displayLabel(error)}
           </p>
         )}
 
@@ -54,8 +56,8 @@ export default function VideosPage() {
         {!loading && courses.length === 0 && (
           <div className="border border-[var(--color-border)] bg-[var(--color-bg-card)] p-8 text-center">
             <BookOpen className="mx-auto mb-4 text-[var(--color-text-muted)]" size={28} />
-            <h2 className="font-serif text-xl text-[var(--color-text-primary)]">还没有课程</h2>
-            <p className="mt-2 text-[14px] text-[var(--color-text-secondary)]">添加课程和课时后，这里会显示学习入口。</p>
+            <h2 className="font-serif text-xl text-[var(--color-text-primary)]">{localizedText('ui_a599b86ec3cdda')}</h2>
+            <p className="mt-2 text-[14px] text-[var(--color-text-secondary)]">{localizedText('ui_1b0b214e4b8100')}</p>
           </div>
         )}
 
@@ -64,12 +66,12 @@ export default function VideosPage() {
             <section key={course.id} className="border border-[var(--color-border)] bg-[var(--color-bg-card)] p-5">
               <div className="mb-5 flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between">
                 <div>
-                  <h2 className="font-serif text-xl font-medium text-[var(--color-text-primary)]">{course.title}</h2>
+                  <h2 className="font-serif text-xl font-medium text-[var(--color-text-primary)]">{displayLabel(course.title)}</h2>
                   {course.subtitle && (
-                    <p className="mt-2 text-[14px] text-[var(--color-text-secondary)]">{course.subtitle}</p>
+                    <p className="mt-2 text-[14px] text-[var(--color-text-secondary)]">{displayLabel(course.subtitle)}</p>
                   )}
                 </div>
-                <p className="text-[13px] text-[var(--color-text-muted)]">{course.lessons.length} 节课</p>
+                <p className="text-[13px] text-[var(--color-text-muted)]">{course.lessons.length} {localizedText('ui_19077f9f1bbe09')}</p>
               </div>
 
               <div className="divide-y divide-[var(--color-border)]">
@@ -86,10 +88,10 @@ export default function VideosPage() {
                         <Play size={16} />
                       </span>
                       <span className="min-w-0 flex-1">
-                        <span className="block truncate font-serif text-[16px]">{lesson.title}</span>
+                        <span className="block truncate font-serif text-[16px]">{displayLabel(lesson.title)}</span>
                         <span className="mt-1 flex items-center gap-3 text-[13px] text-[var(--color-text-muted)]">
-                          <span className="inline-flex items-center gap-1"><Clock size={13} />{formatDuration(lesson.duration_seconds)}</span>
-                          {lesson.access_level === 'member' && <span className="inline-flex items-center gap-1"><Lock size={13} />套餐课程</span>}
+                          <span className="inline-flex items-center gap-1"><Clock size={13} />{displayLabel(formatDuration(lesson.duration_seconds))}</span>
+                          {lesson.access_level === 'member' && <span className="inline-flex items-center gap-1"><Lock size={13} />{localizedText('ui_1f8943e71cb2b1')}</span>}
                         </span>
                       </span>
                     </Link>

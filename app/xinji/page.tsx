@@ -1,4 +1,8 @@
 'use client';
+import { displayLabel } from '@/app/lib/i18n/display';
+
+import { t as localizedText, formatMessage as localizedFormat } from '@/app/lib/i18n';
+
 import { Button as UiButton, Modal as UiModal } from '@/app/components/ui';
 
 
@@ -51,7 +55,7 @@ export default function XinjiPage() {
   const handleComplete = () => {
     setShowDialog(false);
     loadWeeklyChart();
-    setSuccessMessage('记录已保存');
+    setSuccessMessage(localizedText('ui_57702788de4957'));
     setTimeout(() => setSuccessMessage(null), 3000);
   };
 
@@ -75,8 +79,7 @@ export default function XinjiPage() {
     return (
       <div className="min-h-screen bg-[var(--color-bg)] flex items-center justify-center">
         <div className="text-sm text-[var(--color-text-secondary)]" role="status" aria-live="polite">
-          加载中...
-        </div>
+          {localizedText('ui_9dc0825fba5422')}</div>
       </div>
     );
   }
@@ -92,7 +95,7 @@ export default function XinjiPage() {
         >
           <div className="bg-[var(--color-text-primary)] text-[var(--color-text-inverse)] px-6 py-3 rounded-[var(--radius-lg)] shadow-[var(--shadow-lg)] flex items-center gap-2">
             <BookOpen size={16} />
-            {successMessage}
+            {displayLabel(successMessage)}
           </div>
         </div>
       )}
@@ -102,14 +105,13 @@ export default function XinjiPage() {
         <header className="mb-10 text-center">
           <div className="inline-block relative">
             <h1 className="text-6xl font-[var(--font-display)] text-[var(--color-text-primary)] mb-3 tracking-wide relative">
-              心镜灯
-              <div className="absolute -bottom-2 left-0 right-0 h-[2px] bg-gradient-to-r from-transparent via-[var(--color-border)] to-transparent" />
+              {localizedText('ui_d7d838453cc8f5')}<div className="absolute -bottom-2 left-0 right-0 h-[2px] bg-gradient-to-r from-transparent via-[var(--color-border)] to-transparent" />
             </h1>
           </div>
           <div className="mt-6 flex items-center justify-center gap-4 text-[var(--color-text-secondary)]">
-            <span className="text-sm font-light">{dateStr}</span>
+            <span className="text-sm font-light">{displayLabel(dateStr)}</span>
             <span className="w-1 h-1 rounded-full bg-[var(--color-border)]" />
-            <span className="text-sm font-light">{weekday}</span>
+            <span className="text-sm font-light">{displayLabel(weekday)}</span>
           </div>
         </header>
 
@@ -134,11 +136,9 @@ export default function XinjiPage() {
 
                   <div>
                     <h2 className="text-3xl font-[var(--font-display)] text-[var(--color-text-primary)] mb-3">
-                      今日心迹
-                    </h2>
+                      {localizedText('ui_1c5c9f8534409d')}</h2>
                     <p className="text-[var(--color-text-secondary)] text-lg font-light leading-relaxed">
-                      记录此刻的感受，与内心对话
-                    </p>
+                      {localizedText('ui_d7cc7c88a1244b')}</p>
                   </div>
 
                   {user ? (
@@ -146,12 +146,10 @@ export default function XinjiPage() {
                       onClick={() => setShowDialog(true)}
                       className="mt-4 relative overflow-hidden px-8 py-4 bg-[var(--color-primary)] text-[var(--color-text-inverse)] text-lg font-light transition-all duration-300 hover:bg-[var(--color-primary-hover)] hover:-translate-y-0.5 focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-[var(--color-primary-glow)] rounded-[3px]"
                     >
-                      开始记录
-                    </UiButton>
+                      {localizedText('ui_c9922b63c56a9f')}</UiButton>
                   ) : (
                     <div className="mt-4 text-[var(--color-text-muted)] font-light">
-                      请先登录以使用心镜灯功能
-                    </div>
+                      {localizedText('ui_91d3d29d29ce32')}</div>
                   )}
                 </div>
               </div>
@@ -162,10 +160,10 @@ export default function XinjiPage() {
               <div className="lg:col-span-2">
                 <div
                   role="img"
-                  aria-label={`一周情绪图表，平均分 ${weeklyData.average_score.toFixed(1)}`}
+                  aria-label={localizedFormat('ui_22ac82cf3bbbc1', { value0: weeklyData.average_score.toFixed(1) })}
                   className="ink-card bg-[var(--color-bg-elevated)] rounded-[var(--radius-lg)] p-8 h-full border border-[var(--color-border)] shadow-[var(--shadow-md)]"
                 >
-                  <h3 className="text-xl font-[var(--font-display)] text-[var(--color-text-primary)] mb-6">一周情绪</h3>
+                  <h3 className="text-xl font-[var(--font-display)] text-[var(--color-text-primary)] mb-6">{localizedText('ui_a77a94e679bbc8')}</h3>
 
                   <div className="flex items-end justify-between h-48 sm:h-64 gap-3">
                     {weeklyData.dates.map((date, index) => {
@@ -190,7 +188,7 @@ export default function XinjiPage() {
                             )}
                           </div>
                           <span className={`text-xs ${isToday ? 'text-[var(--color-text-primary)] font-semibold' : 'text-[var(--color-text-muted)]'}`}>
-                            {dayLabel}
+                            {displayLabel(dayLabel)}
                           </span>
                         </div>
                       );
@@ -198,8 +196,8 @@ export default function XinjiPage() {
                   </div>
 
                   <div className="mt-6 pt-6 border-t border-[var(--color-border)] text-center">
-                    <span className="text-sm text-[var(--color-text-secondary)] font-light">平均</span>
-                    <span className="ml-2 text-2xl font-[var(--font-display)] text-[var(--color-text-primary)]">{weeklyData.average_score.toFixed(1)}</span>
+                    <span className="text-sm text-[var(--color-text-secondary)] font-light">{localizedText('ui_a49ffd73bc8533')}</span>
+                    <span className="ml-2 text-2xl font-[var(--font-display)] text-[var(--color-text-primary)]">{displayLabel(weeklyData.average_score.toFixed(1))}</span>
                   </div>
                 </div>
               </div>
@@ -218,8 +216,8 @@ export default function XinjiPage() {
                   <User size={24} strokeWidth={1.5} className="text-[var(--color-mist-deep)]" />
                 </div>
                 <div className="flex-1">
-                  <h3 className="font-[var(--font-display)] text-lg text-[var(--color-text-primary)] mb-2">性格档案</h3>
-                  <p className="text-sm text-[var(--color-text-secondary)] font-light leading-relaxed">了解你的五行性格，探索内在特质</p>
+                  <h3 className="font-[var(--font-display)] text-lg text-[var(--color-text-primary)] mb-2">{localizedText('ui_f41223fb0378b1')}</h3>
+                  <p className="text-sm text-[var(--color-text-secondary)] font-light leading-relaxed">{localizedText('ui_03ed6051b5a683')}</p>
                 </div>
               </div>
             </div>
@@ -234,8 +232,8 @@ export default function XinjiPage() {
                   <Archive size={24} strokeWidth={1.5} className="text-[var(--color-text-inverse)]" />
                 </div>
                 <div>
-                  <h3 className="font-[var(--font-display)] text-lg mb-2">历史记录</h3>
-                  <p className="text-sm text-[var(--color-text-inverse)]/80 font-light leading-relaxed">查看过往的情绪轨迹</p>
+                  <h3 className="font-[var(--font-display)] text-lg mb-2">{localizedText('ui_5467922dce50a3')}</h3>
+                  <p className="text-sm text-[var(--color-text-inverse)]/80 font-light leading-relaxed">{localizedText('ui_055deab7e3e7a0')}</p>
                 </div>
               </div>
             </div>
@@ -245,9 +243,9 @@ export default function XinjiPage() {
               <div className="flex items-start gap-4">
                 <MessageCircle size={20} strokeWidth={1.5} className="text-[var(--color-text-muted)] flex-shrink-0" />
                 <div>
-                  <h3 className="font-[var(--font-display)] text-base text-[var(--color-text-primary)] mb-1">深度对话</h3>
-                  <p className="text-xs text-[var(--color-text-muted)] font-light">与内心深入交流</p>
-                  <span className="inline-block mt-2 text-[10px] text-[var(--color-text-hint)] tracking-wider">开发中</span>
+                  <h3 className="font-[var(--font-display)] text-base text-[var(--color-text-primary)] mb-1">{localizedText('ui_1783fe355234ff')}</h3>
+                  <p className="text-xs text-[var(--color-text-muted)] font-light">{localizedText('ui_a5ebb56071f213')}</p>
+                  <span className="inline-block mt-2 text-[10px] text-[var(--color-text-hint)] tracking-wider">{localizedText('ui_78c33fbf0e2aa5')}</span>
                 </div>
               </div>
             </div>
@@ -256,9 +254,9 @@ export default function XinjiPage() {
               <div className="flex items-start gap-4">
                 <Sparkles size={20} strokeWidth={1.5} className="text-[var(--color-text-muted)] flex-shrink-0" />
                 <div>
-                  <h3 className="font-[var(--font-display)] text-base text-[var(--color-text-primary)] mb-1">例外时刻</h3>
-                  <p className="text-xs text-[var(--color-text-muted)] font-light">记录积极的例外事件</p>
-                  <span className="inline-block mt-2 text-[10px] text-[var(--color-text-hint)] tracking-wider">开发中</span>
+                  <h3 className="font-[var(--font-display)] text-base text-[var(--color-text-primary)] mb-1">{localizedText('ui_6601b848259800')}</h3>
+                  <p className="text-xs text-[var(--color-text-muted)] font-light">{localizedText('ui_633487b480958f')}</p>
+                  <span className="inline-block mt-2 text-[10px] text-[var(--color-text-hint)] tracking-wider">{localizedText('ui_78c33fbf0e2aa5')}</span>
                 </div>
               </div>
             </div>
@@ -267,9 +265,9 @@ export default function XinjiPage() {
               <div className="flex items-start gap-4">
                 <Target size={20} strokeWidth={1.5} className="text-[var(--color-text-muted)] flex-shrink-0" />
                 <div>
-                  <h3 className="font-[var(--font-display)] text-base text-[var(--color-text-primary)] mb-1">价值行动</h3>
-                  <p className="text-xs text-[var(--color-text-muted)] font-light">制定并追踪行动计划</p>
-                  <span className="inline-block mt-2 text-[10px] text-[var(--color-text-hint)] tracking-wider">开发中</span>
+                  <h3 className="font-[var(--font-display)] text-base text-[var(--color-text-primary)] mb-1">{localizedText('ui_0f7c3a84704ecc')}</h3>
+                  <p className="text-xs text-[var(--color-text-muted)] font-light">{localizedText('ui_451a7bd3a4b607')}</p>
+                  <span className="inline-block mt-2 text-[10px] text-[var(--color-text-hint)] tracking-wider">{localizedText('ui_78c33fbf0e2aa5')}</span>
                 </div>
               </div>
             </div>
@@ -291,15 +289,15 @@ export default function XinjiPage() {
 
       {/* History modal */}
       {showHistory && (
-        <UiModal open bare onClose={() => setShowHistory(false)} title="历史记录" size="wide" aria-labelledby="history-title">
+        <UiModal open bare onClose={() => setShowHistory(false)} title={localizedText('ui_5467922dce50a3')} size="wide" aria-labelledby="history-title">
           <div className="bg-[var(--color-bg)] max-w-4xl w-full max-h-[90vh] overflow-hidden shadow-[var(--shadow-lg)] flex flex-col rounded-[var(--radius-lg)]">
             {/* Header */}
             <div className="relative border-b border-[var(--color-border)] p-6">
-              <h2 id="history-title" className="text-2xl font-[var(--font-display)] text-[var(--color-text-primary)]">历史记录</h2>
+              <h2 id="history-title" className="text-2xl font-[var(--font-display)] text-[var(--color-text-primary)]">{localizedText('ui_5467922dce50a3')}</h2>
               <UiButton variant="icon"
                 onClick={() => setShowHistory(false)}
                 className="absolute top-6 right-6 w-11 h-11 flex items-center justify-center text-[var(--color-text-secondary)] hover:text-[var(--color-text-primary)] transition-colors focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-[var(--color-primary-glow)] rounded-[3px]"
-                aria-label="关闭历史记录"
+                aria-label={localizedText('ui_9a8d3f0510239b')}
               >
                 ✕
               </UiButton>
@@ -309,8 +307,7 @@ export default function XinjiPage() {
             <div className="flex-1 overflow-y-auto p-6 space-y-4">
               {records.length === 0 ? (
                 <div className="text-center py-12 text-[var(--color-text-muted)]">
-                  还没有记录，开始第一次吧
-                </div>
+                  {localizedText('ui_28f8294c6a8c7c')}</div>
               ) : (
                 records.map((record) => (
                   <div
@@ -324,15 +321,15 @@ export default function XinjiPage() {
                         </div>
                         <div>
                           <div className="text-sm text-[var(--color-text-secondary)]">
-                            {new Date(record.record_date).toLocaleDateString('zh-CN', {
+                            {displayLabel(new Date(record.record_date).toLocaleDateString('zh-CN', {
                               year: 'numeric',
                               month: 'long',
                               day: 'numeric',
-                            })}
+                            }))}
                           </div>
                           {record.solar_term && (
                             <div className="text-xs text-[var(--color-text-muted)] mt-1">
-                              {record.solar_term} · {record.wuxing_element}
+                              {displayLabel(record.solar_term)} · {displayLabel(record.wuxing_element)}
                             </div>
                           )}
                         </div>
@@ -346,14 +343,14 @@ export default function XinjiPage() {
                             key={idx}
                             className="px-3 py-1 bg-[var(--color-bg-hover)] text-[var(--color-text-secondary)] text-xs rounded-full"
                           >
-                            {tag}
+                            {displayLabel(tag)}
                           </span>
                         ))}
                       </div>
                     )}
 
                     <div className="text-[var(--color-text-body)] text-sm leading-relaxed whitespace-pre-wrap">
-                      {record.content}
+                      {displayLabel(record.content)}
                     </div>
                   </div>
                 ))

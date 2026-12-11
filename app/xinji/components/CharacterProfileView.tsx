@@ -1,4 +1,8 @@
 'use client';
+import { displayLabel } from '@/app/lib/i18n/display';
+
+import { t as localizedText } from '@/app/lib/i18n';
+
 import { Button as UiButton, Modal as UiModal } from '@/app/components/ui';
 
 
@@ -67,7 +71,7 @@ export default function CharacterProfileView({ onClose }: CharacterProfileViewPr
       const data = await emotionApi.getCharacterProfile();
       setProfile(data);
     } catch (err: any) {
-      setError(err.response?.data?.detail || '加载失败，请先完成八字测算');
+      setError(err.response?.data?.detail || localizedText('ui_3524c6c2899368'));
     } finally {
       setLoading(false);
     }
@@ -75,11 +79,11 @@ export default function CharacterProfileView({ onClose }: CharacterProfileViewPr
 
   if (loading) {
     return (
-      <UiModal open bare onClose={onClose} title="五行性格画像" size="wide">
+      <UiModal open bare onClose={onClose} title={localizedText('ui_58255260d609a9')} size="wide">
         <div className="bg-[var(--color-bg)] p-12 shadow-2xl">
           <div className="flex flex-col items-center gap-4">
             <div className="w-12 h-12 border-2 border-[var(--color-border)] border-t-slate-800 rounded-full animate-spin" />
-            <div className="text-[var(--color-text-secondary)] font-light tracking-wide">加载中...</div>
+            <div className="text-[var(--color-text-secondary)] font-light tracking-wide">{localizedText('ui_9dc0825fba5422')}</div>
           </div>
         </div>
       </UiModal>
@@ -88,17 +92,16 @@ export default function CharacterProfileView({ onClose }: CharacterProfileViewPr
 
   if (error) {
     return (
-      <UiModal open bare onClose={onClose} title="五行性格画像" size="wide">
+      <UiModal open bare onClose={onClose} title={localizedText('ui_58255260d609a9')} size="wide">
         <div className="bg-[var(--color-bg)] p-12 max-w-md shadow-2xl">
           <div className="text-center space-y-6">
             <div className="text-6xl opacity-30">⚠️</div>
-            <p className="text-[var(--color-text-primary)] font-light text-lg leading-relaxed">{error}</p>
+            <p className="text-[var(--color-text-primary)] font-light text-lg leading-relaxed">{displayLabel(error)}</p>
             <UiButton variant="primary"
               onClick={onClose}
               className="px-8 py-3 bg-[var(--color-primary)] text-white font-light tracking-wide hover:bg-[var(--color-primary)] transition-all"
             >
-              关闭
-            </UiButton>
+              {localizedText('ui_3fd47edce45b36')}</UiButton>
           </div>
         </div>
       </UiModal>
@@ -112,7 +115,7 @@ export default function CharacterProfileView({ onClose }: CharacterProfileViewPr
   const description = WUXING_DESCRIPTIONS[profile.element] || '';
 
   return (
-    <UiModal open bare onClose={onClose} title="五行性格画像" size="wide">
+    <UiModal open bare onClose={onClose} title={localizedText('ui_58255260d609a9')} size="wide">
       <div className="bg-[var(--color-bg)] max-w-4xl w-full max-h-[90vh] overflow-y-auto shadow-2xl">
         {/* Decorative header line */}
         <div className="relative h-2 bg-gradient-to-r from-transparent via-slate-400 to-transparent" />
@@ -124,13 +127,13 @@ export default function CharacterProfileView({ onClose }: CharacterProfileViewPr
 
           <div className="relative flex justify-between items-start">
             <div className="space-y-4">
-              <div className="text-7xl opacity-60">{icon}</div>
+              <div className="text-7xl opacity-60">{displayLabel(icon)}</div>
               <div>
                 <h2 className="text-4xl font-serif text-[var(--color-text-primary)] tracking-wide mb-2">
-                  {profile.element}
+                  {displayLabel(profile.element)}
                 </h2>
                 <p className="text-[var(--color-text-primary)] font-light text-lg italic">
-                  {description}
+                  {displayLabel(description)}
                 </p>
               </div>
             </div>
@@ -146,7 +149,7 @@ export default function CharacterProfileView({ onClose }: CharacterProfileViewPr
         <div className="p-12 space-y-8">
           {/* Five Elements Balance - Radial visualization */}
           <div className="space-y-6">
-            <h3 className="text-2xl font-serif text-[var(--color-text-primary)] tracking-wide">五行平衡</h3>
+            <h3 className="text-2xl font-serif text-[var(--color-text-primary)] tracking-wide">{localizedText('ui_9397bc4c04a702')}</h3>
 
             <div className="grid grid-cols-5 gap-4">
               {Object.entries(profile.wuxing_balance.wuxing_count).map(([element, count]) => {
@@ -184,14 +187,14 @@ export default function CharacterProfileView({ onClose }: CharacterProfileViewPr
                         <span className="text-xl font-serif text-[var(--color-text-primary)]">{count}</span>
                       </div>
                     </div>
-                    <span className="text-sm text-[var(--color-text-secondary)] font-light">{element}</span>
+                    <span className="text-sm text-[var(--color-text-secondary)] font-light">{displayLabel(element)}</span>
                   </div>
                 );
               })}
             </div>
 
             <div className="text-center pt-4 border-t border-[var(--color-border)]">
-              <span className="text-sm text-[var(--color-text-muted)]0 font-light">平衡分数</span>
+              <span className="text-sm text-[var(--color-text-muted)]0 font-light">{localizedText('ui_c22c7974604d70')}</span>
               <span className="ml-3 text-3xl font-serif text-[var(--color-text-primary)]">
                 {profile.wuxing_balance.balance_score}
               </span>
@@ -205,8 +208,7 @@ export default function CharacterProfileView({ onClose }: CharacterProfileViewPr
             <div className="space-y-4">
               <h3 className="text-xl font-serif text-[var(--color-text-primary)] tracking-wide flex items-center gap-2">
                 <span className="text-2xl">✨</span>
-                性格优势
-              </h3>
+                {localizedText('ui_964ed56b92d9e5')}</h3>
               <div className="space-y-2">
                 {profile.positive_traits.map((trait, index) => (
                   <div
@@ -215,7 +217,7 @@ export default function CharacterProfileView({ onClose }: CharacterProfileViewPr
                     style={{ animationDelay: `${index * 100}ms` }}
                   >
                     <div className="w-1 h-8 bg-emerald-400" />
-                    <span className="text-[var(--color-text-primary)] font-light">{trait}</span>
+                    <span className="text-[var(--color-text-primary)] font-light">{displayLabel(trait)}</span>
                   </div>
                 ))}
               </div>
@@ -225,8 +227,7 @@ export default function CharacterProfileView({ onClose }: CharacterProfileViewPr
             <div className="space-y-4">
               <h3 className="text-xl font-serif text-[var(--color-text-primary)] tracking-wide flex items-center gap-2">
                 <span className="text-2xl">⚡</span>
-                需要注意
-              </h3>
+                {localizedText('ui_47a6e46e0880c9')}</h3>
               <div className="space-y-2">
                 {profile.negative_traits.map((trait, index) => (
                   <div
@@ -235,7 +236,7 @@ export default function CharacterProfileView({ onClose }: CharacterProfileViewPr
                     style={{ animationDelay: `${index * 100}ms` }}
                   >
                     <div className="w-1 h-8 bg-amber-400" />
-                    <span className="text-[var(--color-text-primary)] font-light">{trait}</span>
+                    <span className="text-[var(--color-text-primary)] font-light">{displayLabel(trait)}</span>
                   </div>
                 ))}
               </div>
@@ -246,9 +247,9 @@ export default function CharacterProfileView({ onClose }: CharacterProfileViewPr
           <div className="relative py-8">
             <div className="absolute top-0 left-0 text-6xl text-[var(--color-text-muted)] font-serif leading-none">"</div>
             <div className="pl-12 pr-8">
-              <h3 className="text-xl font-serif text-[var(--color-text-primary)] tracking-wide mb-4">情绪倾向</h3>
+              <h3 className="text-xl font-serif text-[var(--color-text-primary)] tracking-wide mb-4">{localizedText('ui_e426e4ea52200f')}</h3>
               <p className="text-[var(--color-text-primary)] font-light text-lg leading-relaxed italic">
-                {profile.emotion_tendency}
+                {displayLabel(profile.emotion_tendency)}
               </p>
             </div>
             <div className="absolute bottom-0 right-0 text-6xl text-[var(--color-text-muted)] font-serif leading-none">"</div>
@@ -260,10 +261,9 @@ export default function CharacterProfileView({ onClose }: CharacterProfileViewPr
             <div className="relative space-y-4">
               <h3 className="text-xl font-serif text-[var(--color-text-primary)] tracking-wide flex items-center gap-2">
                 <span className="text-2xl">💡</span>
-                给你的建议
-              </h3>
+                {localizedText('ui_15b26a536e4e82')}</h3>
               <p className="text-[var(--color-text-primary)] font-light text-lg leading-relaxed">
-                {profile.advice}
+                {displayLabel(profile.advice)}
               </p>
             </div>
           </div>
@@ -274,8 +274,7 @@ export default function CharacterProfileView({ onClose }: CharacterProfileViewPr
               onClick={onClose}
               className="px-12 py-4 bg-[var(--color-primary)] text-white font-light tracking-wide hover:bg-[var(--color-primary)] transition-all hover:tracking-wider"
             >
-              知道了
-            </UiButton>
+              {localizedText('ui_de32e20193ad10')}</UiButton>
           </div>
         </div>
 
@@ -283,7 +282,7 @@ export default function CharacterProfileView({ onClose }: CharacterProfileViewPr
         <div className="relative h-2 bg-gradient-to-r from-transparent via-slate-400 to-transparent" />
       </div>
 
-      <style jsx>{`
+      <style jsx>{displayLabel(`
         @keyframes fadeIn {
           from {
             opacity: 0;
@@ -314,7 +313,7 @@ export default function CharacterProfileView({ onClose }: CharacterProfileViewPr
           animation: slideIn 0.4s ease-out forwards;
           opacity: 0;
         }
-      `}</style>
+      `)}</style>
     </UiModal>
   );
 }

@@ -1,4 +1,6 @@
 'use client';
+import { displayLabel } from '@/app/lib/i18n/display';
+
 import { Button as UiButton } from '@/app/components/ui';
 
 import { useMemo } from 'react';
@@ -37,7 +39,7 @@ export function PrettyDateField({
         onChange={onChange}
         min={min}
         max={max ?? today}
-        placeholder={placeholder}
+        placeholder={displayLabel(placeholder)}
         disabled={disabled}
         theme={theme}
         attachToBody
@@ -53,7 +55,7 @@ function PresetBtn({ text, onClick }: { text: string; onClick: () => void }) {
       onClick={onClick}
       className="rounded-xl border border-[var(--color-border)] bg-white/80 px-3 py-1 text-xs text-neutral-700 hover:bg-[#fff3e0] transition"
     >
-      {text}
+      {displayLabel(text)}
     </UiButton>
   );
 }

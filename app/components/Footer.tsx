@@ -1,4 +1,6 @@
 'use client';
+import { t } from '@/app/lib/i18n';
+
 
 import Link from 'next/link';
 import Image from 'next/image';
@@ -10,12 +12,11 @@ export default function Footer() {
         {/* Left: Copyright + 备案号 */}
         <div className="flex flex-col sm:flex-row items-center gap-3 sm:gap-4 text-center sm:text-left">
           <span className="text-[var(--color-text-secondary)] text-sm">
-            © 2026 广州乐与学文化旅游有限公司 All copyright reserved.
-          </span>
+            {t('shell_65fee6f7ab9b')}</span>
           <div className="flex items-center gap-2 text-sm text-[var(--color-text-muted)]">
             <Image
               src="/beian.png"
-              alt="备案图标"
+              alt={t('shell_d23c3f08fee7')}
               width={16}
               height={16}
               className="opacity-80"
@@ -26,25 +27,20 @@ export default function Footer() {
               rel="noopener noreferrer"
               className="hover:text-[var(--color-gold)] transition-colors"
             >
-              粤ICP备2026028177号-1
-            </a>
+              {t('shell_75c311bde1f7')}</a>
           </div>
         </div>
 
         {/* Right: Links */}
         <nav className="flex items-center gap-6 text-sm text-[var(--color-text-muted)]">
           <Link href="/contact" className="hover:text-[var(--color-gold)] transition-colors">
-            联系我们
-          </Link>
+            {t('shell_c044f887b35d')}</Link>
           <Link href="/pricing" className="hover:text-[var(--color-gold)] transition-colors">
-            套餐与额度
-          </Link>
+            {t('shell_36322ef47c05')}</Link>
           <Link href="/privacy" className="hover:text-[var(--color-gold)] transition-colors">
-            隐私政策
-          </Link>
+            {t('shell_e464b41fd5c4')}</Link>
           <Link href="/terms" className="hover:text-[var(--color-gold)] transition-colors">
-            使用条款
-          </Link>
+            {t('shell_c3bc331fbfb4')}</Link>
         </nav>
       </div>
     </footer>

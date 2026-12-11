@@ -1,4 +1,8 @@
 'use client';
+import { displayLabel } from '@/app/lib/i18n/display';
+
+import { t as localizedText } from '@/app/lib/i18n';
+
 import { Button as UiButton } from '@/app/components/ui';
 
 
@@ -403,7 +407,7 @@ export default function ChatPage() {
       if (!res.ok) throw new Error(await readApiError(res));
       const data = await res.json();
       const full = pickReply(data).trim();
-      if (!full) throw new Error('未收到完整解读，原回答已保留。');
+      if (!full) throw new Error(localizedText('ui_be0825674a5bc6'));
       const newReply = normalizeMarkdown(full);
 
       setMsgs(prev => {
@@ -572,7 +576,7 @@ export default function ChatPage() {
   if (loading) {
     return (
       <div className="min-h-full bg-[var(--color-bg)] flex items-center justify-center">
-        <div className="text-neutral-600">加载中...</div>
+        <div className="text-neutral-600">{localizedText('ui_9dc0825fba5422')}</div>
       </div>
     );
   }
@@ -584,7 +588,7 @@ export default function ChatPage() {
         <ChatHeader
           conversationId={conversationId}
           onBack={() => router.push(viewingHistory ? '/history' : '/')}
-          backLabel={viewingHistory ? '返回解读记录' : '返回首页'}
+          backLabel={viewingHistory ? localizedText('ui_24d133a0006f80') : localizedText('ui_d66f4359dae371')}
           rightExtra={(
             <>
               <UiButton variant="plain"
@@ -594,8 +598,7 @@ export default function ChatPage() {
                 className="inline-flex min-h-8 shrink-0 items-center gap-1.5 rounded-full border border-[var(--color-border)] bg-[var(--color-bg-elevated)] px-3 py-1 text-[var(--color-primary)] transition hover:bg-[var(--color-bg-hover)] disabled:cursor-not-allowed disabled:opacity-50"
               >
                 <ImageDown className="h-3.5 w-3.5" aria-hidden="true" />
-                保存分享图
-              </UiButton>
+                {localizedText('ui_86337d7e12c766')}</UiButton>
               <QuotaChip type="chat" refreshKey={quotaRefreshKey} />
             </>
           )}
@@ -614,11 +617,11 @@ export default function ChatPage() {
           onQuestionClick={handleQuestionClick}
           onRegenerate={regenerate}
           loading={booting || opening.blocked || sending || browserOnlyHistory || turn.blocked || turn.busy}
-          emptyText={booting ? '正在读取解读记录…' : '这条记录暂无解读内容'}
-          emptyTitle={historyRecordMissing ? '这条记录暂时没有可显示的解读内容' : undefined}
+          emptyText={booting ? localizedText('ui_254367933e7331') : localizedText('ui_01b1fee179af8e')}
+          emptyTitle={historyRecordMissing ? localizedText('ui_1fef4e4d36c51e') : undefined}
           emptyDescription={
             historyRecordMissing
-              ? '可能是生成过程中页面被关闭、网络中断，或旧记录尚未保存完整。你可以返回解读记录查看其他内容；如果这条记录对你很重要，也可以联系客服协助排查。'
+              ? localizedText('ui_d81ae8c9abfd46')
               : undefined
           }
           emptyAction={
@@ -630,12 +633,10 @@ export default function ChatPage() {
                   className="btn btn-primary group"
                 >
                   <History className="h-4 w-4" aria-hidden="true" />
-                  返回解读记录
-                </UiButton>
+                  {localizedText('ui_24d133a0006f80')}</UiButton>
                 <Link href="/contact" className="btn btn-secondary group">
                   <Mail className="h-4 w-4" aria-hidden="true" />
-                  联系客服
-                </Link>
+                  {localizedText('ui_a68c4cb7808b5c')}</Link>
               </div>
             ) : undefined
           }
@@ -643,25 +644,25 @@ export default function ChatPage() {
 
         {err && !opening.blocked && !turn.error && !turn.notice && !historyRecordMissing && (
           <div className="rounded-[24px] border border-[var(--color-border)] bg-[var(--color-bg-card)] p-4 text-sm text-[var(--color-text-secondary)]">
-            <p className="font-medium text-[var(--color-primary)]">当前内容暂时无法加载</p>
-            <p className="mt-2 leading-[1.7]">{err}</p>
+            <p className="font-medium text-[var(--color-primary)]">{localizedText('ui_188b71af1a26ad')}</p>
+            <p className="mt-2 leading-[1.7]">{displayLabel(err)}</p>
           </div>
         )}
 
         {browserOnlyHistory && <p role="status" className="rounded-[24px] border border-[var(--color-border)] p-4 text-sm leading-7 text-[var(--color-text-secondary)]">
-          这些旧内容仅保存在此浏览器，尚未核实服务端的完整记录。原文仍可阅读；新的问题可以<Link href="/panel" className="ml-1 text-[var(--color-primary)] underline underline-offset-4">开始新的咨询</Link>。
+          {localizedText('ui_5b73e497fcb666')}<Link href="/panel" className="ml-1 text-[var(--color-primary)] underline underline-offset-4">{localizedText('ui_ddd7bc72a99e8a')}</Link>。
         </p>}
-        {opening.blocked && <section aria-label="首次报告恢复" role="status" className="rounded-[24px] border border-[var(--color-border)] bg-[var(--color-bg-card)] p-5 text-sm leading-7 text-[var(--color-text-secondary)]">
+        {opening.blocked && <section aria-label={localizedText('ui_d65669b77931d4')} role="status" className="rounded-[24px] border border-[var(--color-border)] bg-[var(--color-bg-card)] p-5 text-sm leading-7 text-[var(--color-text-secondary)]">
           <p className="font-medium text-[var(--color-primary)]">
-            {opening.phase === 'generating' ? '正在生成完整报告…' : opening.phase === 'checking' ? '正在检查报告保存状态…'
-              : opening.phase === 'pending' ? '这份报告仍在生成中' : opening.phase === 'retryable' ? '这份报告尚未完成' : '报告保存状态暂未确认'}
+            {displayLabel(opening.phase === 'generating' ? localizedText('ui_318241378ca294') : opening.phase === 'checking' ? localizedText('ui_44cdbbd7b79385')
+              : opening.phase === 'pending' ? localizedText('ui_5dd5b70a4e3140') : opening.phase === 'retryable' ? localizedText('ui_fd56b1fc4910dc') : localizedText('ui_c587acc5ce9f02'))}
           </p>
-          <p className="mt-1">{opening.error || (opening.phase === 'pending' ? '重新加载会读取已有请求的保存结果，请稍后再检查。'
-            : opening.phase === 'retryable' ? '原命盘与背景已保留，可以手动重试本次报告。' : '报告完整保存后即可继续追问。')}</p>
+          <p className="mt-1">{displayLabel(opening.error || (opening.phase === 'pending' ? localizedText('ui_45b53fe464040c')
+            : opening.phase === 'retryable' ? localizedText('ui_4e0b9a1c8180ee') : localizedText('ui_f75dd38f1a1d27')))}</p>
           <div className="mt-3 flex flex-wrap gap-3">
-            {opening.phase === 'generating' ? <UiButton variant="secondary" type="button" className="btn btn-secondary" onClick={opening.stop}>停止生成报告</UiButton>
-              : <UiButton variant="secondary" type="button" className="btn btn-secondary" disabled={opening.busy} onClick={() => void opening.reload()}>重新加载首次报告</UiButton>}
-            {opening.phase === 'retryable' && <UiButton variant="primary" type="button" className="btn btn-primary" onClick={() => void opening.retry()}>重试生成完整报告</UiButton>}
+            {opening.phase === 'generating' ? <UiButton variant="secondary" type="button" className="btn btn-secondary" onClick={opening.stop}>{localizedText('ui_ccdd20c55e2d9c')}</UiButton>
+              : <UiButton variant="secondary" type="button" className="btn btn-secondary" disabled={opening.busy} onClick={() => void opening.reload()}>{localizedText('ui_09d029897ebbfa')}</UiButton>}
+            {opening.phase === 'retryable' && <UiButton variant="primary" type="button" className="btn btn-primary" onClick={() => void opening.retry()}>{localizedText('ui_3c8ac3a29fa557')}</UiButton>}
           </div>
         </section>}
         {!opening.blocked && <TurnRecovery {...turn} />}
@@ -689,8 +690,8 @@ export default function ChatPage() {
       <QuotaExhaustedDialog
         open={quotaDialogOpen}
         onClose={() => setQuotaDialogOpen(false)}
-        title="八字次数已用完"
-        message={quotaDialogMessage}
+        title={localizedText('ui_400808137a9673')}
+        message={displayLabel(quotaDialogMessage)}
       />
 
       <ShareImageDialog
@@ -703,8 +704,8 @@ export default function ChatPage() {
         <UiButton variant="icon"
           type="button"
           onClick={handleScrollJump}
-          aria-label={scrollJumpDirection === 'bottom' ? '跳到对话底部' : '回到对话顶部'}
-          title={scrollJumpDirection === 'bottom' ? '到底部' : '回顶部'}
+          aria-label={displayLabel(scrollJumpDirection === 'bottom' ? localizedText('ui_571ccd728edab6') : localizedText('ui_c5524ee6f8df5f'))}
+          title={displayLabel(scrollJumpDirection === 'bottom' ? localizedText('ui_2b51b2d7358fb7') : localizedText('ui_d5e2241932f8c4'))}
           className="fixed bottom-24 right-4 z-40 inline-flex rounded-full min-h-12 min-w-12 items-center justify-center gap-2 border border-[var(--color-primary)]/25 bg-[var(--color-bg-elevated)]/95 px-3 text-sm font-medium text-[var(--color-primary)] shadow-lg backdrop-blur transition hover:-translate-y-0.5 hover:bg-[var(--color-bg-hover)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-primary)]/40 sm:bottom-8 sm:right-8 sm:px-4"
         >
           {scrollJumpDirection === 'bottom' ? (
@@ -713,7 +714,7 @@ export default function ChatPage() {
             <ArrowUp className="h-5 w-5" aria-hidden="true" />
           )}
           <span className="hidden sm:inline">
-            {scrollJumpDirection === 'bottom' ? '到底部' : '回顶部'}
+            {displayLabel(scrollJumpDirection === 'bottom' ? localizedText('ui_2b51b2d7358fb7') : localizedText('ui_d5e2241932f8c4'))}
           </span>
         </UiButton>
       )}

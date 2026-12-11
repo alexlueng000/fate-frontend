@@ -1,3 +1,4 @@
+import { t as localizedText } from '@/app/lib/i18n';
 import QRCode from 'qrcode';
 import type { Msg } from '@/app/lib/chat/types';
 import type { HexagramLine } from '@/app/lib/liuyao/api';
@@ -156,10 +157,10 @@ function buildBaziChart(source: Extract<ShareImageSource, { kind: 'bazi' }>, pri
   if (!pillars) return '';
 
   return [
-    pillarCard(H_PADDING, 300, '年柱', pillars.year?.join('') || '', 178),
-    pillarCard(H_PADDING + 194, 300, '月柱', pillars.month?.join('') || '', 178),
-    pillarCard(H_PADDING + 388, 300, '日柱', pillars.day?.join('') || '', 178),
-    pillarCard(H_PADDING + 582, 300, '时柱', privacy.hideBirthTime ? '已隐藏' : (pillars.hour?.join('') || ''), 178),
+    pillarCard(H_PADDING, 300, localizedText('ui_a414cdfcb7ca1b'), pillars.year?.join('') || '', 178),
+    pillarCard(H_PADDING + 194, 300, localizedText('ui_d52437338764c8'), pillars.month?.join('') || '', 178),
+    pillarCard(H_PADDING + 388, 300, localizedText('ui_c8b5087177c36f'), pillars.day?.join('') || '', 178),
+    pillarCard(H_PADDING + 582, 300, localizedText('ui_c46edd1dbd7f56'), privacy.hideBirthTime ? '已隐藏' : (pillars.hour?.join('') || ''), 178),
   ].join('');
 }
 
@@ -198,7 +199,7 @@ export async function buildShareSvgDataUrl(source: ShareImageSource, privacy: Sh
 
   if (questionParagraphs.length > 0) {
     const question = sectionBlock({
-      title: '本次关注',
+      title: localizedText('ui_ee0e47521c6ebf'),
       paragraphs: questionParagraphs,
       x: H_PADDING,
       y,
@@ -211,7 +212,7 @@ export async function buildShareSvgDataUrl(source: ShareImageSource, privacy: Sh
   }
 
   const answer = sectionBlock({
-    title: isBazi ? 'AI 解读' : 'AI 解卦',
+    title: isBazi ? localizedText('ui_0e18125db2eaed') : localizedText('ui_2595b111827d25'),
     paragraphs: answerParagraphs,
     x: H_PADDING,
     y,
@@ -224,7 +225,7 @@ export async function buildShareSvgDataUrl(source: ShareImageSource, privacy: Sh
 
   const footerY = y;
   const height = Math.max(footerY + 190, isBazi ? 980 : 1180);
-  const title = isBazi ? '八字文化分析' : '六爻文化占问';
+  const title = isBazi ? localizedText('ui_078995d2d6d426') : localizedText('ui_85bbbd3b119a50');
   const eyebrow = isBazi ? 'BAZI READING' : 'LIUYAO READING';
   const createdAt = new Date().toLocaleDateString('zh-CN', { year: 'numeric', month: 'long', day: 'numeric' });
 
@@ -253,7 +254,7 @@ export async function renderSharePngDataUrl(svgDataUrl: string) {
   image.decoding = 'async';
   await new Promise<void>((resolve, reject) => {
     image.onload = () => resolve();
-    image.onerror = () => reject(new Error('分享图生成失败'));
+    image.onerror = () => reject(new Error(localizedText('ui_d8b41d8c982a74')));
     image.src = svgDataUrl;
   });
 
@@ -261,14 +262,14 @@ export async function renderSharePngDataUrl(svgDataUrl: string) {
   canvas.width = image.naturalWidth * 2;
   canvas.height = image.naturalHeight * 2;
   const ctx = canvas.getContext('2d');
-  if (!ctx) throw new Error('当前浏览器不支持生成图片');
+  if (!ctx) throw new Error(localizedText('ui_9ab8881c0bb411'));
   ctx.fillStyle = '#F7F3EE';
   ctx.fillRect(0, 0, canvas.width, canvas.height);
   ctx.drawImage(image, 0, 0, canvas.width, canvas.height);
 
   const pngDataUrl = canvas.toDataURL('image/png', 0.96);
   if (!pngDataUrl.startsWith('data:image/png')) {
-    throw new Error('图片尺寸过大，请减少解读内容后重试');
+    throw new Error(localizedText('ui_242c7506923cc7'));
   }
   return pngDataUrl;
 }

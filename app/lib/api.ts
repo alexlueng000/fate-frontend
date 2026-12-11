@@ -1,3 +1,5 @@
+import { t as localizedText } from '@/app/lib/i18n';
+import { displayText } from '@/app/lib/i18n/display';
 const RAW_API_BASE = process.env.NEXT_PUBLIC_API_BASE ?? '';
 const API_BASE = RAW_API_BASE.replace(/\/+$/, '');
 
@@ -18,9 +20,9 @@ async function parseError(r: Response): Promise<Error> {
   if (!text) return new Error(`HTTP ${r.status}`);
   try {
     const json = JSON.parse(text);
-    return new Error(json.detail || json.message || text || `HTTP ${r.status}`);
+    return new Error(displayText(String(json.detail || json.message || text || `HTTP ${r.status}`)));
   } catch {
-    return new Error(text || `HTTP ${r.status}`);
+    return new Error(displayText(text || `HTTP ${r.status}`));
   }
 }
 
@@ -290,7 +292,7 @@ export async function getOrder(orderId: number): Promise<Order> {
 }
 
 export function formatQuotaText(q: { total: number; remaining: number; is_unlimited: boolean }): string {
-  if (q.is_unlimited || q.total === -1) return '无限';
+  if (q.is_unlimited || q.total === -1) return localizedText('ui_8651f50cc42532');
   return `剩余 ${q.remaining} 次`;
 }
 

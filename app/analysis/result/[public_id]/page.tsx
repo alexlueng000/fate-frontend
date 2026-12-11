@@ -1,4 +1,8 @@
 'use client';
+import { displayLabel } from '@/app/lib/i18n/display';
+
+import { t as localizedText } from '@/app/lib/i18n';
+
 import { Button as UiButton } from '@/app/components/ui';
 
 
@@ -73,7 +77,7 @@ export default function GuestAnalysisResultPage() {
         }
       } catch (err) {
         if (!cancelled) {
-          const message = err instanceof Error ? err.message : '读取结果失败';
+          const message = err instanceof Error ? err.message : localizedText('ui_8d58e6299e8522');
           setError(message);
           trackEvent('guest_analysis_result_error', {
             payload: { public_id: publicId, error: message.slice(0, 120) },
@@ -120,7 +124,7 @@ export default function GuestAnalysisResultPage() {
       if (mingpan) savePaipanLocal(mingpan);
       router.push('/dashboard');
     } catch (err) {
-      const message = err instanceof Error ? err.message : '保存失败，请稍后重试';
+      const message = err instanceof Error ? err.message : localizedText('ui_386cb2011f6135');
       setActionError(message);
       trackEvent('guest_analysis_bind_failed', {
         payload: { public_id: analysis.public_id, error: message.slice(0, 120) },
@@ -143,8 +147,7 @@ export default function GuestAnalysisResultPage() {
       <main className="flex min-h-screen items-center justify-center bg-[var(--color-bg)] px-4">
         <div className="flex items-center gap-3 text-[var(--color-text-secondary)]" role="status" aria-live="polite">
           <Loader2 className="h-4 w-4 animate-spin" aria-hidden />
-          正在打开这份解读
-        </div>
+          {localizedText('ui_630f13c2b604f4')}</div>
       </main>
     );
   }
@@ -153,11 +156,10 @@ export default function GuestAnalysisResultPage() {
     return (
       <main className="min-h-screen bg-[var(--color-bg)] px-4 py-10">
         <div className="mx-auto max-w-xl border border-[var(--color-border)] bg-[var(--color-bg-card)] p-6 shadow-[var(--shadow-md)]">
-          <h1 className="text-xl font-medium text-[var(--color-text-primary)]">这份解读暂时未能打开</h1>
-          <p className="mt-3 text-sm leading-6 text-[var(--color-text-secondary)]">{error || '请稍后重试'}</p>
+          <h1 className="text-xl font-medium text-[var(--color-text-primary)]">{localizedText('ui_4bf66faa5c0423')}</h1>
+          <p className="mt-3 text-sm leading-6 text-[var(--color-text-secondary)]">{displayLabel(error || localizedText('ui_9ba4b48c2d1830'))}</p>
           <Link href="/analysis/start" className="btn btn-primary mt-6">
-            重新填写
-          </Link>
+            {localizedText('ui_76ad383d3a9d0b')}</Link>
         </div>
       </main>
     );
@@ -170,51 +172,51 @@ export default function GuestAnalysisResultPage() {
     <main className={styles.page}>
       <div className={styles.content}>
         <header className={styles.intro}>
-          <p className={styles.eyebrow}>写给你的一份解读</p>
-          <h1 className={styles.headline}>{summary}</h1>
-          <div className={styles.info} aria-label="本次解读使用的出生信息">
-            <span>{analysis.gender === 'male' ? '男' : '女'}</span>
-            <span>{analysis.calendar_type === 'lunar' ? '农历' : '公历'} {analysis.birth_date} {analysis.birth_time.slice(0, 5)}</span>
-            <span>{analysis.birth_location}</span>
+          <p className={styles.eyebrow}>{localizedText('ui_bf16d91b0f614f')}</p>
+          <h1 className={styles.headline}>{displayLabel(summary)}</h1>
+          <div className={styles.info} aria-label={localizedText('ui_acd89936b08a3e')}>
+            <span>{displayLabel(analysis.gender === 'male' ? localizedText('ui_4e79758a990062') : localizedText('ui_0ab4610b9257c2'))}</span>
+            <span>{displayLabel(analysis.calendar_type === 'lunar' ? localizedText('ui_f74db49d3d4652') : localizedText('ui_a2f0d7d9b4e3cd'))} {displayLabel(analysis.birth_date)} {displayLabel(analysis.birth_time.slice(0, 5))}</span>
+            <span>{displayLabel(analysis.birth_location)}</span>
           </div>
         </header>
 
-        {fourPillars && <dl className={styles.pillars} aria-label="四柱命盘">
+        {fourPillars && <dl className={styles.pillars} aria-label={localizedText('ui_e96ea823dbd3ec')}>
           {[
-            ['年柱', fourPillars.year], ['月柱', fourPillars.month],
-            ['日柱', fourPillars.day], ['时柱', fourPillars.hour],
+            [localizedText('ui_a414cdfcb7ca1b'), fourPillars.year], [localizedText('ui_d52437338764c8'), fourPillars.month],
+            [localizedText('ui_c8b5087177c36f'), fourPillars.day], [localizedText('ui_c46edd1dbd7f56'), fourPillars.hour],
           ].map(([label, pillar]) => <div key={label as string} className={styles.pillar}>
-            <dt>{label as string}</dt><dd>{(pillar as string[] | undefined)?.join('') || '-'}</dd>
+            <dt>{displayLabel(label as string)}</dt><dd>{displayLabel((pillar as string[] | undefined)?.join('') || '-')}</dd>
           </div>)}
         </dl>}
 
         <div className={styles.sections}>
           {hasStructuredResult ? <>
-            <ReadingSection title="性格底色" content={readingText(result.personality)} defaultOpen onDiscuss={bindAndContinue} busy={binding} />
-            <ReadingSection title="当前阶段提醒" content={readingText(result.current_phase)} defaultOpen onDiscuss={bindAndContinue} busy={binding}>
-              {suggestionItems.length > 0 && <ul className={styles.suggestions}>{suggestionItems.map((item, index) => <li key={index}>{item}</li>)}</ul>}
+            <ReadingSection title={localizedText('ui_718969463605cc')} content={readingText(result.personality)} defaultOpen onDiscuss={bindAndContinue} busy={binding} />
+            <ReadingSection title={localizedText('ui_277fe4a6dab08f')} content={readingText(result.current_phase)} defaultOpen onDiscuss={bindAndContinue} busy={binding}>
+              {suggestionItems.length > 0 && <ul className={styles.suggestions}>{suggestionItems.map((item, index) => <li key={index}>{displayLabel(item)}</li>)}</ul>}
             </ReadingSection>
             {[
-              ['事业方向', result.career], ['感情关系', result.relationship], ['财富节奏', result.wealth],
-            ].map(([title, content]) => <ReadingSection key={title as string} title={title as string} content={readingText(content)} onDiscuss={bindAndContinue} busy={binding} />)}
-            {overview && overview !== summary && <ReadingSection title="关于你的整体印象" content={overview} onDiscuss={bindAndContinue} busy={binding} />}
-          </> : analysis.analysis_markdown ? <ReadingSection title="写给你的解读" content={analysis.analysis_markdown} defaultOpen onDiscuss={bindAndContinue} busy={binding} /> : <p className={styles.muted}>这份解读暂时还没有内容，请稍后再回来看看。</p>}
+              [localizedText('ui_4ca0243969cb9c'), result.career], [localizedText('ui_ca1a90e6ada251'), result.relationship], [localizedText('ui_5f78f6b08b770b'), result.wealth],
+            ].map(([title, content]) => <ReadingSection key={title as string} title={displayLabel(title as string)} content={readingText(content)} onDiscuss={bindAndContinue} busy={binding} />)}
+            {overview && overview !== summary && <ReadingSection title={localizedText('ui_aba9b3b43773e8')} content={overview} onDiscuss={bindAndContinue} busy={binding} />}
+          </> : analysis.analysis_markdown ? <ReadingSection title={localizedText('ui_5eebf65c26ab07')} content={analysis.analysis_markdown} defaultOpen onDiscuss={bindAndContinue} busy={binding} /> : <p className={styles.muted}>{localizedText('ui_47ff94c6b3398d')}</p>}
         </div>
 
         <section className={styles.action} aria-labelledby="continue-reading-title">
-          <h2 id="continue-reading-title">不用从头说，我们可以接着聊。</h2>
-          <p>登录后，这份分析会被保存。之后每天的提醒和后续对话，都会基于这张命盘展开。它也会记得你关注过的事。</p>
+          <h2 id="continue-reading-title">{localizedText('ui_8aa137de943c63')}</h2>
+          <p>{localizedText('ui_fe7868dc16d396')}</p>
           <div className={styles.buttons}>
             <UiButton variant="primary" type="button" onClick={bindAndContinue} disabled={binding} className="btn btn-primary">
               {binding ? <Loader2 className="h-4 w-4 animate-spin" aria-hidden /> : <ArrowRight className="h-4 w-4" aria-hidden />}
-              {binding ? '正在保存这份解读…' : user ? '保存这份解读，继续聊' : '登录后继续聊'}
+              {displayLabel(binding ? localizedText('ui_57cf30edbe255e') : user ? localizedText('ui_0f6c5c2bf930b0') : localizedText('ui_2a3b5cff5e29dc'))}
             </UiButton>
-            <Link href="/analysis/start" className="btn btn-secondary"><RefreshCw className="h-4 w-4" aria-hidden />重新分析</Link>
+            <Link href="/analysis/start" className="btn btn-secondary"><RefreshCw className="h-4 w-4" aria-hidden />{localizedText('ui_734b1551161f6b')}</Link>
           </div>
-          {bound && <p className="flex items-center gap-2"><CheckCircle2 className="h-4 w-4 text-[var(--color-primary)]" aria-hidden />已保存到你的账户</p>}
-          {actionError && <p role="alert">{actionError}</p>}
+          {bound && <p className="flex items-center gap-2"><CheckCircle2 className="h-4 w-4 text-[var(--color-primary)]" aria-hidden />{localizedText('ui_3014b425fa7713')}</p>}
+          {actionError && <p role="alert">{displayLabel(actionError)}</p>}
         </section>
-        <p className={styles.limit}>游客每天可看一次 · 这份解读仅供参考，不替代现实判断</p>
+        <p className={styles.limit}>{localizedText('ui_1de0395834b1ad')}</p>
       </div>
     </main>
   );

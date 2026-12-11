@@ -1,4 +1,8 @@
 'use client';
+import { displayLabel } from '@/app/lib/i18n/display';
+
+import { t as localizedText } from '@/app/lib/i18n';
+
 import { Button as UiButton } from '@/app/components/ui';
 
 
@@ -28,7 +32,7 @@ export function QuickActions({
       >
         <div className="flex items-center gap-2">
           <Sparkles className="w-4 h-4 text-[var(--color-gold)] flex-shrink-0" />
-          <span className="text-sm font-medium text-[var(--color-text-secondary)]">下一步可以这样问</span>
+          <span className="text-sm font-medium text-[var(--color-text-secondary)]">{localizedText('ui_b5bdb08f1fd0f7')}</span>
         </div>
         {/* 折叠图标 - 仅移动端显示 */}
         <div className="sm:hidden">
@@ -58,9 +62,9 @@ export function QuickActions({
                   ? 'border-[var(--color-primary)] bg-[var(--color-primary)] text-white hover:opacity-90'
                   : 'border-[var(--color-border)] bg-[var(--color-bg-elevated)] text-[var(--color-text-secondary)] hover:border-[var(--color-primary)]/35 hover:text-[var(--color-text-primary)]'
               }`}
-              title={b.label}
+              title={displayLabel(b.label)}
             >
-              {b.label}
+              {displayLabel(b.label)}
             </UiButton>
           ))}
         </div>

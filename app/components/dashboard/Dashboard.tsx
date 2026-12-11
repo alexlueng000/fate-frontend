@@ -1,4 +1,6 @@
 'use client';
+import { t as localizedText, formatMessage as localizedFormat } from '@/app/lib/i18n';
+
 import { Card as UiCard } from '@/app/components/ui';
 
 
@@ -49,7 +51,7 @@ export default function Dashboard({ paipan, currentAge = 30, children }: Dashboa
         <div className="mx-auto mb-4 w-16 h-16 rounded-full bg-[var(--color-bg-elevated)] flex items-center justify-center text-2xl">
           🔮
         </div>
-        <p className="text-[var(--color-text-secondary)]">请先完成排盘以查看命盘数据</p>
+        <p className="text-[var(--color-text-secondary)]">{localizedText('ui_d0467c27b829e4')}</p>
       </UiCard>
     );
   }
@@ -74,12 +76,12 @@ export default function Dashboard({ paipan, currentAge = 30, children }: Dashboa
     <div className="space-y-6">
       {/* 四柱命盘 */}
       <UiCard className="card p-4">
-        <h3 className="text-sm font-medium text-[var(--color-gold)] mb-4">四柱命盘</h3>
+        <h3 className="text-sm font-medium text-[var(--color-gold)] mb-4">{localizedText('ui_e96ea823dbd3ec')}</h3>
         <div className="grid grid-cols-4 gap-3">
-          <PillarCard pillar={four_pillars.year} label="年柱" />
-          <PillarCard pillar={four_pillars.month} label="月柱" />
-          <PillarCard pillar={four_pillars.day} label="日柱" highlight />
-          <PillarCard pillar={four_pillars.hour} label="时柱" />
+          <PillarCard pillar={four_pillars.year} label={localizedText('ui_a414cdfcb7ca1b')} />
+          <PillarCard pillar={four_pillars.month} label={localizedText('ui_d52437338764c8')} />
+          <PillarCard pillar={four_pillars.day} label={localizedText('ui_c8b5087177c36f')} highlight />
+          <PillarCard pillar={four_pillars.hour} label={localizedText('ui_c46edd1dbd7f56')} />
         </div>
       </UiCard>
 
@@ -87,20 +89,20 @@ export default function Dashboard({ paipan, currentAge = 30, children }: Dashboa
       <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
         <div className="space-y-4">
           <MetricCard
-            title="日主"
+            title={localizedText('ui_fe520ad4b6f767')}
             value={day_master || four_pillars.day.gan}
-            subtitle={`${four_pillars.day.gan_wuxing}日元`}
+            subtitle={localizedFormat('ui_f38b8c66f84dc0', { value0: four_pillars.day.gan_wuxing })}
             color={four_pillars.day.gan_wuxing as 'wood' | 'fire' | 'earth' | 'metal' | 'water'}
           />
           <MetricCard
-            title="日主强弱"
-            value={day_master_strength || '待分析'}
-            subtitle="根据月令及生克关系判断"
+            title={localizedText('ui_c5c0c52152cb5e')}
+            value={day_master_strength || localizedText('ui_e0f44a593dc4ff')}
+            subtitle={localizedText('ui_7685b40474a810')}
             color="gold"
           />
         </div>
         <UiCard className="card p-4">
-          <h3 className="text-sm font-medium text-[var(--color-gold)] mb-2">五行分布</h3>
+          <h3 className="text-sm font-medium text-[var(--color-gold)] mb-2">{localizedText('ui_3de59c6f63889b')}</h3>
           <WuxingRadar data={wuxingData} />
         </UiCard>
       </div>
@@ -108,7 +110,7 @@ export default function Dashboard({ paipan, currentAge = 30, children }: Dashboa
       {/* 大运时间轴 */}
       {dayun && dayun.length > 0 && (
         <UiCard className="card p-4">
-          <h3 className="text-sm font-medium text-[var(--color-gold)] mb-4">大运流年</h3>
+          <h3 className="text-sm font-medium text-[var(--color-gold)] mb-4">{localizedText('ui_553cab2a2f1f77')}</h3>
           <DayunTimeline data={dayun} currentAge={currentAge} />
         </UiCard>
       )}

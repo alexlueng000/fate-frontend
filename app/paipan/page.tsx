@@ -1,4 +1,8 @@
 'use client';
+import { displayLabel } from '@/app/lib/i18n/display';
+
+import { t as localizedText } from '@/app/lib/i18n';
+
 import { Button as UiButton, Input as UiInput, Select as UiSelect } from '@/app/components/ui';
 
 
@@ -69,7 +73,7 @@ export default function Page() {
   // 跳到 /chat：只存命盘，立刻跳转。/chat 页面会显示“正在解读中…”并调用 /chat/start
   const goChat = () => {
     if (!mingpan) {
-      alert('请先提交计算，生成排盘结果。');
+      alert(localizedText('ui_54214d13211eae'));
       return;
     }
     try {
@@ -88,38 +92,38 @@ export default function Page() {
       <div className="mx-auto w-full max-w-5xl space-y-6">
 
         {/* ===== 信息输入表单 ===== */}
-        <details open={!mingpan}><summary className="mb-4 cursor-pointer py-3">{mingpan ? '修改出生信息 / 重新排盘' : '填写出生信息'}</summary>
+        <details open={!mingpan}><summary className="mb-4 cursor-pointer py-3">{displayLabel(mingpan ? localizedText('ui_90e38a3c1979e0') : localizedText('ui_df94bd02f61774'))}</summary>
         <div className="ink-card rounded-3xl bg-[var(--color-bg-elevated)] p-6 shadow border border-[var(--color-border)]">
-          <h2 className="text-lg font-semibold text-stone-800">基本信息</h2>
+          <h2 className="text-lg font-semibold text-stone-800">{localizedText('ui_e8df058725699a')}</h2>
           <div className="mt-4 grid grid-cols-1 gap-4 sm:grid-cols-2">
             <div>
-              <label className="text-sm text-stone-600">性别</label>
+              <label className="text-sm text-stone-600">{localizedText('ui_a752a7d8c127ff')}</label>
               <UiSelect
                 value={gender}
                 onChange={(e) => setGender(e.target.value as Gender)}
                 className="mt-1 w-full rounded-xl border border-stone-300 px-3 py-2 text-sm
                           text-[var(--color-text-primary)] bg-[var(--color-bg-elevated)] placeholder-stone-500"
               >
-                <option value="男">男</option>
-                <option value="女">女</option>
+                <option value="男">{localizedText('ui_4e79758a990062')}</option>
+                <option value="女">{localizedText('ui_0ab4610b9257c2')}</option>
               </UiSelect>
             </div>
 
             <div>
-              <label className="text-sm text-stone-600">历法</label>
+              <label className="text-sm text-stone-600">{localizedText('ui_6c48e44179a8af')}</label>
               <UiSelect
                 value={calendar}
                 onChange={(e) => setCalendar(e.target.value as Calendar)}
                 className="mt-1 w-full rounded-xl border border-stone-300 px-3 py-2 text-sm
                           text-[var(--color-text-primary)] bg-[var(--color-bg-elevated)] placeholder-stone-500"
               >
-                <option value="gregorian">公历</option>
-                <option value="lunar">农历</option>
+                <option value="gregorian">{localizedText('ui_a2f0d7d9b4e3cd')}</option>
+                <option value="lunar">{localizedText('ui_f74db49d3d4652')}</option>
               </UiSelect>
             </div>
 
             <div>
-              <label className="text-sm text-stone-600">出生日期</label>
+              <label className="text-sm text-stone-600">{localizedText('ui_1c54caca8ead92')}</label>
               <UiInput
                 type="date"
                 value={birthDate}
@@ -130,7 +134,7 @@ export default function Page() {
             </div>
 
             <div>
-              <label className="text-sm text-stone-600">出生时间</label>
+              <label className="text-sm text-stone-600">{localizedText('ui_7fad9cf97e21a0')}</label>
               <UiInput
                 type="time"
                 value={birthTime}
@@ -141,12 +145,12 @@ export default function Page() {
             </div>
 
             <div className="sm:col-span-2">
-              <label className="text-sm text-stone-600">出生地</label>
+              <label className="text-sm text-stone-600">{localizedText('ui_eea91051e49b97')}</label>
               <UiInput
                 type="text"
                 value={birthplace}
                 onChange={(e) => setBirthplace(e.target.value)}
-                placeholder="例如：广东阳春"
+                placeholder={localizedText('ui_a6a0ccd320f9a7')}
                 className="mt-1 w-full rounded-xl border border-stone-300 px-3 py-2 text-sm
                           text-[var(--color-text-primary)] bg-[var(--color-bg-elevated)] placeholder-stone-500"
               />
@@ -159,14 +163,14 @@ export default function Page() {
               className="rounded-xl bg-rose-600 px-5 py-2 text-sm font-medium text-white
                         shadow hover:bg-rose-700 disabled:bg-rose-300 disabled:cursor-not-allowed"
             >
-              {loading ? '计算中…' : '开始排盘'}
+              {displayLabel(loading ? localizedText('ui_1b7d5b1a9315fc') : localizedText('ui_f0efcd760a42ad'))}
             </UiButton>
           </div>
         </div>
 
 
         </details>
-        {error && <p role="alert" className="text-sm text-red-700">{error}</p>}
+        {error && <p role="alert" className="text-sm text-red-700">{displayLabel(error)}</p>}
 
         {mingpan && birthSnapshot && <PaipanResult key={JSON.stringify(mingpan)} chart={mingpan} birth={birthSnapshot} onReport={goChat} />}
 

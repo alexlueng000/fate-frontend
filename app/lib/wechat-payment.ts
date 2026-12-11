@@ -1,4 +1,6 @@
 'use client';
+import { t as localizedText } from '@/app/lib/i18n';
+
 
 import { useEffect } from 'react';
 import { api, authHeaders, postJSON, createWeChatNativeCheckout, type WeChatNativeCheckoutResult } from './api';
@@ -43,7 +45,7 @@ export function useWeChatPaymentReturn(
     window.history.replaceState(window.history.state, '', url.toString());
     try {
       const pending = JSON.parse(stored) as { state: string; ticket: string };
-      if (pending.state !== state || !code) throw new Error('微信支付授权失败，请重新选择套餐。');
+      if (pending.state !== state || !code) throw new Error(localizedText('ui_f6a9e9ae85d9b1'));
       void postJSON<WeChatCheckout>(api('/payments/wechat/jsapi'),
         { code, state, ticket: pending.ticket }, { headers: authHeaders() },
       ).then(onCheckout).catch((error: unknown) => onError(
@@ -74,15 +76,15 @@ export function invokeWeChatPay(params: WeChatPayParams): Promise<'ok' | 'cancel
         bridge.invoke('getBrandWCPayRequest', params, (result) => {
           if (result.err_msg === 'get_brand_wcpay_request:ok') resolve('ok');
           else if (result.err_msg === 'get_brand_wcpay_request:cancel') resolve('cancel');
-          else reject(new Error('微信支付未完成，请重试；若持续失败请联系管理员。'));
+          else reject(new Error(localizedText('ui_624ecfd39dc82c')));
         });
       } catch {
-        reject(new Error('无法调起微信支付，请在微信中重新打开页面。'));
+        reject(new Error(localizedText('ui_b5450d2df56c53')));
       }
     };
     const timer = setTimeout(() => {
       cleanup();
-      reject(new Error('微信支付组件未就绪，请在微信中重新打开页面。'));
+      reject(new Error(localizedText('ui_425ee8181c8dc6')));
     }, 10000);
     document.addEventListener('WeixinJSBridgeReady', ready);
     ready();

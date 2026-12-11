@@ -1,4 +1,8 @@
 'use client';
+import { displayLabel } from '@/app/lib/i18n/display';
+
+import { t as localizedText } from '@/app/lib/i18n';
+
 
 import { useEffect, useMemo, useState } from 'react';
 import Link from 'next/link';
@@ -63,8 +67,7 @@ function LoadingView() {
       <div className="mx-auto flex min-h-[55vh] max-w-6xl items-center justify-center">
         <div className="flex items-center gap-2 text-sm text-[var(--color-text-secondary)]">
           <Loader2 className="h-4 w-4 animate-spin" />
-          正在准备今天的陪伴
-        </div>
+          {localizedText('ui_cb3513255bdad2')}</div>
       </div>
     </main>
   );
@@ -92,13 +95,13 @@ export default function DashboardPage() {
       setProfileLoading(true);
       fetch(api('/profile/me'), { headers, credentials: 'include' })
         .then(async (profileResp) => {
-          if (!profileResp.ok) throw new Error('档案加载失败');
+          if (!profileResp.ok) throw new Error(localizedText('ui_194100fbbf446d'));
           const profile = await profileResp.json();
           if (!alive) return;
           setData((current) => ({ ...current, profile }));
         })
         .catch((e) => {
-          if (alive) setError(e instanceof Error ? e.message : '档案加载失败');
+          if (alive) setError(e instanceof Error ? e.message : localizedText('ui_194100fbbf446d'));
         })
         .finally(() => {
           if (alive) setProfileLoading(false);
@@ -129,7 +132,7 @@ export default function DashboardPage() {
           }));
         })
         .catch((e) => {
-          if (alive) setError(e instanceof Error ? e.message : '记录加载失败');
+          if (alive) setError(e instanceof Error ? e.message : localizedText('ui_63093ffd29f782'));
         })
         .finally(() => {
           if (alive) setHistoryLoading(false);
@@ -151,19 +154,19 @@ export default function DashboardPage() {
       <div className={styles.content}>
         <header className={styles.heading}>
           <div>
-            <p className={styles.eyebrow}>留一点时间，给今天的自己</p>
-            <h1 className="font-serif text-3xl sm:text-4xl">今日 · 静观其变</h1>
+            <p className={styles.eyebrow}>{localizedText('ui_ff3a6e753cb196')}</p>
+            <h1 className="font-serif text-3xl sm:text-4xl">{localizedText('ui_05e539d83e7311')}</h1>
           </div>
           <details className={styles.profile}>
-            <summary className="min-h-11 cursor-pointer py-3">你的出生信息</summary>
+            <summary className="min-h-11 cursor-pointer py-3">{localizedText('ui_c843c1eaa5cdce')}</summary>
             {data.profile ? <div className="max-w-64">
-              <p>{data.profile.display_info || [data.profile.birth_date, data.profile.birth_time?.slice(0, 5), data.profile.birth_location].filter(Boolean).join(' · ')}</p>
-              {dayMaster && <p>日主：{dayMaster}</p>}
-              <Link href="/profile/edit?returnTo=/dashboard" className="inline-block py-3 text-[var(--color-primary)] hover:underline">查看与编辑档案</Link>
-            </div> : profileLoading ? <p>正在读取档案…</p> : <Link href="/profile/create" className="inline-block py-3 text-[var(--color-primary)] hover:underline">添一份出生档案</Link>}
+              <p>{displayLabel(data.profile.display_info || [data.profile.birth_date, data.profile.birth_time?.slice(0, 5), data.profile.birth_location].filter(Boolean).join(' · '))}</p>
+              {dayMaster && <p>{localizedText('ui_eff5d5313d9022')}{displayLabel(dayMaster)}</p>}
+              <Link href="/profile/edit?returnTo=/dashboard" className="inline-block py-3 text-[var(--color-primary)] hover:underline">{localizedText('ui_86e0c9216faf79')}</Link>
+            </div> : profileLoading ? <p>{localizedText('ui_cf5dfb6d0f2df9')}</p> : <Link href="/profile/create" className="inline-block py-3 text-[var(--color-primary)] hover:underline">{localizedText('ui_11a23aab1f3801')}</Link>}
           </details>
         </header>
-        {error && <p role="status" className="mb-5 text-sm text-[var(--color-text-secondary)]">{error}，你仍可以读读今天的提醒。</p>}
+        {error && <p role="status" className="mb-5 text-sm text-[var(--color-text-secondary)]">{displayLabel(error)}{localizedText('ui_88c8e8336379d2')}</p>}
         <DailyCompanionCard reminder={todayReminder} loading={reminderLoading} />
         <FeedbackBar reminder={todayReminder} />
         <NextSteps latest={latest} loading={historyLoading} hasProfile={!!data.profile} />

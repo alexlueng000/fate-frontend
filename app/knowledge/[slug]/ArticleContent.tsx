@@ -1,8 +1,11 @@
 'use client';
+import { displayLabel } from '@/app/lib/i18n/display';
+
 
 import ReactMarkdown from 'react-markdown';
 import remarkGfm from 'remark-gfm';
 import rehypeRaw from 'rehype-raw';
+import { rehypeTraditionalText } from '@/app/lib/i18n/display';
 
 type Props = { content: string };
 
@@ -11,7 +14,7 @@ export default function ArticleContent({ content }: Props) {
     <div className="prose-knowledge">
       <ReactMarkdown
         remarkPlugins={[remarkGfm]}
-        rehypePlugins={[rehypeRaw]}
+        rehypePlugins={[rehypeRaw, rehypeTraditionalText]}
         components={{
           h2: ({ node, ...props }) => (
             <h2
@@ -87,7 +90,7 @@ export default function ArticleContent({ content }: Props) {
           ),
         }}
       >
-        {content}
+        {displayLabel(content)}
       </ReactMarkdown>
     </div>
   );

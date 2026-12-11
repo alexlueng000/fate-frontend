@@ -1,4 +1,8 @@
 'use client';
+import { displayLabel } from '@/app/lib/i18n/display';
+
+import { t as localizedText } from '@/app/lib/i18n';
+
 
 import { Msg, Paipan } from '@/app/lib/chat/types';
 import { ComponentType, ReactNode, useState } from 'react';
@@ -22,7 +26,7 @@ export function MessageList({
   onRated,
   onQuestionClick,
   loading,
-  emptyText = '正在准备中…',
+  emptyText = localizedText('ui_22c0bfcda5b92a'),
   emptyTitle,
   emptyDescription,
   emptyAction,
@@ -78,15 +82,15 @@ export function MessageList({
         <div className="flex h-full min-h-[300px] items-center justify-center">
           <div className="mx-auto max-w-md text-center">
             <div className="mx-auto mb-5 flex h-14 w-14 items-center justify-center overflow-hidden rounded-xl border border-[var(--color-border)] bg-[var(--color-bg)] shadow-sm">
-              <Image src="/images/yifan-assistant-avatar.webp" alt="一帆命理助手" width={56} height={56} className="h-full w-full object-cover" priority />
+              <Image src="/images/yifan-assistant-avatar.webp" alt={localizedText('ui_f200af1440b171')} width={56} height={56} className="h-full w-full object-cover" priority />
             </div>
             {emptyTitle && (
               <h2 className="text-[1.25rem] font-medium text-[var(--color-text-primary)]" style={{ fontFamily: 'var(--font-display)' }}>
-                {emptyTitle}
+                {displayLabel(emptyTitle)}
               </h2>
             )}
             <p className={`${emptyTitle ? 'mt-3' : ''} text-[0.9375rem] leading-[1.8] text-[var(--color-text-muted)]`}>
-              {emptyDescription ?? emptyText}
+              {displayLabel(emptyDescription ?? emptyText)}
             </p>
             {emptyAction && <div className="mt-5">{emptyAction}</div>}
           </div>
@@ -119,12 +123,12 @@ export function MessageList({
           <div key={i} className={`flex gap-2 sm:gap-3 ${isAssistant ? '' : 'flex-row-reverse'}`}>
             <div className="flex h-8 w-8 shrink-0 items-center justify-center overflow-hidden rounded-full border border-[var(--color-border)] bg-[var(--color-bg-alt)] text-[var(--color-text-muted)] sm:h-10 sm:w-10">
               {isAssistant ? (
-                <Image src="/images/yifan-assistant-avatar.webp" alt="一帆命理助手" width={40} height={40} className="h-full w-full object-cover" />
+                <Image src="/images/yifan-assistant-avatar.webp" alt={localizedText('ui_f200af1440b171')} width={40} height={40} className="h-full w-full object-cover" />
               ) : userAvatarUrl && userAvatarUrl !== failedAvatarUrl ? (
                 // Account avatars can use external hosts; load them without image optimization.
-                <Image src={userAvatarUrl} alt="我的头像" width={40} height={40} unoptimized className="h-full w-full object-cover" onError={() => setFailedAvatarUrl(userAvatarUrl)} />
+                <Image src={userAvatarUrl} alt={localizedText('ui_eb36a4960fd7fe')} width={40} height={40} unoptimized className="h-full w-full object-cover" onError={() => setFailedAvatarUrl(userAvatarUrl)} />
               ) : (
-                <UserRound className="h-5 w-5" role="img" aria-label="我的头像" />
+                <UserRound className="h-5 w-5" role="img" aria-label={localizedText('ui_eb36a4960fd7fe')} />
               )}
             </div>
             {/* Message Bubble */}
@@ -139,7 +143,7 @@ export function MessageList({
                 {isAssistant ? (
                   <>
                   {(m.meta?.kind === 'regenerated' || (i > 0 && messages[i - 1].role === 'assistant' && messages[i - 1].meta?.kind !== 'intro')) && !isIntro
-                    && <p className="mb-3 text-xs text-[var(--color-text-muted)]">重新解读 · 原回答已保留</p>}
+                    && <p className="mb-3 text-xs text-[var(--color-text-muted)]">{localizedText('ui_f1577bdfe7934b')}</p>}
                   {
                   m.streaming && !displayContent.trim() ? (
                     <WaitingResponse />
@@ -155,14 +159,14 @@ export function MessageList({
                   }
                   </>
                 ) : (
-                  <p className="whitespace-pre-wrap break-words text-base leading-7">{content}</p>
+                  <p className="whitespace-pre-wrap break-words text-base leading-7">{displayLabel(content)}</p>
                 )}
               </div>
 
               {/* 操作按钮行 - 仅在AI消息且非流式状态且非开场白时显示 */}
               {isAssistant && !m.streaming && !isIntro && (
                 <div className="flex justify-end items-center gap-1 mt-1 flex-wrap">
-                  {i === reportMessageIndex && /^\d+$/.test(savedConversationId) && <Link href={`/reports/${savedConversationId}`} className="reading-pill mr-auto">查看完整报告</Link>}
+                  {i === reportMessageIndex && /^\d+$/.test(savedConversationId) && <Link href={`/reports/${savedConversationId}`} className="reading-pill mr-auto">{localizedText('ui_e972277cdea1ca')}</Link>}
                   {m.meta?.messageId && (
                     <MessageRating
                       key={m.meta.messageId}

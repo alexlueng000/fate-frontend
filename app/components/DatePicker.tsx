@@ -1,4 +1,8 @@
 'use client';
+import { displayLabel } from '@/app/lib/i18n/display';
+
+import { t as localizedText } from '@/app/lib/i18n';
+
 import { Button as UiButton } from '@/app/components/ui';
 
 import { useEffect, useMemo, useRef, useState } from 'react';
@@ -195,11 +199,11 @@ export function IOSWheelDate({
     >
       <div className="flex items-center justify-between px-3 py-2">
         <div className="text-sm text-neutral-700">
-          已选 <span className={`ml-1 ${themeConfig.selectedText}`}>{y}年{pad(m)}月{pad(d)}日</span>
+          {localizedText('ui_52c963128eab12')}<span className={`ml-1 ${themeConfig.selectedText}`}>{y}{localizedText('ui_62ef900a8f5d5b')}{displayLabel(pad(m))}{localizedText('ui_1625179badc027')}{displayLabel(pad(d))}{localizedText('ui_85217f7aff7784')}</span>
         </div>
         <div className="flex gap-2">
-          <UiButton variant="plain" onClick={clear} className={`rounded-lg border px-2.5 py-1.5 text-xs ${themeConfig.popupButtonSecondary}`}>清空</UiButton>
-          <UiButton variant="plain" onClick={() => confirm()} className={`rounded-lg px-3 py-1.5 text-xs font-medium ${themeConfig.popupButton}`}>完成</UiButton>
+          <UiButton variant="plain" onClick={clear} className={`rounded-lg border px-2.5 py-1.5 text-xs ${themeConfig.popupButtonSecondary}`}>{localizedText('ui_1ef3de06b32e52')}</UiButton>
+          <UiButton variant="plain" onClick={() => confirm()} className={`rounded-lg px-3 py-1.5 text-xs font-medium ${themeConfig.popupButton}`}>{localizedText('ui_c0b3fbff51ccc4')}</UiButton>
         </div>
       </div>
 
@@ -212,7 +216,7 @@ export function IOSWheelDate({
         <div className="grid grid-cols-3 gap-2">
           {/* 年份列 */}
           <div>
-            <div className="mb-1 text-xs text-neutral-600">年</div>
+            <div className="mb-1 text-xs text-neutral-600">{localizedText('ui_62ef900a8f5d5b')}</div>
             <div
               ref={colYRef}
               onScroll={onScrollY}
@@ -238,7 +242,7 @@ export function IOSWheelDate({
           </div>
           {/* 月份列 */}
           <div>
-            <div className="mb-1 text-xs text-neutral-600">月</div>
+            <div className="mb-1 text-xs text-neutral-600">{localizedText('ui_1625179badc027')}</div>
             <div
               ref={colMRef}
               onScroll={onScrollM}
@@ -256,7 +260,7 @@ export function IOSWheelDate({
                     colMRef.current?.scrollTo({ top: (mo - 1) * ROW_H, behavior: 'smooth' });
                   }}
                 >
-                  {pad(mo)}
+                  {displayLabel(pad(mo))}
                 </div>
               ))}
               <div style={{ height: (VIEW_H - ROW_H) / 2 }} />
@@ -264,7 +268,7 @@ export function IOSWheelDate({
           </div>
           {/* 日期列 */}
           <div>
-            <div className="mb-1 text-xs text-neutral-600">日</div>
+            <div className="mb-1 text-xs text-neutral-600">{localizedText('ui_85217f7aff7784')}</div>
             <div
               ref={colDRef}
               onScroll={onScrollD}
@@ -282,7 +286,7 @@ export function IOSWheelDate({
                     colDRef.current?.scrollTo({ top: (day - 1) * ROW_H, behavior: 'smooth' });
                   }}
                 >
-                  {pad(day)}
+                  {displayLabel(pad(day))}
                 </div>
               ))}
               <div style={{ height: (VIEW_H - ROW_H) / 2 }} />
@@ -303,9 +307,9 @@ export function IOSWheelDate({
         className={`w-full rounded-xl text-left text-sm text-neutral-900 outline-none ${themeConfig.trigger} ${themeConfig.triggerPadding}`}
         aria-haspopup="dialog"
         aria-expanded={open}
-        aria-label="选择日期"
+        aria-label={localizedText('ui_680c78ec60f463')}
       >
-        {display}
+        {displayLabel(display)}
       </UiButton>
 
       {open && (attachToBody ? createPortal(popup, document.body) : <div className="absolute left-0 right-0 mt-2">{popup}</div>)}

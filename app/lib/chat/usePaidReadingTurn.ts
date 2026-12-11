@@ -1,4 +1,6 @@
 'use client';
+import { t as localizedText } from '@/app/lib/i18n';
+
 
 import { useCallback, useEffect, useRef, useState, type Dispatch, type SetStateAction } from 'react';
 import { api, authHeaders } from '@/app/lib/api';
@@ -27,8 +29,8 @@ async function requestState(cid: number, key?: string): Promise<RequestState | n
     { credentials: 'include', cache: 'no-store', headers: authHeaders() });
   if (key && response.status === 404) return null;
   const data = await response.json().catch(() => ({}));
-  if (!response.ok) throw new Error('暂时无法确认解读保存状态，请重新加载后继续。');
-  if (data.conversation_id !== cid) throw new Error('请求与当前问题不一致，请重新打开原记录。');
+  if (!response.ok) throw new Error(localizedText('ui_682294ab6c19a1'));
+  if (data.conversation_id !== cid) throw new Error(localizedText('ui_4eada8400a8439'));
   if (!key && data.status === 'IDLE') return null;
   if (!['PENDING', 'EXPIRED', 'FAILED', 'SUCCEEDED'].includes(data.status)
     || typeof data.request_key !== 'string' || !/^[a-zA-Z0-9_-]{8,64}$/.test(data.request_key)
@@ -37,7 +39,7 @@ async function requestState(cid: number, key?: string): Promise<RequestState | n
     || (data.status === 'SUCCEEDED' && (typeof data.reply !== 'string' || !data.reply.trim()))
     || (data.baseline_message_id !== null && (!Number.isSafeInteger(data.baseline_message_id) || data.baseline_message_id < 0))
     || (data.message_id !== null && (!Number.isSafeInteger(data.message_id) || data.message_id < 1))) {
-    throw new Error('解读保存记录无法确认，请查看原对话。');
+    throw new Error(localizedText('ui_cc94183f1e91e3'));
   }
   return data;
 }
@@ -76,7 +78,7 @@ export function usePaidReadingTurn({ owner, cid, input, setInput, setMessages, o
     controller.current?.abort(); lock.current = false; setBusy(false); setSending(false); setRemote(null); setNotice(null);
     const saved = owner ? read(owner, cid) : null;
     pendingRef.current = saved; setPending(saved); setChecking(true);
-    setError(saved?.retry === 'none' ? '上次解读的保存结果尚未确认，问题草稿已保留。' : null);
+    setError(saved?.retry === 'none' ? localizedText('ui_342529e5615cf6') : null);
     setInput(saved?.question || '');
     if (owner && Number.isSafeInteger(cid) && cid > 0) {
       void requestState(cid).then(result => {
@@ -86,10 +88,10 @@ export function usePaidReadingTurn({ owner, cid, input, setInput, setMessages, o
           const adopted: Pending = { key: result.request_key, passId: result.pass_id, original: result.message, question: result.message,
             retry: result.status === 'PENDING' ? 'none' : 'new' };
           update(adopted); setInput(adopted.question);
-          if (adopted.retry !== 'none') setNotice('已恢复未完成的问题，可以核对后手动重试。');
+          if (adopted.retry !== 'none') setNotice(localizedText('ui_533edd261cf4a7'));
         }
-        if (result?.status === 'PENDING') setError('当前问题仍有解读在生成，请先检查保存结果。');
-      }).catch(() => { if (generation.current === version) setError('暂时无法检查解读保存状态，请重新加载后继续。'); })
+        if (result?.status === 'PENDING') setError(localizedText('ui_91a4ac1c344df5'));
+      }).catch(() => { if (generation.current === version) setError(localizedText('ui_ade6b62301eeb1')); })
         .finally(() => { if (generation.current === version) setChecking(false); });
     }
     return () => { generation.current = version + 1; controller.current?.abort(); };
@@ -102,10 +104,10 @@ export function usePaidReadingTurn({ owner, cid, input, setInput, setMessages, o
   const restored = async (result: RequestState | null, version: number) => {
     const detail = await historyApi.detail(cid);
     if (generation.current !== version) return false;
-    if (detail.id !== cid) throw new Error('保存记录与当前问题不一致。');
+    if (detail.id !== cid) throw new Error(localizedText('ui_fead69367e2b31'));
     if (result?.status === 'SUCCEEDED' && result.message_id !== null
       && !detail.messages.some(message => message.id === result.message_id && message.role === 'assistant' && message.content === result.reply)) {
-      throw new Error('请求已完成，但当前记录尚未包含对应回复，请稍后重新加载。');
+      throw new Error(localizedText('ui_1db4939509cd51'));
     }
     setMessages(detail.messages.filter(m => m.role === 'user' || m.role === 'assistant').map(restoreStoredMessage));
     callbacks.current.onRestored(detail);
@@ -121,7 +123,7 @@ export function usePaidReadingTurn({ owner, cid, input, setInput, setMessages, o
       setRemote(current);
       let saved = pendingRef.current;
       if (current?.status === 'PENDING' && (!saved || current.request_key !== saved.key)) {
-        setError('另一个页面的解读仍在生成，当前草稿已保留，请稍后重新加载。'); return;
+        setError(localizedText('ui_d337ee234d3a39')); return;
       }
       if (!saved && current) {
         saved = { key: current.request_key, passId: current.pass_id, original: current.message, question: input || current.message, retry: 'none' };
@@ -129,20 +131,20 @@ export function usePaidReadingTurn({ owner, cid, input, setInput, setMessages, o
       }
       const result = saved ? await requestState(cid, saved.key) : null;
       if (generation.current !== version) return;
-      if (result && saved && (result.pass_id !== saved.passId || result.message !== saved.original)) throw new Error('请求内容与原草稿不一致，请查看原对话。');
-      if (result?.status === 'PENDING') { setError('这条解读仍在生成，请稍后重新加载，问题草稿已保留。'); return; }
+      if (result && saved && (result.pass_id !== saved.passId || result.message !== saved.original)) throw new Error(localizedText('ui_0a94903c02f09d'));
+      if (result?.status === 'PENDING') { setError(localizedText('ui_f637790634e05e')); return; }
       if (!await restored(result, version)) return;
       const edited = pendingRef.current || saved;
       if (result?.status === 'SUCCEEDED') {
         update(null); setRemote(null); setInput(edited && edited.question !== edited.original ? edited.question : '');
-        setNotice(result.message_id === null ? '旧请求已标记完成，缺少回复定位；请核对原对话，不会重复发送这条问题。' : '已读取到保存结果，无需重复发送。');
+        setNotice(result.message_id === null ? localizedText('ui_810c3e8d713f4c') : localizedText('ui_864c8d1503d308'));
       } else if (edited) {
         update({ ...edited, question: edited.question || edited.original, retry: result ? 'new' : 'same' });
-        setInput(edited.question || edited.original); setNotice('已检查保存记录，可以核对问题后手动重试。');
-      } else setNotice('已更新原对话与权益。');
+        setInput(edited.question || edited.original); setNotice(localizedText('ui_061ecad8cb67c3'));
+      } else setNotice(localizedText('ui_bba86e646555aa'));
       setError(null); setChecking(false);
       await callbacks.current.onSettled();
-    } catch (failure) { if (generation.current === version) setError(failure instanceof Error ? failure.message : '保存状态暂时无法确认。'); }
+    } catch (failure) { if (generation.current === version) setError(failure instanceof Error ? failure.message : localizedText('ui_89e7c5889f24a2')); }
     finally { if (generation.current === version) { lock.current = false; setBusy(false); } }
   };
   const run = async (question: string, passId: number) => {
@@ -167,7 +169,7 @@ export function usePaidReadingTurn({ owner, cid, input, setInput, setMessages, o
       if (!current()) return;
       const result = await requestState(cid, attempt.key);
       if (!current()) return;
-      if (!result || result.status !== 'SUCCEEDED' || result.message !== question || result.pass_id !== passId) throw new Error('回复保存结果尚未确认，请重新加载。');
+      if (!result || result.status !== 'SUCCEEDED' || result.message !== question || result.pass_id !== passId) throw new Error(localizedText('ui_f7ea168b2f01be'));
       if (!await restored(result, version)) return;
       const edited = pendingRef.current;
       update(null); setRemote(null); setInput(edited && edited.question !== edited.original ? edited.question : '');
@@ -175,7 +177,7 @@ export function usePaidReadingTurn({ owner, cid, input, setInput, setMessages, o
       if (!current()) return;
       setMessages(messages => messages.filter(message => message.meta?.kind !== marker));
       setInput(pendingRef.current?.question || question);
-      setError('这次解读未能确认完成。请先检查保存结果，原解读与问题草稿已保留。');
+      setError(localizedText('ui_046cc48956f014'));
     } finally {
       if (current()) {
         lock.current = false; setBusy(false); setSending(false); controller.current = null;

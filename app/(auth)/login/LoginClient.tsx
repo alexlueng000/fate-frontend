@@ -1,4 +1,8 @@
 'use client';
+import { displayLabel } from '@/app/lib/i18n/display';
+
+import { t as localizedText } from '@/app/lib/i18n';
+
 import { Button as UiButton, Input as UiInput } from '@/app/components/ui';
 
 
@@ -59,8 +63,8 @@ export default function LoginClient() {
 
     setSubmitting(true);
     try {
-      if (!emailOk) throw new Error('请输入合法邮箱');
-      if (!pwOk) throw new Error('请输入密码');
+      if (!emailOk) throw new Error(localizedText('ui_8ca417bfa1c3f8'));
+      if (!pwOk) throw new Error(localizedText('ui_728a7b601c56bd'));
       const resp = await loginWeb({ email, password });
       saveAuth(resp);
 
@@ -74,11 +78,11 @@ export default function LoginClient() {
   }
 
   return (
-    <AuthShell title={activeTab === 'phone' ? '登录 / 注册' : '邮箱登录'} description={activeTab === 'phone' ? '使用手机号，继续探索自己' : '使用已有邮箱账户，继续你的探索'}>
+    <AuthShell title={displayLabel(activeTab === 'phone' ? localizedText('ui_e5533fd28356f3') : localizedText('ui_788b131a9a0ab0'))} description={displayLabel(activeTab === 'phone' ? localizedText('ui_9e95e19e0b011a') : localizedText('ui_da1e47ef8b5515'))}>
         {/* Error Alert */}
         {activeTab === 'email' && err && (
           <div role="alert" className={styles.error}>
-            {err}
+            {displayLabel(err)}
           </div>
         )}
 
@@ -88,8 +92,7 @@ export default function LoginClient() {
           {/* Email */}
           <div>
             <label htmlFor="email" className={styles.label}>
-              邮箱
-            </label>
+              {localizedText('ui_73075237fd0f05')}</label>
             <div className="relative">
               <Mail className="absolute left-4 top-1/2 -translate-y-1/2 w-5 h-5 text-[var(--color-text-hint)]" />
               <UiInput
@@ -103,7 +106,7 @@ export default function LoginClient() {
               />
             </div>
             {!emailOk && email.length > 0 && (
-              <p className="mt-1 text-xs text-[var(--color-primary)]">邮箱格式不正确</p>
+              <p className="mt-1 text-xs text-[var(--color-primary)]">{localizedText('ui_4e992d96f94729')}</p>
             )}
           </div>
 
@@ -111,14 +114,12 @@ export default function LoginClient() {
           <div>
             <div className="flex justify-between items-center mb-1.5">
               <label htmlFor="password" className={styles.label}>
-                密码
-              </label>
+                {localizedText('ui_a621ab606db2a1')}</label>
               <Link
                 href="/forgot-password"
                 className={styles.link}
               >
-                忘记密码？
-              </Link>
+                {localizedText('ui_1d02d7f1c5c477')}</Link>
             </div>
             <div className="relative">
               <Lock className="absolute left-4 top-1/2 -translate-y-1/2 w-5 h-5 text-[var(--color-text-hint)]" />
@@ -127,12 +128,12 @@ export default function LoginClient() {
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
                 type={showPw ? 'text' : 'password'}
-                placeholder="输入密码"
+                placeholder={localizedText('ui_7673702e6ff621')}
                 autoComplete="current-password"
               />
               <UiButton variant="plain"
                 type="button"
-                aria-label={showPw ? '隐藏密码' : '显示密码'}
+                aria-label={displayLabel(showPw ? localizedText('ui_dd1d07bd9ceb7f') : localizedText('ui_ffe21a67119032'))}
                 className={styles.eye}
                 onClick={() => setShowPw((v) => !v)}
               >
@@ -150,12 +151,10 @@ export default function LoginClient() {
             {submitting || loginSuccess ? (
               <>
                 <Loader2 className="w-5 h-5 animate-spin" />
-                登录中…
-              </>
+                {localizedText('ui_3f06ed8f8c380d')}</>
             ) : (
               <>
-                登录
-              </>
+                {localizedText('ui_1e2df9c3075ae9')}</>
             )}
           </UiButton>
 
@@ -166,10 +165,10 @@ export default function LoginClient() {
         {activeTab === 'phone' && <PhoneLoginForm />}
       <div className={styles.footer}>
         {activeTab === 'phone' ? (
-          <Link className={styles.link} href={redirectTarget ? `/login?method=email&redirect=${encodeURIComponent(redirectTarget)}` : '/login?method=email'}><Mail size={16} aria-hidden="true" />使用邮箱登录</Link>
+          <Link className={styles.link} href={redirectTarget ? `/login?method=email&redirect=${encodeURIComponent(redirectTarget)}` : '/login?method=email'}><Mail size={16} aria-hidden="true" />{localizedText('ui_68d11d00bb6bd5')}</Link>
         ) : <>
-          <Link className={styles.link} href={redirectTarget ? `/login?redirect=${encodeURIComponent(redirectTarget)}` : '/login'}>手机登录 / 注册</Link>
-          <Link className={styles.link} href={redirectTarget ? `/register?method=email&redirect=${encodeURIComponent(redirectTarget)}` : '/register?method=email'}>注册邮箱账户</Link>
+          <Link className={styles.link} href={redirectTarget ? `/login?redirect=${encodeURIComponent(redirectTarget)}` : '/login'}>{localizedText('ui_352df91bd6570f')}</Link>
+          <Link className={styles.link} href={redirectTarget ? `/register?method=email&redirect=${encodeURIComponent(redirectTarget)}` : '/register?method=email'}>{localizedText('ui_863e5f57e99764')}</Link>
         </>}
       </div>
     </AuthShell>

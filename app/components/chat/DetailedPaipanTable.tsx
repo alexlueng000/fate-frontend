@@ -1,4 +1,8 @@
 'use client';
+import { displayLabel } from '@/app/lib/i18n/display';
+
+import { t as localizedText } from '@/app/lib/i18n';
+
 
 import { calculateDetailedPaipan } from '@/app/lib/bazi/calculator';
 import { getWuxing, wuxingColor } from '@/app/components/WuXing';
@@ -42,7 +46,7 @@ function RelationTag({ label }: { label: string }) {
       className="inline-flex items-center px-2 py-0.5 rounded-[var(--radius-md)] border text-xs font-medium"
       style={TONE_STYLE[relationTone(label)]}
     >
-      {label}
+      {displayLabel(label)}
     </span>
   );
 }
@@ -58,10 +62,10 @@ export function DetailedPaipanTable({ paipan }: DetailedPaipanTableProps) {
   } = detailed;
 
   const pillars = [
-    { name: '年柱', gan: four_pillars.year[0], zhi: four_pillars.year[1] },
-    { name: '月柱', gan: four_pillars.month[0], zhi: four_pillars.month[1] },
-    { name: '日柱', gan: four_pillars.day[0], zhi: four_pillars.day[1] },
-    { name: '时柱', gan: four_pillars.hour[0], zhi: four_pillars.hour[1] },
+    { name: localizedText('ui_a414cdfcb7ca1b'), gan: four_pillars.year[0], zhi: four_pillars.year[1] },
+    { name: localizedText('ui_d52437338764c8'), gan: four_pillars.month[0], zhi: four_pillars.month[1] },
+    { name: localizedText('ui_c8b5087177c36f'), gan: four_pillars.day[0], zhi: four_pillars.day[1] },
+    { name: localizedText('ui_c46edd1dbd7f56'), gan: four_pillars.hour[0], zhi: four_pillars.hour[1] },
   ];
 
   const hasRelations =
@@ -92,8 +96,7 @@ export function DetailedPaipanTable({ paipan }: DetailedPaipanTableProps) {
 
       <div className="px-4 pt-3 pb-2">
         <h3 className="font-serif text-sm font-semibold text-[var(--color-text-primary)] tracking-wide">
-          详细排盘
-        </h3>
+          {localizedText('ui_af4b389879c5c0')}</h3>
       </div>
 
       <div className="overflow-x-auto">
@@ -101,8 +104,7 @@ export function DetailedPaipanTable({ paipan }: DetailedPaipanTableProps) {
           <thead>
             <tr className="border-b border-[var(--color-border)]">
               <th className="px-3 py-2 text-left text-xs font-medium text-[var(--color-text-muted)] bg-[var(--color-bg)]">
-                项目
-              </th>
+                {localizedText('ui_79f326be4409d5')}</th>
               {pillars.map((pillar, idx) => (
                 <th
                   key={idx}
@@ -112,7 +114,7 @@ export function DetailedPaipanTable({ paipan }: DetailedPaipanTableProps) {
                       : 'bg-[var(--color-bg)] text-[var(--color-text-muted)]'
                   }`}
                 >
-                  {pillar.name}
+                  {displayLabel(pillar.name)}
                 </th>
               ))}
             </tr>
@@ -120,14 +122,14 @@ export function DetailedPaipanTable({ paipan }: DetailedPaipanTableProps) {
           <tbody>
             {/* 天干 */}
             <tr className="border-b border-[var(--color-border-subtle)]">
-              <td className="px-3 py-2 text-xs font-medium text-[var(--color-text-secondary)]">天干</td>
+              <td className="px-3 py-2 text-xs font-medium text-[var(--color-text-secondary)]">{localizedText('ui_3a26f883db0d25')}</td>
               {pillars.map((pillar, idx) => (
                 <td key={idx} className={`px-3 py-2 text-center ${idx === 2 ? DAY_HIGHLIGHT : ''}`}>
                   <span
                     className="text-lg font-bold font-serif"
                     style={{ color: wuxingColor(getWuxing(pillar.gan)) }}
                   >
-                    {pillar.gan}
+                    {displayLabel(pillar.gan)}
                   </span>
                 </td>
               ))}
@@ -135,14 +137,14 @@ export function DetailedPaipanTable({ paipan }: DetailedPaipanTableProps) {
 
             {/* 地支 */}
             <tr className="border-b border-[var(--color-border-subtle)]">
-              <td className="px-3 py-2 text-xs font-medium text-[var(--color-text-secondary)]">地支</td>
+              <td className="px-3 py-2 text-xs font-medium text-[var(--color-text-secondary)]">{localizedText('ui_dad984de906398')}</td>
               {pillars.map((pillar, idx) => (
                 <td key={idx} className={`px-3 py-2 text-center ${idx === 2 ? DAY_HIGHLIGHT : ''}`}>
                   <span
                     className="text-lg font-bold font-serif"
                     style={{ color: wuxingColor(getWuxing(pillar.zhi)) }}
                   >
-                    {pillar.zhi}
+                    {displayLabel(pillar.zhi)}
                   </span>
                 </td>
               ))}
@@ -150,14 +152,14 @@ export function DetailedPaipanTable({ paipan }: DetailedPaipanTableProps) {
 
             {/* 藏干 */}
             <tr className="border-b border-[var(--color-border-subtle)]">
-              <td className="px-3 py-2 text-xs font-medium text-[var(--color-text-secondary)]">藏干</td>
+              <td className="px-3 py-2 text-xs font-medium text-[var(--color-text-secondary)]">{localizedText('ui_da17b1ce1fa9ac')}</td>
               {[cang_gan.year, cang_gan.month, cang_gan.day, cang_gan.hour].map((cg, idx) => (
                 <td key={idx} className={`px-3 py-2 text-center text-xs ${idx === 2 ? DAY_HIGHLIGHT : ''}`}>
                   {cg.map((gan, i) => {
                     const el = getWuxing(gan);
                     return (
                       <span key={i} style={{ color: wuxingColor(el) }}>
-                        {gan}{el && `(${el})`}{i < cg.length - 1 ? ' ' : ''}
+                        {displayLabel(gan)}{displayLabel(el && `(${el})`)}{displayLabel(i < cg.length - 1 ? ' ' : '')}
                       </span>
                     );
                   })}
@@ -167,45 +169,45 @@ export function DetailedPaipanTable({ paipan }: DetailedPaipanTableProps) {
 
             {/* 十神（天干）*/}
             <tr className="border-b border-[var(--color-border-subtle)]">
-              <td className="px-3 py-2 text-xs font-medium text-[var(--color-text-secondary)]">十神（天干）</td>
-              <td className="px-3 py-2 text-center text-xs">{shi_shen_gan.year}</td>
-              <td className="px-3 py-2 text-center text-xs">{shi_shen_gan.month}</td>
-              <td className={`px-3 py-2 text-center text-xs ${DAY_HIGHLIGHT}`}>{shi_shen_gan.day}</td>
-              <td className="px-3 py-2 text-center text-xs">{shi_shen_gan.hour}</td>
+              <td className="px-3 py-2 text-xs font-medium text-[var(--color-text-secondary)]">{localizedText('ui_0e30ca4a31533d')}</td>
+              <td className="px-3 py-2 text-center text-xs">{displayLabel(shi_shen_gan.year)}</td>
+              <td className="px-3 py-2 text-center text-xs">{displayLabel(shi_shen_gan.month)}</td>
+              <td className={`px-3 py-2 text-center text-xs ${DAY_HIGHLIGHT}`}>{displayLabel(shi_shen_gan.day)}</td>
+              <td className="px-3 py-2 text-center text-xs">{displayLabel(shi_shen_gan.hour)}</td>
             </tr>
 
             {/* 十神（地支）*/}
             <tr className="border-b border-[var(--color-border-subtle)]">
-              <td className="px-3 py-2 text-xs font-medium text-[var(--color-text-secondary)]">十神（地支）</td>
-              <td className="px-3 py-2 text-center text-xs">{shi_shen_zhi.year}</td>
-              <td className="px-3 py-2 text-center text-xs">{shi_shen_zhi.month}</td>
-              <td className={`px-3 py-2 text-center text-xs ${DAY_HIGHLIGHT}`}>{shi_shen_zhi.day}</td>
-              <td className="px-3 py-2 text-center text-xs">{shi_shen_zhi.hour}</td>
+              <td className="px-3 py-2 text-xs font-medium text-[var(--color-text-secondary)]">{localizedText('ui_3c0743d522fa6a')}</td>
+              <td className="px-3 py-2 text-center text-xs">{displayLabel(shi_shen_zhi.year)}</td>
+              <td className="px-3 py-2 text-center text-xs">{displayLabel(shi_shen_zhi.month)}</td>
+              <td className={`px-3 py-2 text-center text-xs ${DAY_HIGHLIGHT}`}>{displayLabel(shi_shen_zhi.day)}</td>
+              <td className="px-3 py-2 text-center text-xs">{displayLabel(shi_shen_zhi.hour)}</td>
             </tr>
 
             {/* 十二长生 */}
             <tr className="border-b border-[var(--color-border-subtle)]">
-              <td className="px-3 py-2 text-xs font-medium text-[var(--color-text-secondary)]">十二长生</td>
-              <td className="px-3 py-2 text-center text-xs">{chang_sheng.year}</td>
-              <td className="px-3 py-2 text-center text-xs">{chang_sheng.month}</td>
-              <td className={`px-3 py-2 text-center text-xs ${DAY_HIGHLIGHT}`}>{chang_sheng.day}</td>
-              <td className="px-3 py-2 text-center text-xs">{chang_sheng.hour}</td>
+              <td className="px-3 py-2 text-xs font-medium text-[var(--color-text-secondary)]">{localizedText('ui_733ccfbab470b1')}</td>
+              <td className="px-3 py-2 text-center text-xs">{displayLabel(chang_sheng.year)}</td>
+              <td className="px-3 py-2 text-center text-xs">{displayLabel(chang_sheng.month)}</td>
+              <td className={`px-3 py-2 text-center text-xs ${DAY_HIGHLIGHT}`}>{displayLabel(chang_sheng.day)}</td>
+              <td className="px-3 py-2 text-center text-xs">{displayLabel(chang_sheng.hour)}</td>
             </tr>
 
             {/* 纳音 */}
             <tr className="border-b border-[var(--color-border-subtle)]">
-              <td className="px-3 py-2 text-xs font-medium text-[var(--color-text-secondary)]">纳音</td>
-              <td className="px-3 py-2 text-center text-xs">{na_yin.year}</td>
-              <td className="px-3 py-2 text-center text-xs">{na_yin.month}</td>
-              <td className={`px-3 py-2 text-center text-xs ${DAY_HIGHLIGHT}`}>{na_yin.day}</td>
-              <td className="px-3 py-2 text-center text-xs">{na_yin.hour}</td>
+              <td className="px-3 py-2 text-xs font-medium text-[var(--color-text-secondary)]">{localizedText('ui_d0671a29e726e0')}</td>
+              <td className="px-3 py-2 text-center text-xs">{displayLabel(na_yin.year)}</td>
+              <td className="px-3 py-2 text-center text-xs">{displayLabel(na_yin.month)}</td>
+              <td className={`px-3 py-2 text-center text-xs ${DAY_HIGHLIGHT}`}>{displayLabel(na_yin.day)}</td>
+              <td className="px-3 py-2 text-center text-xs">{displayLabel(na_yin.hour)}</td>
             </tr>
 
             {/* 空亡 */}
             <tr>
-              <td className="px-3 py-2 text-xs font-medium text-[var(--color-text-secondary)]">空亡</td>
+              <td className="px-3 py-2 text-xs font-medium text-[var(--color-text-secondary)]">{localizedText('ui_d30af9306f3153')}</td>
               <td colSpan={4} className="px-3 py-2 text-center text-xs text-[var(--color-text-body)]">
-                {xun_kong || '无'}
+                {displayLabel(xun_kong || localizedText('ui_484d55613910eb'))}
               </td>
             </tr>
           </tbody>
@@ -214,7 +216,7 @@ export function DetailedPaipanTable({ paipan }: DetailedPaipanTableProps) {
 
       {hasRelations && (
         <div className="px-4 py-3 border-t border-[var(--color-border-subtle)] flex flex-wrap gap-1.5">
-          {allRelations.map((r, i) => <RelationTag key={i} label={r} />)}
+          {allRelations.map((r, i) => <RelationTag key={i} label={displayLabel(r)} />)}
         </div>
       )}
     </div>

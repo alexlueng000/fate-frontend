@@ -1,4 +1,6 @@
 'use client';
+import { displayLabel } from '@/app/lib/i18n/display';
+
 
 import { useState, ReactNode } from 'react';
 
@@ -29,7 +31,7 @@ export function Tabs({ tabs, defaultTab }: TabsProps) {
                 : 'text-[var(--color-text-muted)] hover:text-[var(--color-text-secondary)]'
             }`}
           >
-            {tab.label}
+            {displayLabel(tab.label)}
           </button>
         ))}
       </div>

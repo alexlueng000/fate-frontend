@@ -1,12 +1,16 @@
 'use client';
+import { displayLabel } from '@/app/lib/i18n/display';
+
+import { t as localizedText } from '@/app/lib/i18n';
+
 
 
 /* ===== 子组件 ===== */
 export function Pill({ label, value }: { label: string; value: string }) {
     return (
       <div className="rounded-xl border border-white/10 bg-white/5 px-3 py-2">
-        <div className="text-[11px] text-neutral-400">{label}</div>
-        <div className="mt-0.5 text-sm font-semibold text-white">{value || '—'}</div>
+        <div className="text-[11px] text-neutral-400">{displayLabel(label)}</div>
+        <div className="mt-0.5 text-sm font-semibold text-white">{displayLabel(value || '—')}</div>
       </div>
     );
   }
@@ -15,7 +19,7 @@ export function Pill({ label, value }: { label: string; value: string }) {
     return (
       <div>
         <div className="flex items-center justify-between text-xs text-neutral-300">
-          <span>{name}</span>
+          <span>{displayLabel(name)}</span>
           <span>{percent}%</span>
         </div>
         <div className="mt-1 h-2 w-full overflow-hidden rounded-full bg-white/10">
@@ -32,13 +36,13 @@ export function Pill({ label, value }: { label: string; value: string }) {
     return (
       <div className="shrink-0 rounded-2xl border border-white/10 bg-white/5 px-4 py-3 text-xs text-neutral-200">
         <div>
-          起运年龄：<span className="text-white font-medium">{age}</span>
+          {localizedText('ui_0efe261604943c')}<span className="text-white font-medium">{age}</span>
         </div>
         <div>
-          起运年份：<span className="text-white font-medium">{year}</span>
+          {localizedText('ui_03e538115e5cb3')}<span className="text-white font-medium">{year}</span>
         </div>
         <div className="mt-1">
-          大运：<span className="font-semibold">{pillar || '—'}</span>
+          {localizedText('ui_0a7ef49ab4d912')}<span className="font-semibold">{displayLabel(pillar || '—')}</span>
         </div>
       </div>
     );
@@ -79,11 +83,11 @@ export function colorClasses(el: Wuxing, variant: 'text' | 'bg' | 'border' = 'te
 
 export function WuxingBadge({ char }: { char: string }) {
   const el = getWuxing(char);
-  if (!el) return <span className="px-2 py-1 rounded-lg border border-red-200 bg-white text-neutral-900">{char || '—'}</span>;
+  if (!el) return <span className="px-2 py-1 rounded-lg border border-red-200 bg-white text-neutral-900">{displayLabel(char || '—')}</span>;
   return (
     <span className={`px-2 py-1 rounded-lg border ${colorClasses(el,'border')} ${colorClasses(el,'bg')} ${colorClasses(el,'text')} font-semibold`}>
-      {char}
-      <span className="ml-1 text-xs opacity-80">({el})</span>
+      {displayLabel(char)}
+      <span className="ml-1 text-xs opacity-80">({displayLabel(el)})</span>
     </span>
   );
 }
@@ -92,7 +96,7 @@ export function WuxingBar({ name, percent }: { name: Wuxing; percent: number }) 
   return (
     <div className="space-y-1">
       <div className="flex items-center justify-between text-sm font-medium text-neutral-800">
-        <span className={`${colorClasses(name,'text')} font-semibold`}>{name}</span>
+        <span className={`${colorClasses(name,'text')} font-semibold`}>{displayLabel(name)}</span>
         <span>{percent}%</span>
       </div>
       <div className={`h-2 w-full overflow-hidden rounded-full ${colorClasses(name,'bg')} border ${colorClasses(name,'border')}`}>

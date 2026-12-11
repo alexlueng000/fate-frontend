@@ -1,4 +1,8 @@
 'use client';
+import { displayLabel } from '@/app/lib/i18n/display';
+
+import { t as localizedText, formatMessage as localizedFormat } from '@/app/lib/i18n';
+
 import { Button as UiButton, Card as UiCard } from '@/app/components/ui';
 
 
@@ -107,15 +111,15 @@ function PrimaryMetric({
           <Icon className="w-5 h-5 text-[var(--color-primary)]" />
         </div>
         <div className="flex-1 min-w-0">
-          <p className="text-sm text-[var(--color-text-muted)] mb-1">{title}</p>
+          <p className="text-sm text-[var(--color-text-muted)] mb-1">{displayLabel(title)}</p>
           <p
             className="text-4xl font-medium text-[var(--color-text-primary)] mb-1"
             style={{ fontFamily: 'var(--font-display)' }}
           >
-            {typeof value === 'number' ? value.toLocaleString() : value}
+            {displayLabel(typeof value === 'number' ? value.toLocaleString() : value)}
           </p>
           {subValue && (
-            <p className="text-sm text-[var(--color-text-secondary)]">{subValue}</p>
+            <p className="text-sm text-[var(--color-text-secondary)]">{displayLabel(subValue)}</p>
           )}
         </div>
       </div>
@@ -143,11 +147,11 @@ function SecondaryMetric({
         </div>
       )}
       <div className="flex-1 min-w-0">
-        <p className="text-sm text-[var(--color-text-secondary)]">{label}</p>
-        {hint && <p className="mt-0.5 truncate text-xs text-[var(--color-text-hint)]">{hint}</p>}
+        <p className="text-sm text-[var(--color-text-secondary)]">{displayLabel(label)}</p>
+        {hint && <p className="mt-0.5 truncate text-xs text-[var(--color-text-hint)]">{displayLabel(hint)}</p>}
       </div>
       <p className="text-lg font-medium text-[var(--color-text-primary)] tabular-nums">
-        {typeof value === 'number' ? value.toLocaleString() : value}
+        {displayLabel(typeof value === 'number' ? value.toLocaleString() : value)}
       </p>
     </div>
   );
@@ -188,7 +192,7 @@ export default function DashboardPage() {
           router.push('/login?redirect=/admin/dashboard');
           return;
         }
-        throw new Error('获取数据失败');
+        throw new Error(localizedText('ui_200d3e4e0e6d7f'));
       }
 
       const [overviewData, trendData, sourceData, convData] = await Promise.all([
@@ -203,7 +207,7 @@ export default function DashboardPage() {
       setUsersSource(sourceData.data || []);
       setConvTrend(convData.data || []);
     } catch (err) {
-      setError(err instanceof Error ? err.message : '加载失败');
+      setError(err instanceof Error ? err.message : localizedText('ui_d1d044826a45ef'));
     } finally {
       setLoading(false);
       setRefreshing(false);
@@ -237,9 +241,9 @@ export default function DashboardPage() {
         <div
           className="w-8 h-8 rounded-full border-2 border-[var(--color-primary)] border-t-transparent animate-spin"
           role="status"
-          aria-label="加载中"
+          aria-label={localizedText('ui_d04fcbda737fc0')}
         />
-        <span className="sr-only">加载中...</span>
+        <span className="sr-only">{localizedText('ui_9dc0825fba5422')}</span>
       </main>
     );
   }
@@ -255,18 +259,15 @@ export default function DashboardPage() {
               className="inline-flex items-center gap-2 text-[var(--color-text-muted)] hover:text-[var(--color-text-primary)] transition-colors"
             >
               <ArrowLeft className="w-4 h-4" />
-              返回
-            </Link>
+              {localizedText('ui_572cf45ba43634')}</Link>
             <div>
               <h1
                 className="text-2xl font-medium text-[var(--color-text-primary)]"
                 style={{ fontFamily: 'var(--font-display)' }}
               >
-                数据概览
-              </h1>
+                {localizedText('ui_91aaf184cfc17f')}</h1>
               <p className="text-sm text-[var(--color-text-muted)]">
-                统计概览 · 今日按北京时间，近 7 / 30 日为滚动窗口
-              </p>
+                {localizedText('ui_b89cd8c967fd5b')}</p>
             </div>
           </div>
           <UiButton variant="secondary"
@@ -276,7 +277,7 @@ export default function DashboardPage() {
             aria-live="polite"
           >
             <RefreshCw className={`w-4 h-4 ${refreshing ? 'animate-spin' : ''}`} />
-            {refreshing ? '刷新中' : '刷新'}
+            {displayLabel(refreshing ? localizedText('ui_3af7e5489e61ea') : localizedText('ui_aee88743413144'))}
           </UiButton>
         </div>
 
@@ -289,8 +290,8 @@ export default function DashboardPage() {
             <div className="flex items-start gap-3">
               <AlertCircle className="w-5 h-5 text-[var(--color-primary)] flex-shrink-0 mt-0.5" />
               <div>
-                <p className="font-medium text-[var(--color-text-primary)] mb-1">加载错误</p>
-                <p className="text-sm text-[var(--color-text-secondary)]">{error}</p>
+                <p className="font-medium text-[var(--color-text-primary)] mb-1">{localizedText('ui_e37421ff5c9e9d')}</p>
+                <p className="text-sm text-[var(--color-text-secondary)]">{displayLabel(error)}</p>
               </div>
             </div>
           </UiCard>
@@ -301,20 +302,20 @@ export default function DashboardPage() {
             {/* Primary Metrics - 2 column grid */}
             <div className="grid grid-cols-1 md:grid-cols-2 gap-5 mb-6">
               <PrimaryMetric
-                title="总用户数"
+                title={localizedText('ui_cff721b434fe80')}
                 value={overview.users.total}
-                subValue={`今日新增 ${overview.users.today}`}
+                subValue={localizedFormat('ui_9a7f54ba3fc227', { value0: overview.users.today })}
                 icon={Users}
               />
               <PrimaryMetric
-                title="总对话数"
+                title={localizedText('ui_f81ca0d077c006')}
                 value={overview.conversations.total}
-                subValue={`今日新增 ${overview.conversations.today}`}
+                subValue={localizedFormat('ui_9a7f54ba3fc227', { value0: overview.conversations.today })}
                 icon={MessageSquare}
               />
             </div>
 
-            <p className="mb-4 text-sm text-[var(--color-text-secondary)]">当前包含全部历史账号，尚未排除测试账号和历史来源。以下比例统计范围不同，不构成同一漏斗；解读完成率暂未采集。</p>
+            <p className="mb-4 text-sm text-[var(--color-text-secondary)]">{localizedText('ui_8383b5d5c4cca5')}</p>
 
             {/* Secondary Metrics - Compact list in card */}
             <UiCard className="card rounded-2xl p-6 mb-6 border border-[var(--color-border)] shadow-sm">
@@ -322,53 +323,52 @@ export default function DashboardPage() {
                 className="text-base font-medium text-[var(--color-text-primary)] mb-4"
                 style={{ fontFamily: 'var(--font-display)' }}
               >
-                关键指标
-              </h3>
+                {localizedText('ui_5c9071894b0964')}</h3>
               <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-2 lg:gap-3">
                 <SecondaryMetric
-                  label="提问用户（近7日）"
+                  label={localizedText('ui_0bc0522123c0a7')}
                   value={overview.users.active_7d}
                   icon={TrendingUp}
                 />
                 <SecondaryMetric
-                  label="待处理反馈"
+                  label={localizedText('ui_55c71e2d003b69')}
                   value={overview.feedbacks.pending}
                   icon={AlertCircle}
                 />
                 <SecondaryMetric
-                  label="新用户建会话率"
-                  value={overview.rates.samples.new_users ? `${overview.rates.new_user_activation.toFixed(2)}%` : '暂无样本'}
+                  label={localizedText('ui_850abdc8202731')}
+                  value={overview.rates.samples.new_users ? `${overview.rates.new_user_activation.toFixed(2)}%` : localizedText('ui_85393669631015')}
                   icon={UserCheck}
-                  hint={`创建会话，不代表完成解读 · ${overview.rates.samples.new_users} 人样本`}
+                  hint={localizedFormat('ui_f04518715c8e71', { value0: overview.rates.samples.new_users })}
                 />
                 <SecondaryMetric
-                  label="历史对话多次输入率"
-                  value={overview.rates.samples.interpreted_conversations ? `${overview.rates.first_read_followup.toFixed(2)}%` : '暂无样本'}
+                  label={localizedText('ui_869682b5713bb5')}
+                  value={overview.rates.samples.interpreted_conversations ? `${overview.rates.first_read_followup.toFixed(2)}%` : localizedText('ui_85393669631015')}
                   icon={Target}
-                  hint={`非空用户消息至少2条，含补充和重试 · ${overview.rates.samples.interpreted_conversations} 个对话`}
+                  hint={localizedFormat('ui_73974e50918387', { value0: overview.rates.samples.interpreted_conversations })}
                 />
                 <SecondaryMetric
-                  label="7日复访率"
-                  value={overview.rates.samples.retention_cohort ? `${overview.rates.retention_7d.toFixed(2)}%` : '暂无样本'}
+                  label={localizedText('ui_0a8c80915e4fbb')}
+                  value={overview.rates.samples.retention_cohort ? `${overview.rates.retention_7d.toFixed(2)}%` : localizedText('ui_85393669631015')}
                   icon={Repeat}
-                  hint={`注册后24–168小时再次发送消息 · ${overview.rates.samples.retention_cohort} 人 cohort`}
+                  hint={localizedFormat('ui_1154aac85af185', { value0: overview.rates.samples.retention_cohort })}
                 />
                 <SecondaryMetric
-                  label="累计付费用户占比"
-                  value={overview.users.total ? `${overview.rates.paid_conversion.toFixed(2)}%` : '暂无样本'}
+                  label={localizedText('ui_ccf8f782a1ab4d')}
+                  value={overview.users.total ? `${overview.rates.paid_conversion.toFixed(2)}%` : localizedText('ui_85393669631015')}
                   icon={Activity}
-                  hint={`已支付用户 / 总用户 · ${overview.rates.samples.paid_users} 人付费`}
+                  hint={localizedFormat('ui_325526dae49637', { value0: overview.rates.samples.paid_users })}
                 />
                 <SecondaryMetric
-                  label="近7日新增"
+                  label={localizedText('ui_83a68fafcd5e62')}
                   value={overview.users.this_week}
                 />
                 <SecondaryMetric
-                  label="近30日新增"
+                  label={localizedText('ui_dc13eebe5e87c8')}
                   value={overview.users.this_month}
                 />
                 <SecondaryMetric
-                  label="总消息数"
+                  label={localizedText('ui_ed7b6446190010')}
                   value={overview.messages.total}
                 />
               </div>
@@ -382,9 +382,8 @@ export default function DashboardPage() {
                   className="text-base font-medium text-[var(--color-text-primary)] mb-4"
                   style={{ fontFamily: 'var(--font-display)' }}
                 >
-                  用户注册趋势（近30天）
-                </h3>
-                <div className="h-64" role="img" aria-label="用户注册趋势折线图">
+                  {localizedText('ui_03a042aeb3bc1f')}</h3>
+                <div className="h-64" role="img" aria-label={localizedText('ui_a1b35be30ecc6c')}>
                   {usersTrend.length > 0 ? (
                     <ResponsiveContainer width="100%" height="100%">
                       <LineChart data={usersTrend}>
@@ -421,7 +420,7 @@ export default function DashboardPage() {
                             color: 'var(--color-text-secondary)',
                             fontSize: '12px'
                           }}
-                          labelFormatter={(value) => `日期: ${value}`}
+                          labelFormatter={(value) => localizedFormat('ui_f3f5748eba93e1', { value0: value })}
                         />
                         <Line
                           type="monotone"
@@ -440,8 +439,7 @@ export default function DashboardPage() {
                     </ResponsiveContainer>
                   ) : (
                     <div className="h-full flex items-center justify-center text-[var(--color-text-hint)]">
-                      暂无数据
-                    </div>
+                      {localizedText('ui_497c85690c4cc0')}</div>
                   )}
                 </div>
               </UiCard>
@@ -452,9 +450,8 @@ export default function DashboardPage() {
                   className="text-base font-medium text-[var(--color-text-primary)] mb-4"
                   style={{ fontFamily: 'var(--font-display)' }}
                 >
-                  用户来源分布
-                </h3>
-                <div className="h-64" role="img" aria-label="用户来源分布饼图">
+                  {localizedText('ui_8f1f9f69ab9e43')}</h3>
+                <div className="h-64" role="img" aria-label={localizedText('ui_7c6856337632e9')}>
                   {usersSource.length > 0 ? (
                     <ResponsiveContainer width="100%" height="100%">
                       <PieChart>
@@ -493,8 +490,7 @@ export default function DashboardPage() {
                     </ResponsiveContainer>
                   ) : (
                     <div className="h-full flex items-center justify-center text-[var(--color-text-hint)]">
-                      暂无数据
-                    </div>
+                      {localizedText('ui_497c85690c4cc0')}</div>
                   )}
                 </div>
                 {usersSource.length > 0 && (
@@ -504,8 +500,8 @@ export default function DashboardPage() {
                       return (
                         <div key={item.source} className="flex items-center gap-2 text-xs text-[var(--color-text-secondary)]">
                           <span className="h-2 w-2 rounded-full" style={{ background: PIE_COLORS[index % PIE_COLORS.length] }} />
-                          <span>{item.label}</span>
-                          <span className="font-medium text-[var(--color-text-primary)]">{total ? ((item.count / total) * 100).toFixed(1) : '0.0'}%</span>
+                          <span>{displayLabel(item.label)}</span>
+                          <span className="font-medium text-[var(--color-text-primary)]">{displayLabel(total ? ((item.count / total) * 100).toFixed(1) : '0.0')}%</span>
                         </div>
                       );
                     })}
@@ -520,9 +516,8 @@ export default function DashboardPage() {
                 className="text-base font-medium text-[var(--color-text-primary)] mb-4"
                 style={{ fontFamily: 'var(--font-display)' }}
               >
-                对话量趋势（近7天）
-              </h3>
-              <div className="h-64" role="img" aria-label="对话量趋势柱状图">
+                {localizedText('ui_7b4d6b46b2448a')}</h3>
+              <div className="h-64" role="img" aria-label={localizedText('ui_cd6f925c696849')}>
                 {convTrend.length > 0 ? (
                   <ResponsiveContainer width="100%" height="100%">
                     <BarChart data={convTrend}>
@@ -559,7 +554,7 @@ export default function DashboardPage() {
                           color: 'var(--color-text-secondary)',
                           fontSize: '12px'
                         }}
-                        labelFormatter={(value) => `日期: ${value}`}
+                        labelFormatter={(value) => localizedFormat('ui_f3f5748eba93e1', { value0: value })}
                       />
                       <Bar
                         dataKey="count"
@@ -571,8 +566,7 @@ export default function DashboardPage() {
                   </ResponsiveContainer>
                 ) : (
                   <div className="h-full flex items-center justify-center text-[var(--color-text-hint)]">
-                    暂无数据
-                  </div>
+                    {localizedText('ui_497c85690c4cc0')}</div>
                 )}
               </div>
             </UiCard>

@@ -1,4 +1,8 @@
 'use client';
+import { displayLabel } from '@/app/lib/i18n/display';
+
+import { t as localizedText } from '@/app/lib/i18n';
+
 
 import Link from 'next/link';
 import { useEffect, useState } from 'react';
@@ -61,11 +65,11 @@ export function QuotaChip({ type, refreshKey = 0, className = '' }: QuotaChipPro
   return (
     <Link
       href="/pricing"
-      title={empty ? '点击前往充值' : '查看套餐'}
+      title={displayLabel(empty ? localizedText('ui_c82c7464ea8b89') : localizedText('ui_f31f3b660dbce4'))}
       className={`inline-flex items-center gap-1.5 rounded-full border px-3 py-1.5 text-xs sm:text-sm font-semibold shadow-sm transition-all ${tone} ${className}`}
     >
       <Sparkles className="w-3.5 h-3.5 shrink-0" />
-      <span className="whitespace-nowrap">{text}</span>
+      <span className="whitespace-nowrap">{displayLabel(text)}</span>
     </Link>
   );
 }

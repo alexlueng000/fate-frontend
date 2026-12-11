@@ -1,4 +1,8 @@
 'use client';
+import { displayLabel } from '@/app/lib/i18n/display';
+
+import { t as localizedText } from '@/app/lib/i18n';
+
 import { Button as UiButton, ChoiceInput as UiChoiceInput, Modal as UiModal, Textarea as UiTextarea } from '@/app/components/ui';
 
 
@@ -33,7 +37,7 @@ export default function DialogFlow({ onComplete, onCancel }: DialogFlowProps) {
 
   const handleSubmit = async () => {
     if (!content.trim()) {
-      setError('请输入你的感受');
+      setError(localizedText('ui_eec6e928d54d0f'));
       return;
     }
 
@@ -64,11 +68,9 @@ export default function DialogFlow({ onComplete, onCancel }: DialogFlowProps) {
           <div className="space-y-8 animate-fadeIn">
             <div className="text-center space-y-3">
               <h2 className="text-3xl font-serif text-[var(--color-text-primary)] tracking-wide">
-                此刻，你的感受如何？
-              </h2>
+                {localizedText('ui_faa989708aabd3')}</h2>
               <p className="text-[var(--color-text-secondary)] font-light text-lg">
-                用数字来表达你现在的情绪状态
-              </p>
+                {localizedText('ui_00619f6061d795')}</p>
             </div>
 
             <div className="flex flex-col items-center gap-8 py-8">
@@ -98,18 +100,18 @@ export default function DialogFlow({ onComplete, onCancel }: DialogFlowProps) {
                 </div>
 
                 <div className="flex justify-between text-sm text-[var(--color-text-muted)]0 font-light">
-                  <span>低落</span>
-                  <span>平稳</span>
-                  <span>良好</span>
+                  <span>{localizedText('ui_c322c6b04018c5')}</span>
+                  <span>{localizedText('ui_608b6423e0d483')}</span>
+                  <span>{localizedText('ui_cfea0dce5c5d6d')}</span>
                 </div>
               </div>
 
               {/* Emotion state description */}
               <div className="text-center min-h-[2rem]">
                 <p className="text-[var(--color-text-secondary)] font-light italic">
-                  {emotionScore <= 3 && '情绪较低，需要关注自己'}
-                  {emotionScore > 3 && emotionScore <= 6 && '情绪平稳，保持觉察'}
-                  {emotionScore > 6 && '情绪良好，值得记录'}
+                  {displayLabel(emotionScore <= 3 && '情绪较低，需要关注自己')}
+                  {displayLabel(emotionScore > 3 && emotionScore <= 6 && '情绪平稳，保持觉察')}
+                  {displayLabel(emotionScore > 6 && '情绪良好，值得记录')}
                 </p>
               </div>
             </div>
@@ -119,14 +121,12 @@ export default function DialogFlow({ onComplete, onCancel }: DialogFlowProps) {
                 onClick={onCancel}
                 className="px-8 py-3 text-[var(--color-text-secondary)] font-light tracking-wide hover:text-[var(--color-text-primary)] transition-colors"
               >
-                取消
-              </UiButton>
+                {localizedText('ui_2cd0f3be8738a8')}</UiButton>
               <UiButton variant="primary"
                 onClick={() => setStep(2)}
                 className="px-8 py-3 bg-[var(--color-primary)] text-white font-light tracking-wide hover:bg-[var(--color-primary)] transition-all hover:tracking-wider"
               >
-                继续
-              </UiButton>
+                {localizedText('ui_7c9691192f1b73')}</UiButton>
             </div>
           </div>
         );
@@ -136,11 +136,9 @@ export default function DialogFlow({ onComplete, onCancel }: DialogFlowProps) {
           <div className="space-y-8 animate-fadeIn">
             <div className="text-center space-y-3">
               <h2 className="text-3xl font-serif text-[var(--color-text-primary)] tracking-wide">
-                选择你的情绪
-              </h2>
+                {localizedText('ui_066bab12c5c3cb')}</h2>
               <p className="text-[var(--color-text-secondary)] font-light text-lg">
-                可以选择多个，也可以跳过
-              </p>
+                {localizedText('ui_90ee915a65ee6c')}</p>
             </div>
 
             {/* Organic tag layout */}
@@ -161,15 +159,14 @@ export default function DialogFlow({ onComplete, onCancel }: DialogFlowProps) {
                     borderRadius: `${20 + (index % 3) * 5}px ${25 + (index % 4) * 5}px ${22 + (index % 5) * 3}px ${18 + (index % 2) * 7}px`
                   }}
                 >
-                  {tag}
+                  {displayLabel(tag)}
                 </UiButton>
               ))}
             </div>
 
             {selectedTags.length > 0 && (
               <div className="text-center text-sm text-[var(--color-text-secondary)] font-light animate-fadeIn">
-                已选择 {selectedTags.length} 个情绪
-              </div>
+                {localizedText('ui_3b2ee82dd97c5c')}{selectedTags.length} {localizedText('ui_4aa15e101eef39')}</div>
             )}
 
             <div className="flex justify-center gap-4 pt-4">
@@ -177,14 +174,12 @@ export default function DialogFlow({ onComplete, onCancel }: DialogFlowProps) {
                 onClick={() => setStep(1)}
                 className="px-8 py-3 text-[var(--color-text-secondary)] font-light tracking-wide hover:text-[var(--color-text-primary)] transition-colors"
               >
-                上一步
-              </UiButton>
+                {localizedText('ui_da336fdc0dbd18')}</UiButton>
               <UiButton variant="primary"
                 onClick={() => setStep(3)}
                 className="px-8 py-3 bg-[var(--color-primary)] text-white font-light tracking-wide hover:bg-[var(--color-primary)] transition-all hover:tracking-wider"
               >
-                继续
-              </UiButton>
+                {localizedText('ui_7c9691192f1b73')}</UiButton>
             </div>
           </div>
         );
@@ -194,11 +189,9 @@ export default function DialogFlow({ onComplete, onCancel }: DialogFlowProps) {
           <div className="space-y-8 animate-fadeIn">
             <div className="text-center space-y-3">
               <h2 className="text-3xl font-serif text-[var(--color-text-primary)] tracking-wide">
-                写下你的感受
-              </h2>
+                {localizedText('ui_67d45b524c355c')}</h2>
               <p className="text-[var(--color-text-secondary)] font-light text-lg">
-                不需要完美的文字，只需要真实的表达
-              </p>
+                {localizedText('ui_498299b326bd36')}</p>
             </div>
 
             <div className="relative">
@@ -209,7 +202,7 @@ export default function DialogFlow({ onComplete, onCancel }: DialogFlowProps) {
               <UiTextarea
                 value={content}
                 onChange={(e) => setContent(e.target.value)}
-                placeholder="此刻，我感到..."
+                placeholder={localizedText('ui_e72242daf1d23a')}
                 className="w-full h-64 p-6 bg-white/80 backdrop-blur-sm border border-[var(--color-border)] resize-none focus:outline-none focus:border-[var(--color-border)] transition-colors font-light text-[var(--color-text-primary)] leading-relaxed text-lg"
                 autoFocus
                 style={{ fontFamily: 'inherit' }}
@@ -218,12 +211,10 @@ export default function DialogFlow({ onComplete, onCancel }: DialogFlowProps) {
 
             <div className="flex justify-between items-center">
               <span className="text-sm text-[var(--color-text-muted)]0 font-light">
-                {content.length} 字
-              </span>
+                {content.length} {localizedText('ui_457271dfe88bbb')}</span>
               {content.length > 0 && (
                 <span className="text-sm text-[var(--color-text-secondary)] font-light italic animate-fadeIn">
-                  很好，继续写下去
-                </span>
+                  {localizedText('ui_7b77e0f4fd3eca')}</span>
               )}
             </div>
 
@@ -232,14 +223,12 @@ export default function DialogFlow({ onComplete, onCancel }: DialogFlowProps) {
                 onClick={() => setStep(2)}
                 className="px-8 py-3 text-[var(--color-text-secondary)] font-light tracking-wide hover:text-[var(--color-text-primary)] transition-colors"
               >
-                上一步
-              </UiButton>
+                {localizedText('ui_da336fdc0dbd18')}</UiButton>
               <UiButton variant="primary"
                 onClick={() => setStep(4)}
                 className="px-8 py-3 bg-[var(--color-primary)] text-white font-light tracking-wide hover:bg-[var(--color-primary)] transition-all hover:tracking-wider"
               >
-                继续
-              </UiButton>
+                {localizedText('ui_7c9691192f1b73')}</UiButton>
             </div>
           </div>
         );
@@ -249,11 +238,9 @@ export default function DialogFlow({ onComplete, onCancel }: DialogFlowProps) {
           <div className="space-y-8 animate-fadeIn">
             <div className="text-center space-y-3">
               <h2 className="text-3xl font-serif text-[var(--color-text-primary)] tracking-wide">
-                确认你的记录
-              </h2>
+                {localizedText('ui_a7f32e9918fe33')}</h2>
               <p className="text-[var(--color-text-secondary)] font-light text-lg">
-                这些将被妥善保存
-              </p>
+                {localizedText('ui_0f33475ac1bd2f')}</p>
             </div>
 
             <div className="space-y-6 py-4">
@@ -263,11 +250,11 @@ export default function DialogFlow({ onComplete, onCancel }: DialogFlowProps) {
                   <span className="text-2xl font-serif text-[var(--color-text-primary)]">{emotionScore}</span>
                 </div>
                 <div>
-                  <span className="text-sm text-[var(--color-text-muted)]0 font-light block">情绪评分</span>
+                  <span className="text-sm text-[var(--color-text-muted)]0 font-light block">{localizedText('ui_ff2dcb9c38f3fb')}</span>
                   <span className="text-[var(--color-text-primary)] font-light">
-                    {emotionScore <= 3 && '较低状态'}
-                    {emotionScore > 3 && emotionScore <= 6 && '平稳状态'}
-                    {emotionScore > 6 && '良好状态'}
+                    {displayLabel(emotionScore <= 3 && '较低状态')}
+                    {displayLabel(emotionScore > 3 && emotionScore <= 6 && '平稳状态')}
+                    {displayLabel(emotionScore > 6 && '良好状态')}
                   </span>
                 </div>
               </div>
@@ -275,7 +262,7 @@ export default function DialogFlow({ onComplete, onCancel }: DialogFlowProps) {
               {/* Tags summary */}
               {selectedTags.length > 0 && (
                 <div className="pb-6 border-b border-[var(--color-border)]">
-                  <span className="text-sm text-[var(--color-text-muted)]0 font-light block mb-3">情绪标签</span>
+                  <span className="text-sm text-[var(--color-text-muted)]0 font-light block mb-3">{localizedText('ui_bba49ac447cb8a')}</span>
                   <div className="flex flex-wrap gap-2">
                     {selectedTags.map(tag => (
                       <span
@@ -283,7 +270,7 @@ export default function DialogFlow({ onComplete, onCancel }: DialogFlowProps) {
                         className="px-4 py-2 bg-[var(--color-bg-hover)] text-[var(--color-text-primary)] text-sm font-light"
                         style={{ borderRadius: '20px 25px 22px 18px' }}
                       >
-                        {tag}
+                        {displayLabel(tag)}
                       </span>
                     ))}
                   </div>
@@ -292,11 +279,11 @@ export default function DialogFlow({ onComplete, onCancel }: DialogFlowProps) {
 
               {/* Content summary */}
               <div>
-                <span className="text-sm text-[var(--color-text-muted)]0 font-light block mb-3">记录内容</span>
+                <span className="text-sm text-[var(--color-text-muted)]0 font-light block mb-3">{localizedText('ui_563a16937e9bf0')}</span>
                 <div className="relative">
                   <div className="absolute top-0 left-0 w-1 h-full bg-gradient-to-b from-slate-300 to-transparent" />
                   <div className="pl-6 text-[var(--color-text-primary)] font-light leading-relaxed whitespace-pre-wrap">
-                    {content}
+                    {displayLabel(content)}
                   </div>
                 </div>
               </div>
@@ -307,21 +294,20 @@ export default function DialogFlow({ onComplete, onCancel }: DialogFlowProps) {
                 onClick={() => setStep(3)}
                 className="px-8 py-3 text-[var(--color-text-secondary)] font-light tracking-wide hover:text-[var(--color-text-primary)] transition-colors"
               >
-                修改
-              </UiButton>
+                {localizedText('ui_37090f45651676')}</UiButton>
               <UiButton variant="primary"
                 onClick={handleSubmit}
                 disabled={loading}
                 className="px-8 py-3 bg-[var(--color-primary)] text-white font-light tracking-wide hover:bg-[var(--color-primary)] transition-all hover:tracking-wider disabled:opacity-50 disabled:cursor-not-allowed"
               >
-                {loading ? '保存中...' : '完成记录'}
+                {displayLabel(loading ? localizedText('ui_917b1c1f18d027') : localizedText('ui_3bc417b7d07619'))}
               </UiButton>
             </div>
 
             {/* Error message */}
             {error && (
               <div className="mt-4 p-4 bg-red-50 border border-red-200 rounded-lg text-red-600 text-sm text-center animate-fadeIn">
-                {error}
+                {displayLabel(error)}
               </div>
             )}
           </div>
@@ -333,7 +319,7 @@ export default function DialogFlow({ onComplete, onCancel }: DialogFlowProps) {
   };
 
   return (
-    <UiModal open bare onClose={onCancel} title="记录此刻的感受" size="xl" dismissible={!loading}>
+    <UiModal open bare onClose={onCancel} title={localizedText('ui_2e5ad43f87640b')} size="xl" dismissible={!loading}>
       <div className="bg-[var(--color-bg)] max-w-3xl w-full max-h-[90vh] overflow-y-auto shadow-2xl">
         {/* Decorative header */}
         <div className="relative h-2 bg-gradient-to-r from-transparent via-slate-400 to-transparent" />
@@ -376,7 +362,7 @@ export default function DialogFlow({ onComplete, onCancel }: DialogFlowProps) {
         <div className="relative h-2 bg-gradient-to-r from-transparent via-slate-400 to-transparent" />
       </div>
 
-      <style jsx>{`
+      <style jsx>{displayLabel(`
         @keyframes fadeIn {
           from {
             opacity: 0;
@@ -391,7 +377,7 @@ export default function DialogFlow({ onComplete, onCancel }: DialogFlowProps) {
         .animate-fadeIn {
           animation: fadeIn 0.4s ease-out;
         }
-      `}</style>
+      `)}</style>
     </UiModal>
   );
 }

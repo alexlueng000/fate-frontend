@@ -1,4 +1,8 @@
 'use client';
+import { displayLabel } from '@/app/lib/i18n/display';
+
+import { t as localizedText } from '@/app/lib/i18n';
+
 import { Button as UiButton, ChoiceInput as UiChoiceInput, Input as UiInput } from '@/app/components/ui';
 
 
@@ -41,12 +45,12 @@ function validateEmail(v: string): boolean {
 
 function passwordStrength(pw: string): { score: number; label: string } {
   let score = 0;
-  if (!pw) return { score: 0, label: '空密码' };
+  if (!pw) return { score: 0, label: localizedText('ui_a174caa54ec1f9') };
   if (pw.length >= 8) score++;
   if (/[A-Z]/.test(pw)) score++;
   if (/[a-z]/.test(pw)) score++;
   if (/[0-9]|[^A-Za-z0-9]/.test(pw)) score++;
-  const labels = ['很弱', '较弱', '一般', '较强', '很强'];
+  const labels = [localizedText('ui_1d002ae82f08e5'), localizedText('ui_54630ee699eeaa'), localizedText('ui_91e25f4ddc6f6c'), localizedText('ui_bd4aa855c6729e'), localizedText('ui_53734eb66db999')];
   return { score, label: labels[Math.min(score, labels.length - 1)] };
 }
 
@@ -116,7 +120,7 @@ function RegisterPageContent() {
       }
     } catch (e: unknown) {
       setCodeValid(false);
-      setCodeError((e as Error)?.message || '验证失败');
+      setCodeError((e as Error)?.message || localizedText('ui_105f55aa144ef8'));
     } finally {
       setCodeValidating(false);
     }
@@ -127,12 +131,12 @@ function RegisterPageContent() {
     setErr(null);
     setOk(null);
 
-    if (!codeOk) { setErr('请输入邀请码'); return; }
-    if (codeValid !== true) { setErr('请输入有效的邀请码'); return; }
-    if (!emailOk) { setErr('请输入正确的邮箱'); return; }
-    if (!username.trim()) { setErr('请输入用户名'); return; }
-    if (!pwOk) { setErr('密码至少 8 位，且强度需达到一般以上'); return; }
-    if (!agree) { setErr('请先同意服务条款与隐私政策'); return; }
+    if (!codeOk) { setErr(localizedText('ui_884fcf3305da85')); return; }
+    if (codeValid !== true) { setErr(localizedText('ui_019d03066d8482')); return; }
+    if (!emailOk) { setErr(localizedText('ui_f941bc85446d89')); return; }
+    if (!username.trim()) { setErr(localizedText('ui_c723b1fab58f5d')); return; }
+    if (!pwOk) { setErr(localizedText('ui_564484799e7bc6')); return; }
+    if (!agree) { setErr(localizedText('ui_3fffd189961948')); return; }
 
     setSubmitting(true);
     try {
@@ -168,27 +172,27 @@ function RegisterPageContent() {
         setUserCache(fallbackUser);
       }
 
-      setOk('注册成功，正在为你跳转…');
+      setOk(localizedText('ui_e3b69a36cb8a3a'));
       // 标记注册成功，等待 useEffect 检测到用户状态更新后跳转
       setRegisterSuccess(true);
     } catch (e: unknown) {
-      setErr((e as Error)?.message || '注册失败');
+      setErr((e as Error)?.message || localizedText('ui_6d57824e03a149'));
     } finally {
       setSubmitting(false);
     }
   }
 
   return (
-    <AuthShell title="注册邮箱账户" description="使用邮箱和邀请码创建账户">
+    <AuthShell title={localizedText('ui_863e5f57e99764')} description={localizedText('ui_c713cb83dd5876')}>
         {/* Error/Success Alert */}
         {err && (
           <div role="alert" className={`${styles.error} mb-4`}>
-            {err}
+            {displayLabel(err)}
           </div>
         )}
         {ok && (
           <div className="mb-4 rounded-[3px] border border-green-500/30 bg-green-500/10 px-3 py-2 text-sm text-green-400">
-            {ok}
+            {displayLabel(ok)}
           </div>
         )}
 
@@ -197,7 +201,7 @@ function RegisterPageContent() {
           {/* Invitation Code - First and prominent */}
           <div>
             <label htmlFor="register-invitationCode" className={styles.label}>
-              邀请码 <span className="text-[var(--color-primary)]">*</span>
+              {localizedText('ui_435cdc4ef12d53')}<span className="text-[var(--color-primary)]">*</span>
             </label>
             <div className="relative">
               <Ticket className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-[var(--color-text-hint)]" />
@@ -211,7 +215,7 @@ function RegisterPageContent() {
                   setCodeError(null);
                 }}
                 onBlur={validateInvitationCode}
-                placeholder="请输入邀请码"
+                placeholder={localizedText('ui_884fcf3305da85')}
                 autoComplete="off"
               />
               <div className="absolute right-3 top-1/2 -translate-y-1/2">
@@ -221,16 +225,16 @@ function RegisterPageContent() {
               </div>
             </div>
             {codeError && (
-              <p className="mt-1.5 text-xs text-[var(--color-primary)]">{codeError}</p>
+              <p className="mt-1.5 text-xs text-[var(--color-primary)]">{displayLabel(codeError)}</p>
             )}
             {codeValid === true && (
-              <p className="mt-1.5 text-xs text-green-500">邀请码有效</p>
+              <p className="mt-1.5 text-xs text-green-500">{localizedText('ui_ab6814b20dbba4')}</p>
             )}
           </div>
 
           {/* Email */}
           <div>
-            <label htmlFor="register-email" className={styles.label}>邮箱</label>
+            <label htmlFor="register-email" className={styles.label}>{localizedText('ui_73075237fd0f05')}</label>
             <div className="relative">
               <Mail className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-[var(--color-text-hint)]" />
               <UiInput
@@ -244,13 +248,13 @@ function RegisterPageContent() {
               />
             </div>
             {!emailOk && email.length > 0 && (
-              <p className="mt-1.5 text-xs text-[var(--color-primary)]">邮箱格式不正确</p>
+              <p className="mt-1.5 text-xs text-[var(--color-primary)]">{localizedText('ui_4e992d96f94729')}</p>
             )}
           </div>
 
           {/* Username */}
           <div>
-            <label htmlFor="register-username" className={styles.label}>用户名</label>
+            <label htmlFor="register-username" className={styles.label}>{localizedText('ui_1a3f0617d6de8e')}</label>
             <div className="relative">
               <UserIcon className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-[var(--color-text-hint)]" />
               <UiInput
@@ -258,7 +262,7 @@ function RegisterPageContent() {
                 id="register-username" disabled={submitting}
                 value={username}
                 onChange={(e) => setUsername(e.target.value)}
-                placeholder="请输入用户名"
+                placeholder={localizedText('ui_c723b1fab58f5d')}
                 autoComplete="username"
               />
             </div>
@@ -267,7 +271,7 @@ function RegisterPageContent() {
           {/* Password */}
           <div>
             <label htmlFor="register-password" className={styles.label}>
-              密码 <span className="text-[var(--color-text-hint)] font-normal">至少需要8位</span>
+              {localizedText('ui_697ae47a7f5f1a')}<span className="text-[var(--color-text-hint)] font-normal">{localizedText('ui_e649d2afc16252')}</span>
             </label>
             <div className="relative">
               <Lock className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-[var(--color-text-hint)]" />
@@ -277,12 +281,12 @@ function RegisterPageContent() {
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
                 type={showPw ? 'text' : 'password'}
-                placeholder="至少8位"
+                placeholder={localizedText('ui_8d6b0ba8bd1da7')}
                 autoComplete="new-password"
               />
               <UiButton variant="plain"
                 type="button"
-                aria-label={showPw ? '隐藏密码' : '显示密码'} className={styles.eye}
+                aria-label={displayLabel(showPw ? localizedText('ui_dd1d07bd9ceb7f') : localizedText('ui_ffe21a67119032'))} className={styles.eye}
                 onClick={() => setShowPw((v) => !v)}
               >
                 {showPw ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
@@ -298,7 +302,7 @@ function RegisterPageContent() {
                   }}
                 />
               </div>
-              <div className="mt-1 text-xs text-[var(--color-text-body)]">密码强度：{pwStrength.label}</div>
+              <div className="mt-1 text-xs text-[var(--color-text-body)]">{localizedText('ui_a10d12216a8e95')}{displayLabel(pwStrength.label)}</div>
             </div>
           </div>
 
@@ -311,10 +315,8 @@ function RegisterPageContent() {
               onChange={(e) => setAgree(e.target.checked)}
             />
             <span className="text-xs text-[var(--color-text-body)] leading-relaxed">
-              我已阅读并同意
-              <Link href="/terms" className="mx-1 text-[var(--color-text-body)] hover:underline">服务条款</Link>
-              与
-              <Link href="/privacy" className="ml-1 text-[var(--color-text-body)] hover:underline">隐私政策</Link>
+              {localizedText('ui_d7ce794d0b865b')}<Link href="/terms" className="mx-1 text-[var(--color-text-body)] hover:underline">{localizedText('ui_9303687a9ccf13')}</Link>
+              {localizedText('ui_de1d5dd076fb7a')}<Link href="/privacy" className="ml-1 text-[var(--color-text-body)] hover:underline">{localizedText('ui_e464b41fd5c45b')}</Link>
             </span>
           </label>
 
@@ -327,19 +329,17 @@ function RegisterPageContent() {
             {submitting ? (
               <>
                 <Loader2 className="w-4 h-4 animate-spin" />
-                注册中…
-              </>
+                {localizedText('ui_0debc065262a03')}</>
             ) : (
               <>
-                注册邮箱账户
-              </>
+                {localizedText('ui_863e5f57e99764')}</>
             )}
           </UiButton>
 
         </form>
         <div className={styles.footer}>
-          <Link href={redirectTarget ? `/login?redirect=${encodeURIComponent(redirectTarget)}` : '/login'} className={styles.link}>手机登录 / 注册</Link>
-          <Link href={redirectTarget ? `/login?method=email&redirect=${encodeURIComponent(redirectTarget)}` : '/login?method=email'} className={styles.link}>已有邮箱账户？登录</Link>
+          <Link href={redirectTarget ? `/login?redirect=${encodeURIComponent(redirectTarget)}` : '/login'} className={styles.link}>{localizedText('ui_352df91bd6570f')}</Link>
+          <Link href={redirectTarget ? `/login?method=email&redirect=${encodeURIComponent(redirectTarget)}` : '/login?method=email'} className={styles.link}>{localizedText('ui_e86923cf70bf18')}</Link>
         </div>
     </AuthShell>
   );

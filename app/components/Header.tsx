@@ -1,4 +1,8 @@
 'use client';
+import { displayLabel } from '@/app/lib/i18n/display';
+
+import { t } from '@/app/lib/i18n';
+
 import { Button as UiButton, Card as UiCard } from '@/app/components/ui';
 
 
@@ -84,24 +88,24 @@ export default function Header() {
     'hover:bg-[var(--color-primary)] hover:text-white hover:shadow-md transition-all duration-200';
 
   const NAV_LINKS: MobileNavLink[] = [
-    { href: '/about', label: '关于我们' },
-    { href: '/faq', label: '常见问题' },
-    { href: '/pricing', label: '套餐与额度' },
+    { href: '/about', label: t('shell_9134428dcb7b') },
+    { href: '/faq', label: t('shell_45a6d115fdfb') },
+    { href: '/pricing', label: t('shell_36322ef47c05') },
   ];
 
   const MOBILE_APP_LINKS: MobileNavLink[] = [
-    { href: '/dashboard', label: '命理首页', icon: LayoutDashboard },
-    { href: '/report', label: '命理报告', icon: FileText },
-    { href: '/panel', label: '八字对话', icon: LayoutDashboard },
-    { href: '/history', label: '解读记录', icon: History },
-    { href: '/liuyao', label: '六爻玄机', icon: Dices },
+    { href: '/dashboard', label: t('shell_0899ad69278a'), icon: LayoutDashboard },
+    { href: '/report', label: t('shell_04f208fc6118'), icon: FileText },
+    { href: '/panel', label: t('shell_12ae61825fe6'), icon: LayoutDashboard },
+    { href: '/history', label: t('shell_1e4a0acb5386'), icon: History },
+    { href: '/liuyao', label: t('shell_d36cfe91e5a6'), icon: Dices },
   ];
 
   const MOBILE_ACCOUNT_LINKS: MobileNavLink[] = [
-    { href: '/membership', label: '套餐与额度', icon: Crown },
-    { href: '/profile/edit', label: '编辑个人档案', icon: FileEdit },
-    { href: '/account', label: '我的账户', icon: User },
-    { href: '/feedback', label: '意见反馈', icon: MessageSquare },
+    { href: '/membership', label: t('shell_36322ef47c05'), icon: Crown },
+    { href: '/profile/edit', label: t('shell_bbbbe60758d0'), icon: FileEdit },
+    { href: '/account', label: t('shell_6c2eb6ceec1d'), icon: User },
+    { href: '/feedback', label: t('shell_2745ccb884fc'), icon: MessageSquare },
   ];
 
   const isActivePath = (href: string) => pathname === href || pathname.startsWith(`${href}/`);
@@ -119,7 +123,7 @@ export default function Header() {
               {/* Mobile logo */}
               <Image
                 src="/yifan_mobile_logo.png"
-                alt="易凡文化"
+                alt={t('shell_da69aa1b1d50')}
                 width={48}
                 height={48}
                 className="w-12 h-12 object-contain group-hover:scale-105 transition-transform duration-200 lg:hidden"
@@ -127,7 +131,7 @@ export default function Header() {
               {/* Desktop logo */}
               <Image
                 src="/yifan_logo.png"
-                alt="易凡文化"
+                alt={t('shell_da69aa1b1d50')}
                 width={140}
                 height={140}
                 className="hidden lg:block w-32 h-auto group-hover:scale-105 transition-transform duration-200"
@@ -138,7 +142,7 @@ export default function Header() {
             <nav className="hidden lg:flex items-center gap-6 xl:gap-8">
               {NAV_LINKS.map((l) => (
                 <Link key={l.href} href={l.href} className={navLinkClass}>
-                  {l.label}
+                  {displayLabel(l.label)}
                 </Link>
               ))}
             </nav>
@@ -148,21 +152,20 @@ export default function Header() {
           <div className="flex items-center gap-2">
             {!me ? (
               <UiButton variant="plain" onClick={goLogin} className={`${outlineBtnClass} !h-11 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--color-primary)]`}>
-                登录 / 注册
-              </UiButton>
+                {t('shell_e5533fd28356')}</UiButton>
             ) : (
               <>
                 {/* 个人中心 — icon only on md, text on lg+ */}
-                <Link href="/dashboard" className={`${outlineBtnClass} hidden lg:flex`} title="命理首页">
+                <Link href="/dashboard" className={`${outlineBtnClass} hidden lg:flex`} title={t('shell_0899ad69278a')}>
                   <LayoutDashboard className="w-4 h-4 shrink-0" />
-                  <span className="hidden lg:inline">命理首页</span>
+                  <span className="hidden lg:inline">{t('shell_0899ad69278a')}</span>
                 </Link>
 
                 {/* 管理后台 — icon only on md, text on lg+ */}
                 {me.is_admin && (
-                  <Link href="/admin" className={`${outlineBtnClass} hidden lg:flex`} title="管理后台">
+                  <Link href="/admin" className={`${outlineBtnClass} hidden lg:flex`} title={t('shell_87354adb1c31')}>
                     <Settings className="w-4 h-4 shrink-0" />
-                    <span className="hidden lg:inline">管理后台</span>
+                    <span className="hidden lg:inline">{t('shell_87354adb1c31')}</span>
                   </Link>
                 )}
 
@@ -188,7 +191,7 @@ export default function Header() {
                   {menuOpen && (
                     <UiCard
                       role="menu"
-                      aria-label="用户菜单"
+                      aria-label={t('shell_c65e5e3b0b6a')}
                       className="absolute right-0 mt-2 w-48 overflow-hidden rounded-[var(--radius-lg)] card animate-scale-in shadow-lg"
                     >
                       <Link
@@ -198,8 +201,7 @@ export default function Header() {
                         onClick={() => setMenuOpen(false)}
                       >
                         <LayoutDashboard className="w-4 h-4 shrink-0" />
-                        命理首页
-                      </Link>
+                        {t('shell_0899ad69278a')}</Link>
                       <Link
                         href="/membership"
                         role="menuitem"
@@ -207,8 +209,7 @@ export default function Header() {
                         onClick={() => setMenuOpen(false)}
                       >
                         <Crown className="w-4 h-4 shrink-0" />
-                        套餐与额度
-                      </Link>
+                        {t('shell_36322ef47c05')}</Link>
                       <Link
                         href="/profile/edit"
                         role="menuitem"
@@ -216,8 +217,7 @@ export default function Header() {
                         onClick={() => setMenuOpen(false)}
                       >
                         <FileEdit className="w-4 h-4 shrink-0" />
-                        编辑个人档案
-                      </Link>
+                        {t('shell_bbbbe60758d0')}</Link>
                       <Link
                         href="/history"
                         role="menuitem"
@@ -225,8 +225,7 @@ export default function Header() {
                         onClick={() => setMenuOpen(false)}
                       >
                         <History className="w-4 h-4 shrink-0" />
-                        我的解读记录
-                      </Link>
+                        {t('shell_1bab1fbf3bb3')}</Link>
                       <Link
                         href="/feedback"
                         role="menuitem"
@@ -234,8 +233,7 @@ export default function Header() {
                         onClick={() => setMenuOpen(false)}
                       >
                         <MessageSquare className="w-4 h-4 shrink-0" />
-                        意见反馈
-                      </Link>
+                        {t('shell_2745ccb884fc')}</Link>
                       <div className="h-px bg-[var(--color-border)]" />
                       <Link
                         href="/account"
@@ -244,8 +242,7 @@ export default function Header() {
                         onClick={() => setMenuOpen(false)}
                       >
                         <User className="w-4 h-4 shrink-0" />
-                        我的账户
-                      </Link>
+                        {t('shell_6c2eb6ceec1d')}</Link>
                       <div className="h-px bg-[var(--color-border)]" />
                       <UiButton variant="plain"
                         role="menuitem"
@@ -253,8 +250,7 @@ export default function Header() {
                         className="flex items-center gap-3 w-full px-4 py-3 text-left text-sm text-[var(--color-primary)] hover:bg-[var(--color-bg-hover)] transition-colors"
                       >
                         <LogOut className="w-4 h-4 shrink-0" />
-                        退出登录
-                      </UiButton>
+                        {t('shell_3ab8cc15939f')}</UiButton>
                     </UiCard>
                   )}
                 </div>
@@ -273,7 +269,7 @@ export default function Header() {
                   setMenuOpen(false);
                   setMobileNavOpen((v) => !v);
                 }}
-                aria-label="导航菜单"
+                aria-label={t('shell_e35a36e26d52')}
                 aria-expanded={mobileNavOpen}
               >
                 {mobileNavOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
@@ -296,7 +292,7 @@ export default function Header() {
         >
           <div className="absolute inset-0 bg-[rgba(42,37,34,0.28)]" />
           <nav
-            aria-label="移动端导航"
+            aria-label={t('shell_2cb18aff9803')}
             className="absolute left-2 right-2 top-2 max-h-[calc(100dvh-5rem)] overflow-y-auto rounded-[4px] border border-[var(--color-border)] bg-[var(--color-bg-elevated)] shadow-[0_16px_44px_rgba(60,40,20,0.16)] animate-slide-down"
             onClick={(e) => e.stopPropagation()}
           >
@@ -311,23 +307,20 @@ export default function Header() {
                       {me.nickname || me.username}
                     </div>
                     <div className="mt-1 text-[13px] text-[var(--color-text-muted)]">
-                      账户与常用功能
-                    </div>
+                      {t('shell_9ab67c7d5e5b')}</div>
                   </div>
                 </div>
               ) : (
                 <div>
                   <div className="text-[13px] font-medium tracking-[0.04em] text-[var(--color-text-muted)]">
-                    常用功能
-                  </div>
+                    {t('shell_88c4627019bc')}</div>
                   <div className="mt-1 text-sm text-[var(--color-text-secondary)]">
-                    选择一个入口继续
-                  </div>
+                    {t('shell_6768dbeb4da6')}</div>
                 </div>
               )}
               <UiButton variant="icon"
                 type="button"
-                aria-label="关闭导航菜单"
+                aria-label={t('shell_46c75b2e0db7')}
                 onClick={() => setMobileNavOpen(false)}
                 className="flex h-11 w-11 items-center justify-center rounded-[3px] border border-[var(--color-border)] text-[var(--color-text-secondary)] transition-colors hover:border-[var(--color-primary)] hover:text-[var(--color-primary)] focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-[rgba(181,68,52,0.12)]"
               >
@@ -353,7 +346,7 @@ export default function Header() {
                   >
                     <span className="flex items-center gap-3">
                       {Icon && <Icon className="h-5 w-5 shrink-0 text-[var(--color-text-secondary)]" strokeWidth={1.6} />}
-                      <span>{l.label}</span>
+                      <span>{displayLabel(l.label)}</span>
                     </span>
                     {active && <span className="h-1.5 w-1.5 rounded-full bg-[var(--color-primary)]" />}
                   </Link>
@@ -364,8 +357,7 @@ export default function Header() {
             {me && (
               <div className="border-t border-[var(--color-border)] px-4 py-5">
                 <div className="mb-2 text-[13px] font-medium tracking-[0.04em] text-[var(--color-text-muted)]">
-                  账户
-                </div>
+                  {t('shell_061246bd31e0')}</div>
                 <div className="grid grid-cols-1 gap-px overflow-hidden rounded-[3px] border border-[var(--color-border)] bg-[var(--color-border)]">
                   {me.is_admin && (
                     <Link
@@ -374,8 +366,7 @@ export default function Header() {
                       onClick={() => setMobileNavOpen(false)}
                     >
                       <Settings className="h-4.5 w-4.5 shrink-0 text-[var(--color-text-secondary)]" strokeWidth={1.6} />
-                      管理后台
-                    </Link>
+                      {t('shell_87354adb1c31')}</Link>
                   )}
 
                   {MOBILE_ACCOUNT_LINKS.map((l) => {
@@ -393,7 +384,7 @@ export default function Header() {
                       >
                         <span className="flex items-center gap-3">
                           {Icon && <Icon className="h-4.5 w-4.5 shrink-0 text-[var(--color-text-secondary)]" strokeWidth={1.6} />}
-                          <span>{l.label}</span>
+                          <span>{displayLabel(l.label)}</span>
                         </span>
                         {active && <span className="h-1.5 w-1.5 rounded-full bg-[var(--color-primary)]" />}
                       </Link>
@@ -406,16 +397,14 @@ export default function Header() {
                     onClick={doLogout}
                   >
                     <LogOut className="h-4.5 w-4.5 shrink-0" strokeWidth={1.6} />
-                    退出登录
-                  </UiButton>
+                    {t('shell_3ab8cc15939f')}</UiButton>
                 </div>
               </div>
             )}
 
             <div className={`px-4 pb-[calc(1rem+env(safe-area-inset-bottom))] ${me ? 'pt-0' : 'pt-5'}`}>
               <div className="mb-2 text-[13px] font-medium tracking-[0.04em] text-[var(--color-text-muted)]">
-                了解更多
-              </div>
+                {t('shell_ca66c2da6f5b')}</div>
               <div className="grid grid-cols-2 gap-x-3 gap-y-1">
                 {NAV_LINKS.map((l) => {
                   const active = isActivePath(l.href);
@@ -431,7 +420,7 @@ export default function Header() {
                       }`}
                       onClick={() => setMobileNavOpen(false)}
                     >
-                      {l.label}
+                      {displayLabel(l.label)}
                     </Link>
                   );
                 })}

@@ -1,9 +1,10 @@
+import { t as localizedText } from '@/app/lib/i18n';
 import type { FourPillars, Wuxing } from '@/app/lib/chat/types';
 
 export const ELEMENT_ORDER: Wuxing[] = ['木', '火', '土', '金', '水'];
 const STEM: Record<string, Wuxing> = { 甲: '木', 乙: '木', 丙: '火', 丁: '火', 戊: '土', 己: '土', 庚: '金', 辛: '金', 壬: '水', 癸: '水' };
 const BRANCH: Record<string, Wuxing> = { 寅: '木', 卯: '木', 巳: '火', 午: '火', 辰: '土', 戌: '土', 丑: '土', 未: '土', 申: '金', 酉: '金', 子: '水', 亥: '水' };
-const PILLARS = { year: '年柱', month: '月柱', day: '日柱', hour: '时柱' } as const;
+const PILLARS = { year: localizedText('ui_a414cdfcb7ca1b'), month: localizedText('ui_d52437338764c8'), day: localizedText('ui_c8b5087177c36f'), hour: localizedText('ui_c46edd1dbd7f56') } as const;
 
 export type ElementEnrichment = {
   five_elements?: { method: string; visible_and_branch: Record<Wuxing, number> };

@@ -1,4 +1,6 @@
 'use client';
+import { displayLabel } from '@/app/lib/i18n/display';
+
 
 import { ReactNode, useState } from 'react';
 
@@ -23,7 +25,7 @@ export function Tooltip({ content, children, position = 'top' }: TooltipProps) {
       {children}
       {show && (
         <div className={`absolute ${positionStyles[position]} z-50 px-2 py-1 text-xs bg-[var(--color-bg-card)] border border-[var(--color-border)] rounded shadow-lg whitespace-nowrap animate-fade-in`}>
-          {content}
+          {displayLabel(content)}
         </div>
       )}
     </div>

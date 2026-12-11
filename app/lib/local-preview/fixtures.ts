@@ -1,3 +1,4 @@
+import { t as localizedText } from '@/app/lib/i18n';
 import { previewUser } from './config';
 import type { ConversationListItem } from '../history/api';
 import type { Paipan } from '../chat/types';
@@ -65,8 +66,8 @@ export const previewReply = `### 本地演示回复
 演示消息只用于页面预览，不写入数据库，也不消耗额度。`;
 
 export const previewConversations: ConversationListItem[] = [
-  { id: 9001, title: '现在的工作方向适合继续深入吗？', created_at: '2026-09-16T03:00:00Z', updated_at: '2026-09-17T02:30:00Z', last_user_message: '现在的工作方向适合继续深入吗？', last_assistant_preview: '先区分你对工作内容的不适应，还是对成长空间的不确定，再决定要调整哪一部分。', bazi_summary: '庚午 壬午 甲寅 己巳' },
-  { id: 9002, title: '怎样安排下一阶段的学习？', created_at: '2026-09-15T03:00:00Z', updated_at: '2026-09-16T06:00:00Z', last_user_message: '怎样安排下一阶段的学习？', last_assistant_preview: '先选择一个能在两周内完成的小项目，把学习转为具体反馈。', bazi_summary: '庚午 壬午 甲寅 己巳' },
+  { id: 9001, title: localizedText('ui_16a669cc173ec9'), created_at: '2026-09-16T03:00:00Z', updated_at: '2026-09-17T02:30:00Z', last_user_message: '现在的工作方向适合继续深入吗？', last_assistant_preview: '先区分你对工作内容的不适应，还是对成长空间的不确定，再决定要调整哪一部分。', bazi_summary: '庚午 壬午 甲寅 己巳' },
+  { id: 9002, title: localizedText('ui_3a3779fea5ce4b'), created_at: '2026-09-15T03:00:00Z', updated_at: '2026-09-16T06:00:00Z', last_user_message: '怎样安排下一阶段的学习？', last_assistant_preview: '先选择一个能在两周内完成的小项目，把学习转为具体反馈。', bazi_summary: '庚午 壬午 甲寅 己巳' },
 ];
 
 export const previewOverview = {

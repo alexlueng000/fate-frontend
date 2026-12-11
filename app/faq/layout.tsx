@@ -1,8 +1,9 @@
+import { t as localizedText } from '@/app/lib/i18n';
 import type { Metadata } from 'next';
 
 export const metadata: Metadata = {
-  title: '常见问题',
-  description: '易凡文化常见问题解答，了解八字命理分析的原理、使用方法、付费说明等常见疑问。',
+  title: localizedText('ui_45a6d115fdfb29'),
+  description: localizedText('ui_d6313c8dc0112d'),
 };
 
 export default function FaqLayout({ children }: { children: React.ReactNode }) {

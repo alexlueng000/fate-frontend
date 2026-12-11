@@ -1,4 +1,8 @@
 'use client';
+import { displayLabel } from '@/app/lib/i18n/display';
+
+import { t as localizedText } from '@/app/lib/i18n';
+
 
 import { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
@@ -39,117 +43,117 @@ interface MenuSection {
 
 const SECTIONS: MenuSection[] = [
   {
-    title: '运营数据',
-    description: '平台使用情况与用户反馈',
+    title: localizedText('ui_4f0edd2e49bf38'),
+    description: localizedText('ui_807a3f0d7b20f3'),
     items: [
       {
         href: '/admin/dashboard',
         icon: BarChart3,
-        title: '数据概览',
-        description: '用户、对话、消息统计',
+        title: localizedText('ui_91aaf184cfc17f'),
+        description: localizedText('ui_8c1c89d67d1ad0'),
         tone: 'mist',
       },
       {
         href: '/admin/ratings',
         icon: ThumbsDown,
-        title: '消息评价',
-        description: 'AI 回复的点赞与点踩',
+        title: localizedText('ui_cae1e936e427ae'),
+        description: localizedText('ui_1fdaeed19e2077'),
         tone: 'primary',
       },
       {
         href: '/admin/feedbacks',
         icon: MessageCircle,
-        title: '用户反馈',
-        description: '查看和回复用户反馈',
+        title: localizedText('ui_cdf39463b5c9b2'),
+        description: localizedText('ui_e86b388526e9e3'),
         tone: 'mist',
       },
       {
         href: '/admin/orders',
         icon: ReceiptText,
-        title: '订单与退款',
-        description: '查询支付订单并处理微信退款',
+        title: localizedText('ui_4e24b71b043d15'),
+        description: localizedText('ui_d6238c1f1e7c5d'),
         tone: 'gold',
       },
       {
         href: '/admin/products',
         icon: BadgeDollarSign,
-        title: '商品价格',
-        description: '配置套餐与加购包价格',
+        title: localizedText('ui_463d570c15bd06'),
+        description: localizedText('ui_e941202d3ea45a'),
         tone: 'primary',
       },
     ],
   },
   {
-    title: '用户与安全',
-    description: '准入控制与内容安全',
+    title: localizedText('ui_7639a34e64205f'),
+    description: localizedText('ui_1329a0f095e0cf'),
     items: [
       {
         href: '/admin/invitation-codes',
         icon: Ticket,
-        title: '邀请码管理',
-        description: '创建与管理注册邀请码',
+        title: localizedText('ui_34f0c3ec3c891e'),
+        description: localizedText('ui_ff46d44a52172f'),
         tone: 'gold',
       },
       {
         href: '/admin/sensitive-words',
         icon: Shield,
-        title: '敏感词管理',
-        description: 'AI 响应敏感词过滤规则',
+        title: localizedText('ui_d0a9c0a0ebbee8'),
+        description: localizedText('ui_88ba44fe078d72'),
         tone: 'primary',
       },
     ],
   },
   {
-    title: 'AI 配置',
-    description: '提示词、按钮与知识库',
+    title: localizedText('ui_4336ed2f9fad2a'),
+    description: localizedText('ui_85f145c496e412'),
     items: [
       {
         href: '/admin/config/system_prompt',
         icon: MessageSquare,
-        title: '对话页提示词',
-        description: '对话 AI 的系统提示词',
+        title: localizedText('ui_8e13725bd4559f'),
+        description: localizedText('ui_dc80ca1e38c78d'),
         tone: 'primary',
       },
       {
         href: '/admin/config/bazi_intro',
         icon: MessageSquare,
-        title: '八字开场白',
-        description: '八字页面首次进入时显示的欢迎语',
+        title: localizedText('ui_794d1d2dda6ad7'),
+        description: localizedText('ui_64c1ed7ae9559c'),
         tone: 'primary',
       },
       {
         href: '/admin/config/report_system_prompt',
         icon: FileText,
-        title: '报告页提示词',
-        description: '命理分析报告专用提示词',
+        title: localizedText('ui_d1d88160830201'),
+        description: localizedText('ui_c8939333535874'),
         tone: 'primary',
       },
       {
         href: '/admin/config/liuyao_system_prompt',
         icon: Sparkles,
-        title: '六爻提示词',
-        description: '六爻解卦多轮对话提示词',
+        title: localizedText('ui_6b12a6f04f249d'),
+        description: localizedText('ui_5700fba0e21e6e'),
         tone: 'gold',
       },
       {
         href: '/admin/config/quick_buttons',
         icon: Zap,
-        title: '快捷按钮',
-        description: '用户界面快捷操作配置',
+        title: localizedText('ui_5378ed6347d1e4'),
+        description: localizedText('ui_635acbc7e7b1c9'),
         tone: 'gold',
       },
       {
         href: '/admin/config/liuyao_quick_buttons',
         icon: Zap,
-        title: '六爻快捷按钮',
-        description: '六爻分析快捷操作配置',
+        title: localizedText('ui_ac1510bda8318a'),
+        description: localizedText('ui_45307b82aedc3f'),
         tone: 'gold',
       },
       {
         href: '/admin/config/knowledge_base',
         icon: BookOpen,
-        title: '知识库管理',
-        description: 'RAG 知识库内容维护',
+        title: localizedText('ui_38e699de6a59c0'),
+        description: localizedText('ui_630b330e264ae1'),
         tone: 'mist',
       },
     ],
@@ -214,8 +218,7 @@ export default function AdminPage() {
           className="inline-flex items-center gap-2 text-sm text-[var(--color-text-muted)] hover:text-[var(--color-text-primary)] transition-colors mb-6"
         >
           <ArrowLeft className="w-4 h-4" />
-          返回账户
-        </Link>
+          {localizedText('ui_0184cd27ed728f')}</Link>
 
         {/* Header */}
         <div className="flex items-center gap-4 mb-10">
@@ -227,11 +230,9 @@ export default function AdminPage() {
               className="text-2xl font-bold text-[var(--color-text-primary)] leading-tight"
               style={{ fontFamily: 'var(--font-display)' }}
             >
-              管理后台
-            </h1>
+              {localizedText('ui_87354adb1c31e4')}</h1>
             <p className="text-sm text-[var(--color-text-muted)] mt-0.5">
-              欢迎，{me?.username}！管理系统配置和内容
-            </p>
+              {localizedText('ui_fb61509c37d561')}{me?.username}{localizedText('ui_d52b0c376c78b9')}</p>
           </div>
         </div>
 
@@ -245,10 +246,10 @@ export default function AdminPage() {
                   className="text-base font-semibold text-[var(--color-text-primary)] tracking-wide"
                   style={{ fontFamily: 'var(--font-display)' }}
                 >
-                  {section.title}
+                  {displayLabel(section.title)}
                 </h2>
                 <span className="text-xs text-[var(--color-text-hint)]">
-                  {section.description}
+                  {displayLabel(section.description)}
                 </span>
               </div>
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
@@ -268,10 +269,10 @@ export default function AdminPage() {
                       </div>
                       <div className="min-w-0 flex-1">
                         <h3 className="text-sm font-semibold text-[var(--color-text-primary)] leading-tight">
-                          {item.title}
+                          {displayLabel(item.title)}
                         </h3>
                         <p className="text-xs text-[var(--color-text-muted)] mt-1 leading-snug line-clamp-1">
-                          {item.description}
+                          {displayLabel(item.description)}
                         </p>
                       </div>
                     </Link>
@@ -285,8 +286,7 @@ export default function AdminPage() {
         {/* Footer */}
         <div className="mt-12 text-center">
           <p className="text-xs text-[var(--color-text-hint)]">
-            易凡文化 · 管理控制台
-          </p>
+            {localizedText('ui_2541fc63ddd464')}</p>
         </div>
       </div>
     </main>

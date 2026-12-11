@@ -1,4 +1,8 @@
 'use client';
+import { displayLabel } from '@/app/lib/i18n/display';
+
+import { t as localizedText, formatMessage as localizedFormat } from '@/app/lib/i18n';
+
 import { Button as UiButton, ChoiceInput as UiChoiceInput, Input as UiInput, Textarea as UiTextarea } from '@/app/components/ui';
 
 
@@ -11,10 +15,10 @@ import { api, postJSON } from '@/app/lib/api';
 import styles from './feedback.module.css';
 
 const FEEDBACK_TYPES = [
-  { value: 'bug', label: '问题反馈', Icon: Bug, hint: '在哪个页面遇到了问题？当时进行了什么操作，出现了什么情况？' },
-  { value: 'feature', label: '功能建议', Icon: Lightbulb, hint: '你希望增加或改进什么功能？它能帮你解决什么问题？' },
-  { value: 'question', label: '使用咨询', Icon: CircleHelp, hint: '哪个功能或操作让你感到困惑？告诉我们你想完成的事情。' },
-  { value: 'other', label: '其他', Icon: MessageSquareText, hint: '还有什么想告诉我们？欢迎写下你的体验和想法。' },
+  { value: 'bug', label: localizedText('ui_55a2ce1324c183'), Icon: Bug, hint: localizedText('ui_ebfbf694e0466f') },
+  { value: 'feature', label: localizedText('ui_118db8121c011e'), Icon: Lightbulb, hint: localizedText('ui_0c4bfe5dc2075e') },
+  { value: 'question', label: localizedText('ui_59826e82fd43b6'), Icon: CircleHelp, hint: localizedText('ui_3ee8de8aa5a770') },
+  { value: 'other', label: localizedText('ui_d2909f1647e7c8'), Icon: MessageSquareText, hint: localizedText('ui_e4f2e4ecf1a65c') },
 ] as const;
 type FeedbackType = typeof FEEDBACK_TYPES[number]['value'];
 
@@ -45,7 +49,7 @@ export default function FeedbackPage() {
       }, { headers: token ? { Authorization: `Bearer ${token}` } : {} });
       setFeedbackId(response.id);
     } catch (reason) {
-      setError(reason instanceof Error ? reason.message : '提交失败，请稍后重试');
+      setError(reason instanceof Error ? reason.message : localizedText('ui_c639de72c47c58'));
     } finally {
       inFlight.current = false;
       setSubmitting(false);
@@ -55,69 +59,69 @@ export default function FeedbackPage() {
   return (
     <div className={styles.page}>
       <div className={styles.content}>
-        <Link href="/dashboard" className={styles.back}><ArrowLeft size={16} aria-hidden="true" />返回命理首页</Link>
+        <Link href="/dashboard" className={styles.back}><ArrowLeft size={16} aria-hidden="true" />{localizedText('ui_b4ea48a4345d6f')}</Link>
         {feedbackId !== null ? (
           <section className={styles.success} aria-labelledby="feedback-success-title">
             <CheckCircle size={40} strokeWidth={1.4} className={styles.successIcon} aria-hidden="true" />
             <div role="status">
-              <h1 id="feedback-success-title">你的反馈，已收到</h1>
-              <p>感谢你告诉我们使用中的感受。我们会认真阅读这份反馈。</p>
-              <p className={styles.receipt}>反馈编号 <strong>#{feedbackId}</strong></p>
+              <h1 id="feedback-success-title">{localizedText('ui_74608594f02405')}</h1>
+              <p>{localizedText('ui_2f5560d506eff6')}</p>
+              <p className={styles.receipt}>{localizedText('ui_d387b085bed12b')}<strong>#{feedbackId}</strong></p>
             </div>
             <div className={styles.successActions}>
-              <Link href="/dashboard" className={styles.primary}>返回命理首页<ArrowRight size={17} aria-hidden="true" /></Link>
+              <Link href="/dashboard" className={styles.primary}>{localizedText('ui_b4ea48a4345d6f')}<ArrowRight size={17} aria-hidden="true" /></Link>
               <UiButton variant="plain" type="button" className={styles.secondary} onClick={() => {
                 setFeedbackId(null); setContent(''); setContact(''); setError(null);
-              }}>再写一条反馈</UiButton>
+              }}>{localizedText('ui_5f0550dcf899bd')}</UiButton>
             </div>
           </section>
         ) : (
           <div className={styles.layout}>
             <header className={styles.intro}>
-              <p className={styles.eyebrow}><MessageSquareText size={18} strokeWidth={1.5} aria-hidden="true" />我们在听</p>
-              <h1>意见反馈</h1>
-              <p className={styles.lead}>哪里不顺手，<br />或许可以更好？</p>
-              <p className={styles.description}>遇到的问题、期待的功能，或使用中的一点感受，都可以在这里告诉我们。</p>
+              <p className={styles.eyebrow}><MessageSquareText size={18} strokeWidth={1.5} aria-hidden="true" />{localizedText('ui_016f5e809ad6bc')}</p>
+              <h1>{localizedText('ui_2745ccb884fcf6')}</h1>
+              <p className={styles.lead}>{localizedText('ui_a6d406301aabc2')}<br />{localizedText('ui_54919e860e92dc')}</p>
+              <p className={styles.description}>{localizedText('ui_6d2c3de38d1194')}</p>
               <div className={styles.contact}>
-                <span>也可以通过邮箱联系我们</span>
+                <span>{localizedText('ui_e784edc55d2844')}</span>
                 <a href="mailto:windy46825@163.com"><Mail size={16} aria-hidden="true" />windy46825@163.com</a>
               </div>
             </header>
             <form onSubmit={handleSubmit} className={styles.form} aria-busy={submitting}>
               <fieldset className={styles.types} disabled={submitting}>
-                <legend>你想反馈什么？</legend>
+                <legend>{localizedText('ui_31f2a3b2f22c8a')}</legend>
                 <div className={styles.typeGrid}>
                   {FEEDBACK_TYPES.map(({ value, label, Icon }) => (
                     <label className={styles.typeOption} key={value}>
                       <UiChoiceInput type="radio" name="feedback-type" value={value} checked={feedbackType === value} onChange={() => setFeedbackType(value)} />
-                      <span className={styles.typeLabel}><Icon size={18} strokeWidth={1.5} aria-hidden="true" /><span>{label}</span><Check size={14} className={styles.selectedCheck} aria-hidden="true" /></span>
+                      <span className={styles.typeLabel}><Icon size={18} strokeWidth={1.5} aria-hidden="true" /><span>{displayLabel(label)}</span><Check size={14} className={styles.selectedCheck} aria-hidden="true" /></span>
                     </label>
                   ))}
                 </div>
               </fieldset>
               <div className={styles.field}>
-                <label htmlFor="feedback-content">具体说说<span className={styles.required}>必填</span></label>
-                <p id="feedback-guidance" className={styles.hint}>{selectedType.hint}</p>
+                <label htmlFor="feedback-content">{localizedText('ui_034d96c7539025')}<span className={styles.required}>{localizedText('ui_11da9dc4428537')}</span></label>
+                <p id="feedback-guidance" className={styles.hint}>{displayLabel(selectedType.hint)}</p>
                 <UiTextarea id="feedback-content" name="content" value={content} disabled={submitting} required maxLength={1000} rows={7}
-                  aria-describedby="feedback-guidance feedback-count" placeholder="从你遇到的情况开始说起…"
+                  aria-describedby="feedback-guidance feedback-count" placeholder={localizedText('ui_7a402264d1cd77')}
                   onChange={(event) => setContent(event.target.value)} />
                 <div id="feedback-count" className={styles.counter}>
-                  <span>{length > 0 && length < 10 ? `再写 ${10 - length} 个字，就可以提交` : '至少 10 个字，最多 1000 字'}</span>
+                  <span>{displayLabel(length > 0 && length < 10 ? localizedFormat('ui_adb7d9bb1c1279', { value0: 10 - length }) : localizedText('ui_ac35d0855daa22'))}</span>
                   <span>{content.length} / 1000</span>
                 </div>
               </div>
               <div className={styles.field}>
-                <label htmlFor="feedback-contact">联系方式<span className={styles.optional}>选填</span></label>
+                <label htmlFor="feedback-contact">{localizedText('ui_323a881ebd474a')}<span className={styles.optional}>{localizedText('ui_ebdcbdcf9c998d')}</span></label>
                 <UiInput id="feedback-contact" name="contact" type="text" value={contact} disabled={submitting}
-                  aria-describedby="contact-help" placeholder="邮箱或手机号" onChange={(event) => setContact(event.target.value)} />
-                <p id="contact-help" className={styles.hint}>如果希望收到回复，请留下方便联系的方式。</p>
+                  aria-describedby="contact-help" placeholder={localizedText('ui_02eeb858dd25de')} onChange={(event) => setContact(event.target.value)} />
+                <p id="contact-help" className={styles.hint}>{localizedText('ui_e5ddaf0e470f9c')}</p>
               </div>
-              {error && <p className={styles.error} role="alert">{error}</p>}
+              {error && <p className={styles.error} role="alert">{displayLabel(error)}</p>}
               <div className={styles.submitRow}>
-                <p>谢谢你，帮助我们把体验做得更好。</p>
+                <p>{localizedText('ui_d537fb98dd50e2')}</p>
                 <UiButton variant="plain" type="submit" className={styles.primary} disabled={!canSubmit}>
                   {submitting ? <Loader2 size={17} className={styles.spinner} aria-hidden="true" /> : <Send size={17} aria-hidden="true" />}
-                  {submitting ? '正在提交…' : '提交反馈'}
+                  {displayLabel(submitting ? localizedText('ui_26ef00b7d061c5') : localizedText('ui_228d8b711ccf3a'))}
                 </UiButton>
               </div>
             </form>

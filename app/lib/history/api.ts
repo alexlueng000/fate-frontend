@@ -1,4 +1,4 @@
-// app/lib/history/api.ts
+import { t as localizedText } from '@/app/lib/i18n';
 import { api } from '@/app/lib/api';
 import type { HexagramDetail } from '@/app/lib/liuyao/api';
 import type { CareerTaskContext } from '@/app/lib/tasks/career';
@@ -91,10 +91,10 @@ export const historyApi = {
       headers: getAuthHeaders(), credentials: 'include', signal,
     });
     if (!response.ok) {
-      if (response.status === 401) throw new Error('登录已过期，请重新登录后查看报告。');
-      if (response.status === 404) throw new Error('找不到这份记录，可能已被删除。');
-      if (response.status === 409) throw new Error('这段对话还没有完整报告，可以继续原对话补充信息。');
-      throw new Error('报告暂时无法加载，请重试。');
+      if (response.status === 401) throw new Error(localizedText('ui_4ae57aac7b7f49'));
+      if (response.status === 404) throw new Error(localizedText('ui_03d099e2d9c303'));
+      if (response.status === 409) throw new Error(localizedText('ui_6cad91199cc3b6'));
+      throw new Error(localizedText('ui_5c42d6f40431b2'));
     }
     return response.json();
   },
@@ -188,9 +188,9 @@ export async function digestRequest(id: number, options: { generate?: boolean; r
   });
   if (!response.ok) {
     // Use controlled copy instead of exposing server or proxy error details.
-    if (response.status === 401) throw new Error('登录已过期，请重新登录后再试。');
-    if (response.status === 429) throw new Error('操作较频繁，请稍后再试。');
-    if (response.status === 409 && !renaming) throw new Error('暂时没有可整理的解读内容，你可以先继续对话。');
+    if (response.status === 401) throw new Error(localizedText('ui_9d0edb3491113d'));
+    if (response.status === 429) throw new Error(localizedText('ui_5579773d256258'));
+    if (response.status === 409 && !renaming) throw new Error(localizedText('ui_5e3700e6ba92ab'));
     throw new Error(fallback);
   }
   return response.json().catch(() => { throw new Error(fallback); });

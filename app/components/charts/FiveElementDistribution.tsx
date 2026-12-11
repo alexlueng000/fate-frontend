@@ -1,4 +1,8 @@
 'use client';
+import { displayLabel } from '@/app/lib/i18n/display';
+
+import { t as localizedText } from '@/app/lib/i18n';
+
 
 import { useId, useState, type CSSProperties } from 'react';
 import type { ElementDistributionData } from '@/app/lib/bazi/elementDistribution';
@@ -15,13 +19,13 @@ export default function FiveElementDistribution({ data, interpretation }: { data
   return (
     <section className={styles.module} aria-labelledby={`${id}-title`}>
       <header className={styles.header}>
-        <div><h2 id={`${id}-title`}>五行分布</h2><p>明干与地支本气 · 数量占比</p></div>
-        <span className={styles.method}>未加权统计</span>
+        <div><h2 id={`${id}-title`}>{localizedText('ui_3de59c6f63889b')}</h2><p>{localizedText('ui_df28ab5856efc2')}</p></div>
+        <span className={styles.method}>{localizedText('ui_037da048da1c74')}</span>
       </header>
-      {!data ? <p className={styles.empty}>命盘信息不完整，暂无法展示五行分布。</p> : (
+      {!data ? <p className={styles.empty}>{localizedText('ui_22ef67d5262268')}</p> : (
         <div className={styles.layout}>
           <div className={styles.chart}>
-            <p className={styles.hint}>点击五行，查看干支来源与统计说明</p>
+            <p className={styles.hint}>{localizedText('ui_01638e8923a9e0')}</p>
             {data.elements.map(row => {
               const isDayMaster = row.name === data.dayMasterElement;
               const open = expanded === row.name;
@@ -35,32 +39,32 @@ export default function FiveElementDistribution({ data, interpretation }: { data
                     onFocus={() => setTooltip(row.name)} onBlur={() => setTooltip(null)}
                     onKeyDown={event => { if (event.key === 'Escape') setTooltip(null); }}
                     onClick={() => { setExpanded(open ? null : row.name); setTooltip(null); }}>
-                    <span className={styles.name}><i aria-hidden="true" />{row.name}</span>
+                    <span className={styles.name}><i aria-hidden="true" />{displayLabel(row.name)}</span>
                     <span className={styles.value}>{row.value}%</span>
-                    <span className={styles.tags}>{isDayMaster && <span>日主</span>}{interpretation?.useful.elements.includes(row.name) && <span className={styles.useful}>喜</span>}{interpretation?.unfavorable.elements.includes(row.name) && <span className={styles.unfavorable}>忌</span>}</span>
-                    <span className={styles.action}>{open ? '收起' : '详情'} <span aria-hidden="true">{open ? '−' : '+'}</span></span>
+                    <span className={styles.tags}>{isDayMaster && <span>{localizedText('ui_fe520ad4b6f767')}</span>}{interpretation?.useful.elements.includes(row.name) && <span className={styles.useful}>{localizedText('ui_73b904e3bd7aea')}</span>}{interpretation?.unfavorable.elements.includes(row.name) && <span className={styles.unfavorable}>{localizedText('ui_ab4820d27873c4')}</span>}</span>
+                    <span className={styles.action}>{displayLabel(open ? localizedText('ui_afd4b783536b82') : localizedText('ui_979a332955c855'))} <span aria-hidden="true">{displayLabel(open ? '−' : '+')}</span></span>
                     <span className={styles.track} aria-hidden="true"><span style={{ width: `${row.value}%` }} /></span>
                   </button>
-                  {tooltip === row.name && !open && <div id={`${id}-${row.name}-tip`} role="tooltip" className={styles.tooltip}>{sources}</div>}
+                  {tooltip === row.name && !open && <div id={`${id}-${row.name}-tip`} role="tooltip" className={styles.tooltip}>{displayLabel(sources)}</div>}
                   <div id={`${id}-${row.name}-details`} hidden={!open} className={styles.detail}>
-                    <h3>{row.name}的统计来源</h3>
-                    <p>{sources}</p>
+                    <h3>{displayLabel(row.name)}{localizedText('ui_710776f33c19a9')}</h3>
+                    <p>{displayLabel(sources)}</p>
                     <p className={styles.formula}>{row.count} ÷ 8 × 100% = {row.value}%</p>
-                    {row.hiddenSources.length > 0 && <p>藏干另计：{row.hiddenSources.join('、')}。不重复计入上方占比。</p>}
-                    <p>此处每个天干、地支本气各计一次。通根、透干与得令尚未作力量评估，不据此判断强弱或喜忌。</p>
+                    {row.hiddenSources.length > 0 && <p>{localizedText('ui_72ca474648223c')}{displayLabel(row.hiddenSources.join('、'))}{localizedText('ui_4c5abfbd66aad9')}</p>}
+                    <p>{localizedText('ui_eb847c8b9959bd')}</p>
                   </div>
                 </div>
               );
             })}
-            <p className={styles.note}>共 8 个计数位置。百分比表示数量分布，不代表五行力量。</p>
+            <p className={styles.note}>{localizedText('ui_39b006e3e4ebca')}</p>
           </div>
-          <aside className={styles.conclusion} aria-label="日主强弱评估状态">
-            <p className={styles.eyebrow}>日主强弱</p>
-            <h3>{data.dayMaster}<span>{interpretation ? interpretation.strength.uncertain ? '无法确定' : interpretation.strength.label : '尚未生成分析'}</span></h3>
-            <p>日主是出生日的天干。判断强弱，还需要结合月令、通根及生克关系。</p>
-            {interpretation && <ul>{interpretation.strength.basis.map((reason, i) => <li key={i}>{reason}</li>)}</ul>}
-            <dl><div><dt>扶抑喜用</dt><dd>{interpretation ? interpretation.useful.uncertain ? '无法确定' : interpretation.useful.elements.join('、') || '未指定' : '尚未生成'}</dd></div><div><dt>忌神</dt><dd>{interpretation ? interpretation.unfavorable.uncertain ? '无法确定' : interpretation.unfavorable.elements.join('、') || '未指定' : '尚未生成'}</dd></div></dl>
-            <p className={styles.note}>五行数量多，不等于身强；数量少，也不等于身弱。</p>
+          <aside className={styles.conclusion} aria-label={localizedText('ui_2743baf8ca108d')}>
+            <p className={styles.eyebrow}>{localizedText('ui_c5c0c52152cb5e')}</p>
+            <h3>{displayLabel(data.dayMaster)}<span>{displayLabel(interpretation ? interpretation.strength.uncertain ? localizedText('ui_7a6fbfa6a4e123') : interpretation.strength.label : localizedText('ui_3909d12f274e9a'))}</span></h3>
+            <p>{localizedText('ui_a6e45ec42da7cb')}</p>
+            {interpretation && <ul>{interpretation.strength.basis.map((reason, i) => <li key={i}>{displayLabel(reason)}</li>)}</ul>}
+            <dl><div><dt>{localizedText('ui_e44ad525997bfb')}</dt><dd>{displayLabel(interpretation ? interpretation.useful.uncertain ? localizedText('ui_7a6fbfa6a4e123') : interpretation.useful.elements.join('、') || localizedText('ui_7409a608060f58') : localizedText('ui_d5638d161f8ffa'))}</dd></div><div><dt>{localizedText('ui_d3cbe166a7092f')}</dt><dd>{displayLabel(interpretation ? interpretation.unfavorable.uncertain ? localizedText('ui_7a6fbfa6a4e123') : interpretation.unfavorable.elements.join('、') || localizedText('ui_7409a608060f58') : localizedText('ui_d5638d161f8ffa'))}</dd></div></dl>
+            <p className={styles.note}>{localizedText('ui_37257a20fa174b')}</p>
           </aside>
         </div>
       )}

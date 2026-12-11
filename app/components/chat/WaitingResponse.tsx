@@ -1,18 +1,22 @@
 'use client';
+import { displayLabel } from '@/app/lib/i18n/display';
+
+import { t as localizedText } from '@/app/lib/i18n';
+
 
 import { useEffect, useState } from 'react';
 
 const STAGES = [
   {
-    title: '正在把命盘摊开看看',
+    title: localizedText('ui_919cf7edb486a5'),
     detail: '四柱已就位，容我仔细看两眼',
   },
   {
-    title: '正在捋一捋盘里的线索',
+    title: localizedText('ui_72869e0c85bd59'),
     detail: '线索有点多，正在挑与你最相关的',
   },
   {
-    title: '快好了，正在翻成大白话',
+    title: localizedText('ui_838b3c85518276'),
     detail: '最后润一润，让建议更好读',
   },
 ] as const;
@@ -34,7 +38,7 @@ export function WaitingResponse() {
     <div
       role="status"
       aria-live="polite"
-      aria-label={`${stage.title}。${stage.detail}`}
+      aria-label={displayLabel(`${stage.title}。${stage.detail}`)}
       className="relative min-h-[4.75rem] overflow-hidden py-1"
     >
       <div className="flex items-center gap-3 text-sm text-[var(--color-text-primary)]">
@@ -42,7 +46,7 @@ export function WaitingResponse() {
           <span className="absolute h-4 w-4 animate-ping rounded-full border border-[var(--color-primary)] opacity-40 motion-reduce:animate-none" />
           <span className="h-2 w-2 rounded-full bg-[var(--color-primary)]" />
         </span>
-        <span className="font-medium">{stage.title}</span>
+        <span className="font-medium">{displayLabel(stage.title)}</span>
         <span className="inline-flex items-end gap-1 text-[var(--color-primary)]" aria-hidden="true">
           {[0, 1, 2].map((item) => (
             <span
@@ -55,7 +59,7 @@ export function WaitingResponse() {
       </div>
 
       <p className="ml-8 mt-2 text-xs leading-5 text-[var(--color-text-muted)]">
-        {stage.detail}
+        {displayLabel(stage.detail)}
       </p>
 
       <div className="absolute inset-x-0 bottom-0 h-px overflow-hidden bg-[var(--color-border)]" aria-hidden="true">

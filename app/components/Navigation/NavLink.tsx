@@ -1,4 +1,6 @@
 'use client';
+import { displayLabel } from '@/app/lib/i18n/display';
+
 
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
@@ -21,7 +23,7 @@ export default function NavLink({ href, icon, children, className = '', vertical
     return (
       <Link
         href={href}
-        title={collapsed ? String(children) : undefined}
+        title={displayLabel(collapsed ? String(children) : undefined)}
         aria-current={isActive ? 'page' : undefined}
         className={`
           flex flex-col items-center gap-1.5 px-2 py-3 rounded-[16px] transition-colors transition-shadow duration-200 ease-[cubic-bezier(0.16,1,0.3,1)] motion-reduce:transition-none text-center

@@ -1,4 +1,8 @@
 'use client';
+import { displayLabel } from '@/app/lib/i18n/display';
+
+import { t as localizedText } from '@/app/lib/i18n';
+
 import { Button as UiButton } from '@/app/components/ui';
 
 
@@ -92,11 +96,11 @@ export default function VideoLessonPage() {
         const playData = await getVideoPlay(lessonId);
         setPlay(playData);
       } catch (e) {
-        const message = (e as Error).message || '加载失败';
+        const message = (e as Error).message || localizedText('ui_d1d044826a45ef');
         if (message.includes('MEMBERSHIP_REQUIRED') || message.includes('403')) {
           setLocked(true);
         } else if (message.includes('UNAUTHENTICATED') || message.includes('401')) {
-          setError('请先登录，再继续观看。');
+          setError(localizedText('ui_5d73ccdc4c7a05'));
         } else {
           setError(message);
         }
@@ -120,7 +124,7 @@ export default function VideoLessonPage() {
   useEffect(() => {
     if (!play?.psign || !play.appID || !play.fileID) return;
     if (!TENCENT_VOD_LICENSE_URL) {
-      setError('腾讯云播放器 License 未配置，请设置 NEXT_PUBLIC_TENCENT_VOD_LICENSE_URL');
+      setError(localizedText('ui_afa04291cc2cdc'));
       return;
     }
 
@@ -146,7 +150,7 @@ export default function VideoLessonPage() {
         player.on?.('ended', () => void saveProgress(true));
       })
       .catch((e) => {
-        setError((e as Error).message || '播放器加载失败');
+        setError((e as Error).message || localizedText('ui_0c297b8a258997'));
       });
 
     return () => {
@@ -164,19 +168,18 @@ export default function VideoLessonPage() {
           className="mb-6 inline-flex min-h-11 items-center gap-2 text-[14px] font-medium text-[var(--color-text-secondary)] transition-colors hover:text-[var(--color-primary)]"
         >
           <ArrowLeft size={17} />
-          返回课程
-        </Link>
+          {localizedText('ui_17d4b8e5456306')}</Link>
 
         <header className="mb-6 border-b border-[var(--color-border)] pb-5">
           <p className="mb-2 text-[13px] font-medium tracking-[0.16em] text-[var(--color-text-muted)]">
             LESSON
           </p>
           <h1 className="font-serif text-[1.5rem] font-medium leading-tight text-[var(--color-text-primary)]">
-            {lesson?.title || '视频课程'}
+            {displayLabel(lesson?.title || localizedText('ui_847110160226f2'))}
           </h1>
           {lesson?.description && (
             <p className="mt-3 max-w-[65ch] text-[15px] leading-7 text-[var(--color-text-secondary)]">
-              {lesson.description}
+              {displayLabel(lesson.description)}
             </p>
           )}
         </header>
@@ -210,25 +213,23 @@ export default function VideoLessonPage() {
           {!loading && locked && (
             <div className="flex aspect-video flex-col items-center justify-center bg-[var(--color-bg-alt)] px-5 text-center">
               <Lock className="mb-4 text-[var(--color-primary)]" size={30} />
-              <h2 className="font-serif text-xl text-[var(--color-text-primary)]">套餐课程</h2>
+              <h2 className="font-serif text-xl text-[var(--color-text-primary)]">{localizedText('ui_1f8943e71cb2b1')}</h2>
               <p className="mt-3 max-w-[48ch] text-[14px] leading-6 text-[var(--color-text-secondary)]">
-                购买包含课程权益的套餐后，即可在有效期内观看。价格和具体权益请查看“套餐与额度”页面。
-              </p>
+                {localizedText('ui_4890f9d00a07fe')}</p>
               <UiButton variant="primary"
                 type="button"
                 onClick={() => router.push('/membership')}
                 className="mt-5 inline-flex min-h-11 items-center justify-center bg-[var(--color-primary)] px-5 text-[14px] font-medium text-[var(--color-text-inverse)]"
                 style={{ borderRadius: 'var(--radius-md)' }}
               >
-                查看套餐
-              </UiButton>
+                {localizedText('ui_f31f3b660dbce4')}</UiButton>
             </div>
           )}
 
           {!loading && error && !locked && (
             <div className="flex aspect-video flex-col items-center justify-center bg-[var(--color-bg-alt)] px-5 text-center">
               <PlayCircle className="mb-4 text-[var(--color-text-muted)]" size={30} />
-              <p className="max-w-[48ch] text-[14px] leading-6 text-[var(--color-text-secondary)]">{error}</p>
+              <p className="max-w-[48ch] text-[14px] leading-6 text-[var(--color-text-secondary)]">{displayLabel(error)}</p>
               {error.includes('登录') && (
                 <UiButton variant="primary"
                   type="button"
@@ -236,8 +237,7 @@ export default function VideoLessonPage() {
                   className="mt-5 inline-flex min-h-11 items-center justify-center bg-[var(--color-primary)] px-5 text-[14px] font-medium text-[var(--color-text-inverse)]"
                   style={{ borderRadius: 'var(--radius-md)' }}
                 >
-                  登录
-                </UiButton>
+                  {localizedText('ui_1e2df9c3075ae9')}</UiButton>
               )}
             </div>
           )}

@@ -1,4 +1,6 @@
 'use client';
+import { displayLabel } from '@/app/lib/i18n/display';
+
 
 import { wuxingMap, WuxingElement } from '@/app/lib/design-tokens';
 
@@ -28,15 +30,15 @@ export default function PillarCard({ pillar, label, highlight }: PillarCardProps
         ${highlight ? 'bg-[var(--color-primary)]/10 border border-[var(--color-primary)]/30' : 'bg-[var(--color-bg-elevated)]'}
       `}
     >
-      <span className="text-xs text-[var(--color-text-muted)] mb-2">{label}</span>
+      <span className="text-xs text-[var(--color-text-muted)] mb-2">{displayLabel(label)}</span>
 
       <div className="flex flex-col items-center gap-1">
         <div className="flex flex-col items-center">
           <span className="text-2xl font-bold font-serif" style={{ color: ganColor }}>
-            {pillar.gan}
+            {displayLabel(pillar.gan)}
           </span>
           <span className="text-xs" style={{ color: ganColor, opacity: 0.7 }}>
-            {pillar.gan_wuxing}
+            {displayLabel(pillar.gan_wuxing)}
           </span>
         </div>
 
@@ -44,10 +46,10 @@ export default function PillarCard({ pillar, label, highlight }: PillarCardProps
 
         <div className="flex flex-col items-center">
           <span className="text-2xl font-bold font-serif" style={{ color: zhiColor }}>
-            {pillar.zhi}
+            {displayLabel(pillar.zhi)}
           </span>
           <span className="text-xs" style={{ color: zhiColor, opacity: 0.7 }}>
-            {pillar.zhi_wuxing}
+            {displayLabel(pillar.zhi_wuxing)}
           </span>
         </div>
       </div>

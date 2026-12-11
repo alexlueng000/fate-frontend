@@ -1,4 +1,8 @@
 'use client';
+import { displayLabel } from '@/app/lib/i18n/display';
+
+import { t as localizedText, formatMessage as localizedFormat } from '@/app/lib/i18n';
+
 import { Button as UiButton, Input as UiInput } from '@/app/components/ui';
 
 
@@ -72,14 +76,14 @@ export default function PhoneLoginForm() {
       if (!resp.ok) {
         const body = await resp.json().catch(() => null);
         const message = body?.detail || body?.message;
-        throw new Error(typeof message === 'string' ? message : '发送失败，请稍后重试');
+        throw new Error(typeof message === 'string' ? message : localizedText('ui_c57c7ed1ca5650'));
       }
       resendAvailableAt = Date.now() + 60_000;
       if (!mounted.current) return;
       setCountdown(60);
-      setStatus(`验证码已发送至 ${targetPhone.slice(0, 3)} **** ${targetPhone.slice(-4)}`);
+      setStatus(localizedFormat('phone_code_sent', { prefix: targetPhone.slice(0, 3), suffix: targetPhone.slice(-4) }));
     } catch (err) {
-      if (mounted.current) setError(err instanceof Error ? err.message : '发送失败，请稍后重试');
+      if (mounted.current) setError(err instanceof Error ? err.message : localizedText('ui_c57c7ed1ca5650'));
     } finally {
       sendInFlight.current = false;
       if (mounted.current) {
@@ -111,7 +115,7 @@ export default function PhoneLoginForm() {
             } else {
               sendInFlight.current = false;
               setSending(false);
-              setStatus('验证未完成，请重新获取验证码');
+              setStatus(localizedText('phone_verify_incomplete'));
             }
           },
         );
@@ -123,7 +127,7 @@ export default function PhoneLoginForm() {
     } catch {
       sendInFlight.current = false;
       setSending(false);
-      setError('安全验证暂时不可用，请重试');
+      setError(localizedText('ui_d5ca76a59f193e'));
     }
   }
 
@@ -131,7 +135,7 @@ export default function PhoneLoginForm() {
     e.preventDefault();
     if (loginInFlight.current || sendInFlight.current) return;
     if (!validateChinaPhone(phone) || !/^\d{6}$/.test(code)) {
-      setError('请输入有效手机号和6位验证码');
+      setError(localizedText('ui_e8558d20a3d093'));
       return;
     }
     loginInFlight.current = true;
@@ -143,7 +147,7 @@ export default function PhoneLoginForm() {
       const profile = await checkProfileStatus();
       router.replace(resolvePostAuthRedirect(profile, redirectTarget));
     } catch (err) {
-      setError(err instanceof Error ? err.message : '登录失败，请重试');
+      setError(err instanceof Error ? err.message : localizedText('ui_673c98e7a0d8ce'));
       setLoggingIn(false);
       loginInFlight.current = false;
     }
@@ -156,13 +160,13 @@ export default function PhoneLoginForm() {
       <Script src="https://turing.captcha.qcloud.com/TJCaptcha.js" strategy="afterInteractive" />
       <form onSubmit={handleLogin} className={styles.form}>
         <div>
-          <label htmlFor="phone" className={styles.label}>手机号</label>
+          <label htmlFor="phone" className={styles.label}>{localizedText('ui_6f52cc94db652b')}</label>
           <div className={styles.phoneField}>
             <span className={styles.prefix} aria-hidden="true">+86</span>
             <UiInput
               id="phone" name="phone" type="tel" inputMode="tel" autoComplete="tel-national"
               className={`${styles.input} ${styles.phoneInput}`}
-              value={phone} placeholder="请输入11位手机号" required
+              value={phone} placeholder={localizedText('ui_fcabdfddc6c9eb')} required
               aria-invalid={phoneInvalid} aria-describedby={phoneInvalid ? 'phone-error' : undefined}
               onBlur={() => setPhoneTouched(true)}
               onChange={(e) => {
@@ -172,40 +176,38 @@ export default function PhoneLoginForm() {
               disabled={busy}
             />
           </div>
-          {phoneInvalid && <p id="phone-error" className={styles.hint}>请输入有效的中国大陆手机号</p>}
+          {phoneInvalid && <p id="phone-error" className={styles.hint}>{localizedText('ui_15bef762ea5620')}</p>}
         </div>
         <div>
-          <label htmlFor="code" className={styles.label}>短信验证码</label>
+          <label htmlFor="code" className={styles.label}>{localizedText('ui_18e6bb3f99681f')}</label>
           <div className={styles.codeRow}>
             <UiInput
               ref={codeRef} id="code" name="code" type="text" inputMode="numeric"
               autoComplete="one-time-code" pattern="[0-9]{6}" required
-              className={styles.input} placeholder="6位验证码" value={code}
+              className={styles.input} placeholder={localizedText('ui_e7f57cfdd2144e')} value={code}
               onChange={(e) => { setCode(sanitizePhone(e.target.value).slice(0, 6)); setError(''); }}
               disabled={busy}
             />
             <UiButton variant="plain" type="button" onClick={handleSendCode}
               disabled={!validateChinaPhone(phone) || countdown > 0 || busy}
               className={styles.sendButton}>
-              {sending ? '发送中…' : countdown > 0 ? `${countdown}秒后重发` : '获取验证码'}
+              {displayLabel(sending ? localizedText('ui_364970d8168ca5') : countdown > 0 ? localizedFormat('ui_63f90ac0b742a1', { value0: countdown }) : localizedText('ui_3b91d186d44ec8'))}
             </UiButton>
           </div>
           <div aria-live="polite">
-            {status && <p className={styles.hint}>{status}</p>}
+            {status && <p className={styles.hint}>{displayLabel(status)}</p>}
           </div>
         </div>
-        {error && <p role="alert" className={styles.error}>{error}</p>}
+        {error && <p role="alert" className={styles.error}>{displayLabel(error)}</p>}
         <div>
-          <p className={`${styles.note} mb-4`}>未注册的手机号验证后将自动创建账号</p>
+          <p className={`${styles.note} mb-4`}>{localizedText('ui_b399fa37fe7642')}</p>
           <UiButton variant="plain" type="submit" disabled={!validateChinaPhone(phone) || code.length !== 6 || busy} className={styles.primary}>
             {loggingIn && <Loader2 size={18} className="animate-spin" aria-hidden="true" />}
-            {loggingIn ? '登录中…' : '登录 / 注册'}
+            {displayLabel(loggingIn ? localizedText('ui_3f06ed8f8c380d') : localizedText('ui_e5533fd28356f3'))}
           </UiButton>
           <p className={`${styles.hint} !mt-4`}>
-            点击登录 / 注册，即表示同意
-            <Link href="/terms" target="_blank" rel="noopener noreferrer" className="inline-block underline underline-offset-4">《服务条款》</Link>
-            和
-            <Link href="/privacy" target="_blank" rel="noopener noreferrer" className="inline-block underline underline-offset-4">《隐私政策》</Link>
+            {localizedText('ui_9c2f5afc48a6c3')}<Link href="/terms" target="_blank" rel="noopener noreferrer" className="inline-block underline underline-offset-4">{localizedText('ui_e1c157d211b43f')}</Link>
+            {localizedText('ui_3d7114281f5b59')}<Link href="/privacy" target="_blank" rel="noopener noreferrer" className="inline-block underline underline-offset-4">{localizedText('ui_cd6ceb4a7e433d')}</Link>
           </p>
         </div>
       </form>

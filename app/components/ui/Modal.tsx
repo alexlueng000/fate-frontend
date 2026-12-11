@@ -1,4 +1,8 @@
 'use client';
+import { displayLabel } from '@/app/lib/i18n/display';
+
+import { t as localizedText } from '@/app/lib/i18n';
+
 
 import { forwardRef, useCallback, useEffect, useId, useRef, type DialogHTMLAttributes, type ReactNode } from 'react';
 import { X } from 'lucide-react';
@@ -71,7 +75,7 @@ export function Modal({ open, onClose, title, children, size = 'md', dismissible
   }, [open]);
 
   return <DialogSurface ref={dialog} className={`ui-modal ui-modal-${size} ${bare ? 'ui-modal-bare' : ''} ${className}`}
-    aria-labelledby={labelledBy || (title ? titleId : undefined)} aria-label={!labelledBy && !title ? '操作弹窗' : undefined}
+    aria-labelledby={labelledBy || (title ? titleId : undefined)} aria-label={displayLabel(!labelledBy && !title ? localizedText('ui_d2a3292cdd2c1b') : undefined)}
     onCancel={(event) => { event.preventDefault(); if (dismissible) onClose(); }}
     onClick={(event) => {
       if (!dismissible || event.target !== event.currentTarget) return;
@@ -79,10 +83,10 @@ export function Modal({ open, onClose, title, children, size = 'md', dismissible
       if (event.clientX < rect.left || event.clientX > rect.right || event.clientY < rect.top || event.clientY > rect.bottom) onClose();
     }}>
     {title && !bare && <div className="ui-modal-header">
-      <h2 id={titleId}>{title}</h2>
-      {dismissible && <Button variant="icon" onClick={onClose} aria-label="关闭弹窗"><X size={20} aria-hidden /></Button>}
+      <h2 id={titleId}>{displayLabel(title)}</h2>
+      {dismissible && <Button variant="icon" onClick={onClose} aria-label={localizedText('ui_617e99107e2ace')}><X size={20} aria-hidden /></Button>}
     </div>}
-    {title && bare && !labelledBy && <h2 id={titleId} className="sr-only">{title}</h2>}
+    {title && bare && !labelledBy && <h2 id={titleId} className="sr-only">{displayLabel(title)}</h2>}
     {children}
   </DialogSurface>;
 }

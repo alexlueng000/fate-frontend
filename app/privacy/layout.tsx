@@ -1,8 +1,9 @@
+import { t as localizedText } from '@/app/lib/i18n';
 import type { Metadata } from 'next';
 
 export const metadata: Metadata = {
-  title: '隐私政策',
-  description: '易凡文化隐私政策，了解我们如何收集、使用和保护您的个人信息，保障您的数据安全。',
+  title: localizedText('ui_e464b41fd5c45b'),
+  description: localizedText('ui_6968c59c527318'),
 };
 
 export default function PrivacyLayout({ children }: { children: React.ReactNode }) {

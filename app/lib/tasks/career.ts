@@ -1,3 +1,4 @@
+import { t as localizedText, formatMessage as localizedFormat } from '@/app/lib/i18n';
 export type CareerTaskMode = 'bazi' | 'liuyao';
 
 export type CareerTaskDraft = {
@@ -43,39 +44,39 @@ function withFallback(value: string, fallback: string) {
 }
 
 export function buildCareerBaziPrompt(draft: CareerTaskDraft) {
-  const topic = withFallback(draft.topic, '我正在看工作或事业方向');
-  const currentSituation = withFallback(draft.currentSituation, '目前还没有补充具体背景');
-  const timeframe = withFallback(draft.timeframe, '尚未指定，请在需要时向我确认');
-  const options = withFallback(draft.options, '暂无明确选项，先看长期方向');
+  const topic = withFallback(draft.topic, localizedText('ui_052452a8c48aaa'));
+  const currentSituation = withFallback(draft.currentSituation, localizedText('ui_d971f82da623dd'));
+  const timeframe = withFallback(draft.timeframe, localizedText('ui_d55af816f94c56'));
+  const options = withFallback(draft.options, localizedText('ui_3e59bc58c71526'));
 
   return [
-    '我正在处理一个事业选择任务，请基于我的八字来分析，不要脱离八字体系泛泛建议。',
+    localizedText('ui_13681fd3e15383'),
     '',
-    `我的问题：${topic}`,
-    `当前情况：${currentSituation}`,
-    `正在比较或纠结的选项：${options}`,
-    `我希望重点看：${timeframe}`,
+    localizedFormat('ui_487eb6e1b3cf39', { value0: topic }),
+    localizedFormat('ui_7a03dde62481d8', { value0: currentSituation }),
+    localizedFormat('ui_d3d2cf263ad7b1', { value0: options }),
+    localizedFormat('ui_495d8390843bf1', { value0: timeframe }),
     '',
-    '如果缺少作答所必需的信息，请先澄清；否则首次解读请使用以下三级标题：',
-    '### 核心观察：简明说明传统文化视角下的观察，不承诺结果。',
-    '### 分析依据：区分命盘信息、传统解释与我提供的现实事实；不要编造未提供的背景。',
-    '### 现实建议：提供 1–3 个可执行动作和复盘条件，尊重我指定的时间范围。',
-    '后续追问直接回答，不重复完整报告。',
+    localizedText('ui_b514b9e2f8df5f'),
+    localizedText('ui_db866b7f1241d7'),
+    localizedText('ui_80d606c48a5656'),
+    localizedText('ui_0d43954de5670e'),
+    localizedText('ui_58bbfb2cdeeac2'),
   ].join('\n');
 }
 
 export function buildCareerLiuyaoQuestion(draft: CareerTaskDraft) {
-  const topic = withFallback(draft.topic, '我正在判断一个具体的工作或事业选择');
-  const currentSituation = withFallback(draft.currentSituation, '目前还没有补充具体背景');
-  const timeframe = withFallback(draft.timeframe, '近期');
-  const options = withFallback(draft.options, '这个具体选择');
+  const topic = withFallback(draft.topic, localizedText('ui_ce6575245eb909'));
+  const currentSituation = withFallback(draft.currentSituation, localizedText('ui_d971f82da623dd'));
+  const timeframe = withFallback(draft.timeframe, localizedText('ui_73b90324bcab9f'));
+  const options = withFallback(draft.options, localizedText('ui_0d1d867da357d5'));
 
   return [
     `${topic}。`,
-    `具体选择：${options}。`,
-    `当前情况：${currentSituation}。`,
-    `重点观察时间：${timeframe}。`,
-    '请帮我看这件事现在能不能推进、风险在哪里、接下来应该怎么做，以及什么时候回来复盘。',
+    localizedFormat('ui_9797f87a7304d9', { value0: options }),
+    localizedFormat('ui_d4d168de87cf50', { value0: currentSituation }),
+    localizedFormat('ui_0b00d936d6cedd', { value0: timeframe }),
+    localizedText('ui_71b78561d84349'),
   ].join('');
 }
 
@@ -89,22 +90,22 @@ export function buildCareerTaskHref(draft: CareerTaskDraft) {
 }
 
 export function createCareerTaskContext(draft: CareerTaskDraft): CareerTaskContext {
-  const topic = withFallback(draft.topic, '事业选择');
-  const modeLabel = draft.mode === 'bazi' ? '长期事业方向' : '具体事业选择';
+  const topic = withFallback(draft.topic, localizedText('ui_8b0c4ba2b84beb'));
+  const modeLabel = draft.mode === 'bazi' ? localizedText('ui_e8f8adb7fd848f') : localizedText('ui_556ab2e42e590d');
 
   return {
     taskType: 'career',
     mode: draft.mode,
     title: `${modeLabel}：${topic}`,
     summary: draft.mode === 'bazi'
-      ? '正在用八字看长期方向、阶段节奏和未来 30 天行动。'
-      : '正在用六爻判断具体事项、风险点和观察时间。',
+      ? localizedText('ui_16964eac213563')
+      : localizedText('ui_8a958c9fc759ec'),
     nextAction: draft.mode === 'bazi'
-      ? '先生成事业阶段分析，再根据结论选择一个 7 天行动。'
-      : '先完成六爻排盘并开启解读，再记录需要观察的信号。',
+      ? localizedText('ui_ac7c9e3c535c47')
+      : localizedText('ui_00e54128498304'),
     followUpHint: draft.mode === 'bazi'
-      ? '如果出现具体 offer、合作或跳槽窗口，可以回到六爻判断。'
-      : '按解读里的观察时间点回来复盘，避免一次定死。',
+      ? localizedText('ui_b4b6e76de46113')
+      : localizedText('ui_0f65df5447daac'),
     href: buildCareerTaskHref(draft),
     updatedAt: new Date().toISOString(),
     facts: { topic: clean(draft.topic), currentSituation: clean(draft.currentSituation), options: clean(draft.options), timeframe: clean(draft.timeframe) },

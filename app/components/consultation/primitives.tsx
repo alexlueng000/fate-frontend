@@ -1,4 +1,8 @@
 'use client';
+import { displayLabel } from '@/app/lib/i18n/display';
+
+import { t as localizedText } from '@/app/lib/i18n';
+
 
 import * as Accordion from '@radix-ui/react-accordion';
 import * as Dialog from '@radix-ui/react-dialog';
@@ -10,7 +14,7 @@ export function EvidencePanel({ title, children }: { title: string; children: Re
   return <Accordion.Root type="single" collapsible className="consult-evidence">
     <Accordion.Item value="evidence">
       <Accordion.Header><Accordion.Trigger className="consult-evidence-trigger">
-        {title}<ChevronDown size={16} aria-hidden />
+        {displayLabel(title)}<ChevronDown size={16} aria-hidden />
       </Accordion.Trigger></Accordion.Header>
       <Accordion.Content className="consult-evidence-content"><div>{children}</div></Accordion.Content>
     </Accordion.Item>
@@ -26,10 +30,10 @@ export function ContextDrawer({ title, description, trigger, children }: {
       <Dialog.Overlay className="consult-drawer-overlay" />
       <Dialog.Content className="consult-drawer">
         <div className="flex items-center justify-between gap-4">
-          <Dialog.Title className="font-serif text-xl">{title}</Dialog.Title>
-          <Dialog.Close className="consult-icon-button" aria-label="关闭面板"><X size={20} /></Dialog.Close>
+          <Dialog.Title className="font-serif text-xl">{displayLabel(title)}</Dialog.Title>
+          <Dialog.Close className="consult-icon-button" aria-label={localizedText('ui_e453bb7ac8e185')}><X size={20} /></Dialog.Close>
         </div>
-        <Dialog.Description className="mt-2 text-sm text-[var(--color-text-secondary)]">{description}</Dialog.Description>
+        <Dialog.Description className="mt-2 text-sm text-[var(--color-text-secondary)]">{displayLabel(description)}</Dialog.Description>
         <div className="mt-6">{children}</div>
       </Dialog.Content>
     </Dialog.Portal>
@@ -38,9 +42,9 @@ export function ContextDrawer({ title, description, trigger, children }: {
 
 export function EmptyReading({ title, description, children }: { title: string; description: string; children?: ReactNode }) {
   return <section className="consult-empty">
-    <p className="consult-eyebrow">从一个具体的问题开始</p>
-    <h2 className="font-serif text-2xl">{title}</h2>
-    <p className="mt-4 leading-7 text-[var(--color-text-secondary)]">{description}</p>
+    <p className="consult-eyebrow">{localizedText('ui_703b3908e39a7d')}</p>
+    <h2 className="font-serif text-2xl">{displayLabel(title)}</h2>
+    <p className="mt-4 leading-7 text-[var(--color-text-secondary)]">{displayLabel(description)}</p>
     {children && <div className="mt-6">{children}</div>}
   </section>;
 }

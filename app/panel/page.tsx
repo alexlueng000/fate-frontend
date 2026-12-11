@@ -1,4 +1,8 @@
 'use client';
+import { displayLabel } from '@/app/lib/i18n/display';
+
+import { t as localizedText, formatMessage as localizedFormat } from '@/app/lib/i18n';
+
 import { Button as UiButton } from '@/app/components/ui';
 
 
@@ -80,8 +84,7 @@ function HeaderMenu({
         className="w-full flex items-center gap-2.5 px-4 py-3 text-sm text-[var(--color-text-primary)] hover:bg-[var(--color-bg-hover)] focus-visible:bg-[var(--color-bg-hover)] focus-visible:outline-none transition-colors text-left"
       >
         <FileText className="w-4 h-4 text-[var(--color-text-muted)] flex-shrink-0" aria-hidden />
-        查看命理报告
-      </UiButton>
+        {localizedText('ui_3ffe15073d8add')}</UiButton>
       <div className="h-px bg-[var(--color-border)]" role="separator" />
       <UiButton variant="plain"
         role="menuitem"
@@ -89,8 +92,7 @@ function HeaderMenu({
         className="w-full flex items-center gap-2.5 px-4 py-3 text-sm text-[var(--color-text-primary)] hover:bg-[var(--color-bg-hover)] focus-visible:bg-[var(--color-bg-hover)] focus-visible:outline-none transition-colors text-left"
       >
         <Edit3 className="w-4 h-4 text-[var(--color-text-muted)] flex-shrink-0" aria-hidden />
-        修改资料
-      </UiButton>
+        {localizedText('ui_dfbb2360c7d084')}</UiButton>
       <div className="h-px bg-[var(--color-border)]" role="separator" />
       <UiButton variant="plain"
         role="menuitem"
@@ -98,8 +100,7 @@ function HeaderMenu({
         className="w-full flex items-center gap-2.5 px-4 py-3 text-sm text-[var(--color-primary)] hover:bg-[var(--color-bg-hover)] focus-visible:bg-[var(--color-bg-hover)] focus-visible:outline-none transition-colors text-left"
       >
         <Trash2 className="w-4 h-4 text-[var(--color-primary)] flex-shrink-0" aria-hidden />
-        清空对话
-      </UiButton>
+        {localizedText('ui_c7d90ae0401695')}</UiButton>
     </div>
   );
 }
@@ -414,7 +415,7 @@ export default function PanelPage() {
 
   // ===== Send / Stream =====
   const sendStream = async (content: string, displayMessage?: string) => {
-    if (!conversationId) throw new Error('缺少会话，请刷新页面重试');
+    if (!conversationId) throw new Error(localizedText('ui_763ae8eb65c358'));
     if (streamingLockRef.current) return;
     streamingLockRef.current = true;
 
@@ -499,7 +500,7 @@ export default function PanelPage() {
       if (!res.ok) throw new Error(await readApiError(res));
       const data = await res.json();
       const full = pickReply(data).trim();
-      if (!full) throw new Error('未收到完整解读，原回答已保留。');
+      if (!full) throw new Error(localizedText('ui_be0825674a5bc6'));
       const { questions, cleanedContent } = parseSuggestedQuestions(full);
       const newReply = normalizeMarkdown(cleanedContent || '（后端未返回解读内容）');
       setMsgs(prev => {
@@ -527,7 +528,7 @@ export default function PanelPage() {
       });
       if (!res.ok) throw new Error(await readApiError(res));
       const data = await res.json().catch(() => null);
-      if (!data?.ok || typeof data.conversation_id !== 'string' || data.conversation_id === conversationId) throw new Error(data?.error || '未能确认新会话，请重新加载。');
+      if (!data?.ok || typeof data.conversation_id !== 'string' || data.conversation_id === conversationId) throw new Error(data?.error || localizedText('ui_dfb7e6baa02a8b'));
       const cid = data.conversation_id;
       // Clearing removes the conversation history/context, but the page should
       // immediately return to its ready state instead of the empty loading
@@ -652,32 +653,31 @@ export default function PanelPage() {
       <header className="reading-header">
         <div className="reading-header-inner">
           <div className="min-w-0 flex-1">
-            <p className="consult-eyebrow">{taskContext?.taskType === 'career' ? '接着聊聊事业' : '留一点空间，慢慢说'}</p>
-            <h1 className="font-serif text-xl sm:text-2xl leading-relaxed">{taskContext?.title || '我们接着聊'}</h1>
+            <p className="consult-eyebrow">{displayLabel(taskContext?.taskType === 'career' ? localizedText('ui_72aba3716a817a') : localizedText('ui_314c3645c9ae57'))}</p>
+            <h1 className="font-serif text-xl sm:text-2xl leading-relaxed">{displayLabel(taskContext?.title || localizedText('ui_dc50f0175ecb49'))}</h1>
           </div>
           <div className="reading-tools">
-            <ContextDrawer title="命盘与背景" description="查看本次解读使用的档案、排盘说明与现实背景。" trigger={<UiButton variant="plain" className="reading-pill">命盘与背景</UiButton>}>
-              <p className="mb-5 text-sm leading-7">{savedChart
-                ? `本次会话保存的命盘${typeof savedChart.solar_date === 'string' ? ` · 排盘时间 ${savedChart.solar_date}` : ''}`
-                : `${genderLabel} · ${profile?.birth_date || ''} · ${profile?.birth_time?.slice(0, 5) || ''} · ${profile?.birth_location || ''}`}</p>
-              {profileChanged && <p className="mb-4 text-sm leading-6 text-[var(--color-text-secondary)]">档案后来有过修改，本次对话继续使用保存时的命盘。</p>}
+            <ContextDrawer title={localizedText('ui_8652f143389c65')} description={localizedText('ui_72db4746ea0936')} trigger={<UiButton variant="plain" className="reading-pill">{localizedText('ui_8652f143389c65')}</UiButton>}>
+              <p className="mb-5 text-sm leading-7">{displayLabel(savedChart
+                ? localizedFormat('ui_bc66f914c050ab', { value0: typeof savedChart.solar_date === 'string' ? localizedFormat('ui_b8dfa561a82518', { value0: savedChart.solar_date }) : '' })
+                : `${genderLabel} · ${profile?.birth_date || ''} · ${profile?.birth_time?.slice(0, 5) || ''} · ${profile?.birth_location || ''}`)}</p>
+              {profileChanged && <p className="mb-4 text-sm leading-6 text-[var(--color-text-secondary)]">{localizedText('ui_59c7226152785f')}</p>}
               <MiniPillars fourPillars={fourPillars} loading={!fourPillars && !!profile} />
               <div className="mt-5"><TimeCorrectionNotice info={timeCorrection} /></div>
               {taskContext?.taskType === 'career' && <>
-                <p className="my-5 whitespace-pre-wrap leading-7">{taskContext.facts?.currentSituation || '尚未补充现实背景'}</p>
+                <p className="my-5 whitespace-pre-wrap leading-7">{displayLabel(taskContext.facts?.currentSituation || localizedText('ui_58e07d447f20da'))}</p>
                 {conversationId && Number(conversationId.replace(/\D/g, '')) > 0 && <ReviewNotes conversationId={Number(conversationId.replace(/\D/g, ''))} context={taskContext} />}
               </>}
-              <Link className="reading-pill mt-5 inline-flex" href="/profile/edit?returnTo=/panel">编辑出生档案</Link>
+              <Link className="reading-pill mt-5 inline-flex" href="/profile/edit?returnTo=/panel">{localizedText('ui_5f1efac81094c8')}</Link>
               <ReadingLink conversationId={conversationId} />
             </ContextDrawer>
             <div className="companion-quota"><QuotaBar type="chat" refreshKey={quotaRefreshKey} compact /></div>
             <UiButton variant="plain" type="button" className="reading-pill companion-clear inline-flex items-center gap-1.5"
               disabled={booting || !conversationId || loading || turn.busy || turn.blocked}
               onClick={() => { setShowMenu(false); setClearDialogOpen(true); }}>
-              <Trash2 size={14} aria-hidden />清空对话
-            </UiButton>
+              <Trash2 size={14} aria-hidden />{localizedText('ui_c7d90ae0401695')}</UiButton>
             <div className="relative" ref={menuRefCollapsed}>
-              <UiButton variant="plain" aria-label="更多操作" aria-haspopup="menu" aria-expanded={showMenu} className="consult-icon-button" onClick={() => setShowMenu(v => !v)} onKeyDown={e => { if (e.key === 'Escape') setShowMenu(false); }}><MoreVertical size={18} /></UiButton>
+              <UiButton variant="plain" aria-label={localizedText('ui_9f07d2ce4115f5')} aria-haspopup="menu" aria-expanded={showMenu} className="consult-icon-button" onClick={() => setShowMenu(v => !v)} onKeyDown={e => { if (e.key === 'Escape') setShowMenu(false); }}><MoreVertical size={18} /></UiButton>
               {showMenu && <HeaderMenu id="panel-header-menu" onReport={() => { setShowMenu(false); router.push('/report'); }} onEditProfile={() => { setShowMenu(false); router.push('/profile/edit?returnTo=/panel'); }} onClear={() => { setShowMenu(false); setClearDialogOpen(true); }} />}
             </div>
           </div>
@@ -689,12 +689,12 @@ export default function PanelPage() {
       <div className="relative flex min-h-0 flex-1">
         {!hasDiscussion ? <div className="reading-welcome" ref={scrollRef}>
           <div className="reading-welcome-inner">
-            <p className="consult-eyebrow">不用组织好语言，一两句话也可以</p>
-            <h2 className="font-serif text-3xl sm:text-4xl leading-snug">想继续聊上次的事，<br className="hidden md:block" />还是有新的情况想说？</h2>
-            <p className="reading-welcome-copy">可以说说今天发生的一件小事，也可以回到还没聊完的话题。不急着找到答案，我们一起理一理。</p>
-            <Link href="/history" className="companion-history">找回上次的对话 <span aria-hidden="true">↗</span></Link>
-            <p className="mb-3 mt-7 text-xs text-[var(--color-text-muted)]">如果一时不知道从哪说起</p>
-            <div className="reading-topics">{quickButtons.slice(0, 3).map(button => <UiButton variant="plain" className="reading-pill" key={button.label} disabled={!canUseQuick} onClick={() => sendQuick(button.label, button.prompt)}>{/事业|工作|职业/.test(button.label) ? '聊聊最近的工作' : /感情|婚|恋/.test(button.label) ? '想聊聊一段关系' : /财|钱/.test(button.label) ? '聊聊最近的收支' : button.label}</UiButton>)}</div>
+            <p className="consult-eyebrow">{localizedText('ui_8df2fae8272393')}</p>
+            <h2 className="font-serif text-3xl sm:text-4xl leading-snug">{localizedText('ui_d58a707d019bc3')}<br className="hidden md:block" />{localizedText('ui_4e284f5b95d7d5')}</h2>
+            <p className="reading-welcome-copy">{localizedText('ui_717c6f9de3ffef')}</p>
+            <Link href="/history" className="companion-history">{localizedText('ui_fb82ba44eee649')}<span aria-hidden="true">↗</span></Link>
+            <p className="mb-3 mt-7 text-xs text-[var(--color-text-muted)]">{localizedText('ui_40b23e6a528cab')}</p>
+            <div className="reading-topics">{quickButtons.slice(0, 3).map(button => <UiButton variant="plain" className="reading-pill" key={button.label} disabled={!canUseQuick} onClick={() => sendQuick(button.label, button.prompt)}>{displayLabel(/事业|工作|职业/.test(button.label) ? localizedText('ui_b7934aea923b2c') : /感情|婚|恋/.test(button.label) ? localizedText('ui_118fcd14e11a4b') : /财|钱/.test(button.label) ? localizedText('ui_721a989e754e48') : button.label)}</UiButton>)}</div>
           </div>
         </div> : <MessageList
           conversationId={conversationId}
@@ -717,23 +717,23 @@ export default function PanelPage() {
           <UiButton variant="icon"
             type="button"
             onClick={() => scrollRef.current?.scrollTo({ top: 0, behavior: 'smooth' })}
-            aria-label="回到对话顶部"
-            title="回到顶部"
+            aria-label={localizedText('ui_c5524ee6f8df5f')}
+            title={localizedText('ui_53d77f56548dac')}
             className="absolute bottom-4 right-4 z-40 inline-flex min-h-12 min-w-12 items-center justify-center gap-2 rounded-full border border-[var(--color-primary)]/25 bg-[var(--color-bg-elevated)]/95 px-3 text-sm font-medium text-[var(--color-primary)] shadow-lg backdrop-blur transition hover:-translate-y-0.5 hover:bg-[var(--color-bg-hover)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-primary)]/40 sm:px-4"
           >
             <ArrowUp className="h-5 w-5" aria-hidden="true" />
-            <span className="hidden sm:inline">回到顶部</span>
+            <span className="hidden sm:inline">{localizedText('ui_53d77f56548dac')}</span>
           </UiButton>
         )}
       </div>
 
       {/* Inline error below messages. Loading is shown inside the pending assistant reply. */}
-      {err && !turn.error && !turn.notice && <div role="alert" className="flex-shrink-0 px-4 pb-2 text-sm text-[var(--color-primary-deeper)]">{err}</div>}
+      {err && !turn.error && !turn.notice && <div role="alert" className="flex-shrink-0 px-4 pb-2 text-sm text-[var(--color-primary-deeper)]">{displayLabel(err)}</div>}
       <div className="px-4 pb-2"><TurnRecovery {...turn} /></div>
       <footer className="reading-footer">
-        {(dailyContext || msgs.some(message => message.role === 'user')) && <div className="companion-recent" aria-label="当前对话线索">
-          <span>{dailyContext ? '今天的线索' : '你刚才提到'}</span>
-          <p>{dailyContext?.theme || [...msgs].reverse().find(message => message.role === 'user')?.content}</p>
+        {(dailyContext || msgs.some(message => message.role === 'user')) && <div className="companion-recent" aria-label={localizedText('ui_3254140fa46233')}>
+          <span>{displayLabel(dailyContext ? localizedText('ui_3354d56594c1fd') : localizedText('ui_ad4616a2267d1d'))}</span>
+          <p>{displayLabel(dailyContext?.theme || [...msgs].reverse().find(message => message.role === 'user')?.content)}</p>
         </div>}
         <div className="reading-composer">
           <InputArea value={input} onChange={turn.onInputChange} onKeyDown={onKeyDown}
@@ -741,22 +741,22 @@ export default function PanelPage() {
             onSend={send} onRegenerate={regenerate}
             onStop={turn.stop}
             showRegenerate={false} showClear={false} allowEnterToSend={false} maxRows={4}
-            placeholder={dailyContext ? '这段提醒，让你想到了什么？' : '说说现在的情况，一两句话也可以…'} />
-          <div className="reading-composer-meta"><span>可以接着聊，也可以换个话题</span><span>Enter 发送 · Shift+Enter 换行</span></div>
+            placeholder={displayLabel(dailyContext ? localizedText('ui_c8700334020b07') : localizedText('ui_68b90a9814eeb0'))} />
+          <div className="reading-composer-meta"><span>{localizedText('ui_a566d1de95e107')}</span><span>{localizedText('ui_9223c3eef15ca9')}</span></div>
         </div>
-        <p className="companion-disclaimer mt-2 text-center text-[11px] text-[var(--color-text-muted)]">传统文化视角与现实思考参考，决定由你做出。</p>
+        <p className="companion-disclaimer mt-2 text-center text-[11px] text-[var(--color-text-muted)]">{localizedText('ui_884cf016e41a36')}</p>
       </footer>
 
       <QuotaExhaustedDialog
         open={quotaDialogOpen}
         onClose={() => setQuotaDialogOpen(false)}
-        title="八字次数已用完"
-        message={quotaDialogMessage}
+        title={localizedText('ui_400808137a9673')}
+        message={displayLabel(quotaDialogMessage)}
       />
       <ConfirmDialog
         open={clearDialogOpen}
-        title="清空当前对话？"
-        message={'将开始一段空白对话，不再沿用当前问题和背景。\n原对话与报告保留在解读记录中，随时可以重新打开。'}
+        title={localizedText('ui_37e82d0d99fc61')}
+        message={localizedText('ui_be4ce851d53edb')}
         confirmLabel="确认清空"
         busy={loading}
         onClose={() => setClearDialogOpen(false)}

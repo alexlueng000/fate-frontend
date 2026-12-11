@@ -1,4 +1,8 @@
 'use client';
+import { displayLabel } from '@/app/lib/i18n/display';
+
+import { t as localizedText } from '@/app/lib/i18n';
+
 import { Button as UiButton, Input as UiInput, Textarea as UiTextarea } from '@/app/components/ui';
 
 
@@ -35,17 +39,17 @@ const MODE_OPTIONS: Array<{
 }> = [
   {
     mode: 'bazi',
-    eyebrow: '我想看长期关系模式',
-    title: '用八字看感情节奏',
-    description: '适合看你在亲密关系里的重复倾向、正缘偏好、适合主动还是观察，以及未来一段时间该怎样让关系更清楚。',
+    eyebrow: localizedText('ui_792cec39dd1581'),
+    title: localizedText('ui_e085911e96699a'),
+    description: localizedText('ui_219d435fbebc8d'),
     checks: ['感情表达、依恋倾向、择偶偏好', '当前阶段宜推进还是宜观察', '未来 30 天低压力行动建议'],
     icon: FileText,
   },
   {
     mode: 'liuyao',
-    eyebrow: '我有一个具体关系问题',
-    title: '用六爻判断一段关系',
-    description: '适合判断复合、表白、冷战、对方态度、是否继续推进，重点看当下风险和接下来要观察的信号。',
+    eyebrow: localizedText('ui_b05f3348536e7c'),
+    title: localizedText('ui_74a5697e800cd1'),
+    description: localizedText('ui_43a65f46a6ccb2'),
     checks: ['对方态度、关系成败倾向、风险点', '建议行动和不宜做的事', '接下来要观察的时间点'],
     icon: Compass,
   },
@@ -99,7 +103,7 @@ export default function RelationshipTaskPage() {
     return (
       <main className="min-h-full bg-[var(--color-bg)] px-4 py-6 sm:px-8 sm:py-8">
         <div className="mx-auto flex min-h-[55vh] max-w-5xl items-center justify-center">
-          <div className="text-sm text-[var(--color-text-secondary)]">正在进入感情关系</div>
+          <div className="text-sm text-[var(--color-text-secondary)]">{localizedText('ui_12aa3a645e8ce9')}</div>
         </div>
       </main>
     );
@@ -109,13 +113,11 @@ export default function RelationshipTaskPage() {
     <main className="min-h-full bg-[var(--color-bg)] px-4 pb-24 pt-5 sm:px-8 sm:pb-10 sm:pt-7">
       <div className="mx-auto w-full max-w-5xl">
         <header className="mb-6 border-b border-[var(--color-border)] pb-5 sm:mb-8">
-          <p className="mb-2 text-[13px] font-medium tracking-[0.04em] text-[var(--color-text-muted)]">感情关系</p>
+          <p className="mb-2 text-[13px] font-medium tracking-[0.04em] text-[var(--color-text-muted)]">{localizedText('ui_ca1a90e6ada251')}</p>
           <h1 className="font-serif text-[1.45rem] font-medium leading-tight text-[var(--color-text-primary)] sm:text-[1.9rem]">
-            先看清关系里的模式，再判断眼前这一步。
-          </h1>
+            {localizedText('ui_1f03c27f68038c')}</h1>
           <p className="mt-3 max-w-2xl text-[16px] leading-7 text-[var(--color-text-secondary)]">
-            八字看长期模式，六爻看具体关系节点。你不用先整理成标准问题，只要把卡住的地方说清楚。
-          </p>
+            {localizedText('ui_bdafa29bb20ce1')}</p>
         </header>
 
         <section className="grid gap-4 lg:grid-cols-2">
@@ -145,21 +147,21 @@ export default function RelationshipTaskPage() {
                   <span className={`text-xs font-medium tracking-[0.04em] ${
                     active ? 'text-[var(--color-primary)]' : 'text-[var(--color-text-muted)]'
                   }`}>
-                    {active ? '已选择' : '点击选择'}
+                    {displayLabel(active ? localizedText('ui_3f4ebc4aad9793') : localizedText('ui_e23002e09d9de0'))}
                   </span>
                 </div>
-                <p className="text-sm font-medium text-[var(--color-text-secondary)]">{item.eyebrow}</p>
+                <p className="text-sm font-medium text-[var(--color-text-secondary)]">{displayLabel(item.eyebrow)}</p>
                 <h2 className="mt-2 font-serif text-xl font-medium leading-snug text-[var(--color-text-primary)]">
-                  {item.title}
+                  {displayLabel(item.title)}
                 </h2>
                 <p className="mt-3 text-[16px] leading-7 text-[var(--color-text-body)]">
-                  {item.description}
+                  {displayLabel(item.description)}
                 </p>
                 <div className="mt-5 space-y-2 text-sm leading-6 text-[var(--color-text-secondary)]">
                   {item.checks.map((check) => (
                     <div key={check} className="flex gap-2">
                       <CheckCircle2 className="mt-1 h-4 w-4 shrink-0 text-[var(--color-primary)]" strokeWidth={1.6} />
-                      <span>{check}</span>
+                      <span>{displayLabel(check)}</span>
                     </div>
                   ))}
                 </div>
@@ -171,26 +173,25 @@ export default function RelationshipTaskPage() {
         <section className="mt-5 border border-[var(--color-border-strong)] bg-[var(--color-bg-elevated)] p-5 sm:p-6">
           <div className="mb-5 flex items-center gap-2 text-sm font-medium text-[var(--color-text-secondary)]">
             <Heart className="h-4 w-4 text-[var(--color-primary)]" strokeWidth={1.6} />
-            补充关键关系信息
-          </div>
+            {localizedText('ui_9a097db39b32f0')}</div>
 
           <div className="grid gap-4">
             <label className="block">
-              <span className="mb-2 block text-sm font-medium text-[var(--color-text-primary)]">你现在最想看清什么？</span>
+              <span className="mb-2 block text-sm font-medium text-[var(--color-text-primary)]">{localizedText('ui_0722538b9de973')}</span>
               <UiInput
                 value={topic}
                 onChange={(event) => setTopic(event.target.value)}
-                placeholder={mode === 'bazi' ? '例如：我为什么总是在关系里很累' : '例如：这段关系还要不要继续推进'}
+                placeholder={displayLabel(mode === 'bazi' ? localizedText('ui_2b9f7abdf7d360') : localizedText('ui_37a9ee217d5414'))}
                 className="min-h-11 w-full rounded-[3px] border border-[var(--color-border)] bg-[var(--color-bg)] px-4 text-[16px] text-[var(--color-text-primary)] outline-none transition-colors placeholder:text-[var(--color-text-hint)] focus:border-[var(--color-primary)] focus:ring-[3px] focus:ring-[rgba(181,68,52,0.12)]"
               />
             </label>
 
             <label className="block">
-              <span className="mb-2 block text-sm font-medium text-[var(--color-text-primary)]">当前情况</span>
+              <span className="mb-2 block text-sm font-medium text-[var(--color-text-primary)]">{localizedText('ui_f0ec46d485198d')}</span>
               <UiTextarea
                 value={currentSituation}
                 onChange={(event) => setCurrentSituation(event.target.value)}
-                placeholder="例如：我们最近联系变少了，我不知道是该主动沟通，还是先观察一段时间。"
+                placeholder={localizedText('ui_9b8e4c800625c8')}
                 rows={4}
                 className="w-full resize-none rounded-[3px] border border-[var(--color-border)] bg-[var(--color-bg)] px-4 py-3 text-[16px] leading-7 text-[var(--color-text-primary)] outline-none transition-colors placeholder:text-[var(--color-text-hint)] focus:border-[var(--color-primary)] focus:ring-[3px] focus:ring-[rgba(181,68,52,0.12)]"
               />
@@ -199,21 +200,20 @@ export default function RelationshipTaskPage() {
             <div className="grid gap-4 md:grid-cols-2">
               <label className="block">
                 <span className="mb-2 block text-sm font-medium text-[var(--color-text-primary)]">
-                  具体对象或选择
-                </span>
+                  {localizedText('ui_c7bd5714f2cf3b')}</span>
                 <UiInput
                   value={options}
                   onChange={(event) => setOptions(event.target.value)}
-                  placeholder={mode === 'bazi' ? '例如：单身 / 暧昧对象 / 当前伴侣' : '例如：主动联系对方 / 暂时不推进'}
+                  placeholder={displayLabel(mode === 'bazi' ? localizedText('ui_20074eacf3fea1') : localizedText('ui_fd5397f5e655b8'))}
                   className="min-h-11 w-full rounded-[3px] border border-[var(--color-border)] bg-[var(--color-bg)] px-4 text-[16px] text-[var(--color-text-primary)] outline-none transition-colors placeholder:text-[var(--color-text-hint)] focus:border-[var(--color-primary)] focus:ring-[3px] focus:ring-[rgba(181,68,52,0.12)]"
                 />
               </label>
               <label className="block">
-                <span className="mb-2 block text-sm font-medium text-[var(--color-text-primary)]">希望重点看多久</span>
+                <span className="mb-2 block text-sm font-medium text-[var(--color-text-primary)]">{localizedText('ui_4a58138272cc40')}</span>
                 <UiInput
                   value={timeframe}
                   onChange={(event) => setTimeframe(event.target.value)}
-                  placeholder="例如：未来 30 天 / 这两周 / 今年下半年"
+                  placeholder={localizedText('ui_fd9ef15ccc574d')}
                   className="min-h-11 w-full rounded-[3px] border border-[var(--color-border)] bg-[var(--color-bg)] px-4 text-[16px] text-[var(--color-text-primary)] outline-none transition-colors placeholder:text-[var(--color-text-hint)] focus:border-[var(--color-primary)] focus:ring-[3px] focus:ring-[rgba(181,68,52,0.12)]"
                 />
               </label>
@@ -222,9 +222,9 @@ export default function RelationshipTaskPage() {
 
           <div className="mt-5 grid gap-3 border-t border-[var(--color-border)] pt-5 sm:grid-cols-[1fr_auto] sm:items-center">
             <p className="text-sm leading-6 text-[var(--color-text-secondary)]">
-              {mode === 'bazi'
-                ? '下一步会进入八字对话，并要求 AI 给出关系模式、当前节奏、未来 30 天行动和复盘点。'
-                : '下一步会进入六爻问事，先完成排盘，再看对方态度、风险点、行动建议和观察时间。'}
+              {displayLabel(mode === 'bazi'
+                ? localizedText('ui_776f25d5c9b8d9')
+                : localizedText('ui_b81d95e858e3c9'))}
             </p>
             <UiButton variant="primary"
               type="button"
@@ -232,8 +232,7 @@ export default function RelationshipTaskPage() {
               className="inline-flex min-h-12 items-center justify-center gap-2 rounded-[3px] bg-[var(--color-primary)] px-5 text-sm font-medium text-[var(--color-text-inverse)] transition-colors hover:bg-[var(--color-primary-hover)] focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-[rgba(181,68,52,0.12)] disabled:cursor-not-allowed disabled:opacity-60"
               disabled={!canStart}
             >
-              进入分析
-              <ArrowRight className="h-4 w-4" strokeWidth={1.6} />
+              {localizedText('ui_54c6e279dc9e2b')}<ArrowRight className="h-4 w-4" strokeWidth={1.6} />
             </UiButton>
           </div>
         </section>
@@ -241,15 +240,14 @@ export default function RelationshipTaskPage() {
         <section className="mt-4 border border-[var(--color-border)] bg-[var(--color-bg-elevated)] p-5 sm:p-6">
           <div className="mb-4 flex items-center gap-2 text-sm font-medium text-[var(--color-text-secondary)]">
             <ListChecks className="h-4 w-4 text-[var(--color-primary)]" strokeWidth={1.6} />
-            这条任务流会怎么走
-          </div>
+            {localizedText('ui_57ed552b9f2e3d')}</div>
           <div className="grid gap-px border border-[var(--color-border)] bg-[var(--color-border)] md:grid-cols-4">
             {FLOW_STEPS.map((label, index) => (
               <div key={label} className="bg-[var(--color-bg)] p-4">
                 <p className="text-xs font-medium tracking-[0.04em] text-[var(--color-text-muted)]">
-                  {String(index + 1).padStart(2, '0')}
+                  {displayLabel(String(index + 1).padStart(2, '0'))}
                 </p>
-                <p className="mt-2 text-sm font-medium text-[var(--color-text-primary)]">{label}</p>
+                <p className="mt-2 text-sm font-medium text-[var(--color-text-primary)]">{displayLabel(label)}</p>
               </div>
             ))}
           </div>

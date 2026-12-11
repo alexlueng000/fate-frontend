@@ -1,4 +1,6 @@
 'use client';
+import { t as localizedText } from '@/app/lib/i18n';
+
 import { Card as UiCard } from '@/app/components/ui';
 
 
@@ -17,8 +19,7 @@ export default function TermsPage() {
           className="inline-flex items-center gap-2 text-[var(--color-text-muted)] hover:text-[var(--color-primary)] mb-8 transition-colors"
         >
           <ArrowLeft className="w-4 h-4" />
-          返回首页
-        </Link>
+          {localizedText('ui_d66f4359dae371')}</Link>
 
         {/* 标题 */}
         <div className="text-center mb-12">
@@ -26,94 +27,71 @@ export default function TermsPage() {
             className="text-4xl font-bold text-[var(--color-text-primary)] mb-4"
             style={{ fontFamily: 'var(--font-display)' }}
           >
-            服务条款
-          </h1>
+            {localizedText('ui_9303687a9ccf13')}</h1>
           <p className="text-[var(--color-text-muted)]">
-            最后更新：2026年1月
-          </p>
+            {localizedText('ui_79c0e492fd4220')}</p>
         </div>
 
         {/* 内容 */}
         <UiCard className="card p-8 space-y-6 text-[var(--color-text-secondary)] leading-relaxed">
           <section>
             <h2 className="text-2xl font-bold text-[var(--color-text-primary)] mb-4">
-              1. 服务说明
-            </h2>
+              {localizedText('ui_eef136e512fcde')}</h2>
             <p>
-              易凡是一个基于传统八字命理与现代AI技术的在线分析平台。
-              我们提供的服务仅供娱乐和参考，不构成任何形式的专业建议。
-            </p>
+              {localizedText('ui_40b887b9d5e0f7')}</p>
           </section>
 
           <section>
             <h2 className="text-2xl font-bold text-[var(--color-text-primary)] mb-4">
-              2. 用户责任
-            </h2>
+              {localizedText('ui_5a91566ca59733')}</h2>
             <ul className="list-disc list-inside space-y-2">
-              <li>您需提供准确的出生信息以获得更准确的分析结果</li>
-              <li>您理解分析结果仅供参考，不应作为重大决策的唯一依据</li>
-              <li>您不得将本服务用于任何非法或不当目的</li>
-              <li>您应妥善保管账户信息，对账户下的所有活动负责</li>
+              <li>{localizedText('ui_358f86a8d6c2a2')}</li>
+              <li>{localizedText('ui_edfa1bc218fc6b')}</li>
+              <li>{localizedText('ui_09648fcdf6b494')}</li>
+              <li>{localizedText('ui_ff28dff9d8cb04')}</li>
             </ul>
           </section>
 
           <section>
             <h2 className="text-2xl font-bold text-[var(--color-text-primary)] mb-4">
-              3. 免责声明
-            </h2>
+              {localizedText('ui_8daa40e9d75455')}</h2>
             <p>
-              我们不对分析结果的准确性、完整性或适用性做任何保证。
-              使用本服务产生的任何后果由用户自行承担。我们不对因使用或无法使用本服务而导致的任何直接、间接、偶然、特殊或后果性损害承担责任。
-            </p>
+              {localizedText('ui_75b3c46edf6840')}</p>
           </section>
 
           <section>
             <h2 className="text-2xl font-bold text-[var(--color-text-primary)] mb-4">
-              4. 知识产权
-            </h2>
+              {localizedText('ui_34c286a967b14c')}</h2>
             <p>
-              本平台的所有内容、设计、代码、商标等知识产权归易凡文化所有。
-              未经授权，不得复制、修改、分发或用于商业目的。用户生成的内容（如提问记录）归用户所有，但用户授予我们使用这些内容以改进服务的权利。
-            </p>
+              {localizedText('ui_4744268c2cf5c9')}</p>
           </section>
 
           <section>
             <h2 className="text-2xl font-bold text-[var(--color-text-primary)] mb-4">
-              5. 服务变更与终止
-            </h2>
+              {localizedText('ui_624b4ac40f8f67')}</h2>
             <p>
-              我们保留随时修改、暂停或终止服务的权利，无需事先通知。
-              我们也可能因违反本条款而终止您的账户。终止后，您应立即停止使用本服务。
-            </p>
+              {localizedText('ui_48fb095cf42104')}</p>
           </section>
 
           <section>
             <h2 className="text-2xl font-bold text-[var(--color-text-primary)] mb-4">
-              6. 条款变更
-            </h2>
+              {localizedText('ui_a7f5f50ab1922c')}</h2>
             <p>
-              我们保留随时修改本服务条款的权利。修改后的条款将在网站上公布，
-              继续使用服务即表示您接受修改后的条款。如果您不同意修改后的条款，请停止使用本服务。
-            </p>
+              {localizedText('ui_65d0993166f633')}</p>
           </section>
 
           <section>
             <h2 className="text-2xl font-bold text-[var(--color-text-primary)] mb-4">
-              7. 适用法律
-            </h2>
+              {localizedText('ui_2d99bcc0b8f8fd')}</h2>
             <p>
-              本条款受中华人民共和国法律管辖。因本条款引起的任何争议，应首先通过友好协商解决；
-              协商不成的，应提交至本公司所在地有管辖权的人民法院诉讼解决。
-            </p>
+              {localizedText('ui_1c76a522ee24e8')}</p>
           </section>
 
           <section>
             <h2 className="text-2xl font-bold text-[var(--color-text-primary)] mb-4">
-              8. 联系我们
-            </h2>
+              {localizedText('ui_97e3adc749dc26')}</h2>
             <p>
-              如果您对本服务条款有任何疑问，请通过<Link href="/contact" className="text-[var(--color-primary)] hover:underline">联系我们</Link>页面与我们取得联系。
-            </p>
+              {localizedText('ui_80381e2c3277cd')}<Link href="/contact" className="text-[var(--color-primary)] hover:underline">{localizedText('ui_c044f887b35d4c')}</Link>{localizedText('ui_2100573b3accd8')}</p>
           </section>
         </UiCard>
         </div>

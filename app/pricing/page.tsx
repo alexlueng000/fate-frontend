@@ -1,4 +1,8 @@
 'use client';
+import { displayLabel } from '@/app/lib/i18n/display';
+
+import { t as localizedText, formatMessage as localizedFormat } from '@/app/lib/i18n';
+
 import { Button as UiButton } from '@/app/components/ui';
 
 
@@ -61,7 +65,7 @@ export default function PricingPage() {
         if (!cancelled) setProducts(data.slice(0, 2).map(withPackageDisplay));
       })
       .catch((reason: unknown) => {
-        if (!cancelled) setError((reason as Error).message || '套餐加载失败');
+        if (!cancelled) setError((reason as Error).message || localizedText('ui_3238f4b90419aa'));
       })
       .finally(() => {
         if (!cancelled) setLoading(false);
@@ -104,7 +108,7 @@ export default function PricingPage() {
           });
         }
       } catch (reason: unknown) {
-        setError((reason as Error).message || '订单状态查询失败');
+        setError((reason as Error).message || localizedText('ui_f1574be4082fcd'));
       }
     }, 2500);
     return () => window.clearInterval(timer);
@@ -120,13 +124,13 @@ export default function PricingPage() {
           name: product.name,
           description:
             product.description ||
-            (index === 0 ? '适合初次体验完整功能' : '适合持续探索与深度使用'),
+            (index === 0 ? localizedText('ui_f2e4f06fd2fcec') : localizedText('ui_ff3128a004e16f')),
           popular: index === 1,
           features: [
-            `${bazi} 次传统文化 AI 对话（八字文化）`,
-            `${liuyao} 次传统文化卦象解析（六爻文化）`,
-            '套餐有效期 30 天，续费顺延',
-            'AI 智能分析与传统文化知识库',
+            localizedFormat('ui_4bf9091f586cc0', { value0: bazi }),
+            localizedFormat('ui_68ab3a906ad296', { value0: liuyao }),
+            localizedText('ui_5cc8a8791db911'),
+            localizedText('ui_29536a06c44063'),
           ],
         };
       }),
@@ -149,7 +153,7 @@ export default function PricingPage() {
       const result = await startWeChatCheckout(product.code);
       setCheckout(result);
     } catch (reason: unknown) {
-      setPaymentError((reason as Error).message || '创建支付订单失败');
+      setPaymentError((reason as Error).message || localizedText('ui_7902df663f83d2'));
     } finally {
       setPayingCode(null);
     }
@@ -169,24 +173,21 @@ export default function PricingPage() {
       <div className="mx-auto w-full max-w-6xl flex-1 px-5 pb-20 pt-24 sm:px-8 lg:px-10">
         <header className="mx-auto mb-14 max-w-3xl text-center md:mb-20">
           <p className="mb-5 font-sans text-xs uppercase tracking-[0.24em] text-[var(--color-text-muted)]">
-            Pricing · 定价方案
-          </p>
+            {localizedText('ui_eebac734232c5e')}</p>
           <h1 className="mb-5 font-serif text-[2rem] font-medium leading-[1.2] text-[var(--color-text-primary)] md:text-[2.75rem] md:leading-[1.15]">
-            选择一种与自己相处的方式
-          </h1>
+            {localizedText('ui_fb3e554cf41762')}</h1>
           <p className="font-serif text-[1.0625rem] leading-[1.7] text-[var(--color-text-body)]">
-            八字看长期趋势，六爻看具体事项；按需选择套餐，额度不足时可购买叠加包。
-          </p>
+            {localizedText('ui_9e4779220d9d50')}</p>
           <div className="mt-10 inline-flex items-center gap-8 text-sm text-[var(--color-text-secondary)]">
-            <span className="font-serif">八字</span>
+            <span className="font-serif">{localizedText('ui_912da9f3862679')}</span>
             <span className="h-4 w-px bg-[var(--color-border)]" aria-hidden />
-            <span className="font-serif">六爻</span>
+            <span className="font-serif">{localizedText('ui_58199a8d6bb069')}</span>
           </div>
         </header>
 
         {error && (
           <p className="mx-auto mb-6 max-w-5xl border border-[rgba(181,68,52,0.24)] bg-[var(--color-bg-card)] px-4 py-3 text-center text-sm text-[var(--color-primary)]">
-            {error}
+            {displayLabel(error)}
           </p>
         )}
 
@@ -216,27 +217,26 @@ export default function PricingPage() {
                     className="inline-flex bg-[var(--color-primary)] px-3 py-1 font-sans text-[11px] uppercase tracking-[0.16em] text-[var(--color-text-inverse)]"
                     style={{ borderRadius: 'var(--radius-sm)' }}
                   >
-                    最受欢迎
-                  </span>
+                    {localizedText('ui_7c68acbe1c3633')}</span>
                 </div>
               )}
 
               <header className="mb-8 border-b border-[var(--color-border)] pb-6">
                 <h2 className="mb-2 font-serif text-2xl font-medium text-[var(--color-text-primary)]">
-                  {name}
+                  {displayLabel(name)}
                 </h2>
                 <p className="font-serif text-[15px] leading-[1.6] text-[var(--color-text-secondary)]">
-                  {description}
+                  {displayLabel(description)}
                 </p>
               </header>
 
               <div className="mb-8">
                 <div className="font-serif text-[2rem] font-medium leading-none text-[var(--color-text-primary)]">
-                  {formatPrice(product.price_cents)}
-                  <span className="ml-2 font-sans text-sm font-normal text-[var(--color-text-muted)]">/ 30 天</span>
+                  {displayLabel(formatPrice(product.price_cents))}
+                  <span className="ml-2 font-sans text-sm font-normal text-[var(--color-text-muted)]">{localizedText('ui_9d3815c744eb1a')}</span>
                 </div>
                 <p className="mt-3 font-sans text-[13px] text-[var(--color-text-muted)]">
-                  商品：{product.name}
+                  {localizedText('ui_b9117a39527445')}{displayLabel(product.name)}
                 </p>
               </div>
 
@@ -251,7 +251,7 @@ export default function PricingPage() {
                 } disabled:cursor-wait disabled:opacity-60`}
                 style={{ borderRadius: 'var(--radius-md)' }}
               >
-                {payingCode === product.code ? '创建订单中…' : '立即购买'}
+                {displayLabel(payingCode === product.code ? localizedText('ui_c4f6315badfc83') : localizedText('ui_3adfd6d5788892'))}
               </UiButton>
 
               <ul className="space-y-3">
@@ -265,7 +265,7 @@ export default function PricingPage() {
                       strokeWidth={2}
                       aria-hidden
                     />
-                    <span>{feature}</span>
+                    <span>{displayLabel(feature)}</span>
                   </li>
                 ))}
               </ul>
@@ -275,41 +275,36 @@ export default function PricingPage() {
 
         <section className="mx-auto mt-24 max-w-4xl border-t border-[var(--color-border)] pt-16 md:mt-28 md:pt-20">
           <h2 className="mb-12 text-center font-serif text-[1.625rem] font-medium text-[var(--color-text-primary)] md:text-[1.875rem]">
-            常见问题
-          </h2>
+            {localizedText('ui_45a6d115fdfb29')}</h2>
           <dl className="grid gap-10 md:grid-cols-2 md:gap-x-12 md:gap-y-12">
             <div>
               <dt className="mb-3 font-serif text-[17px] font-medium text-[var(--color-text-primary)]">
-                购买后在哪里查看额度？
-              </dt>
+                {localizedText('ui_fef04b8fa6c1d4')}</dt>
               <dd className="font-serif text-[15px] leading-[1.75] text-[var(--color-text-body)]">
-                登录后进入“套餐与额度”，即可查看当前套餐、剩余额度和套餐到期时间。
-              </dd>
+                {localizedText('ui_ad6bff7acc89ff')}</dd>
             </div>
             <div>
               <dt className="mb-3 font-serif text-[17px] font-medium text-[var(--color-text-primary)]">
-                套餐额度会过期吗？
-              </dt>
+                {localizedText('ui_43eacc566ab02f')}</dt>
               <dd className="font-serif text-[15px] leading-[1.75] text-[var(--color-text-body)]">
-                套餐权益有效期为 30 天；续费后套餐期限顺延，具体权益以“套餐与额度”页面展示为准。
-              </dd>
+                {localizedText('ui_aadbe722fc3d7a')}</dd>
             </div>
           </dl>
         </section>
       </div>
 
       {paymentError && (
-        <PaymentErrorDialog message={paymentError} onClose={() => setPaymentError(null)} />
+        <PaymentErrorDialog message={displayLabel(paymentError)} onClose={() => setPaymentError(null)} />
       )}
 
       {checkout && (
-        <PaymentDialog checkout={checkout} productName={checkoutProduct?.name ?? '套餐'}
+        <PaymentDialog checkout={checkout} productName={displayLabel(checkoutProduct?.name ?? localizedText('ui_c1cfa1340c62d3'))}
           qrDataUrl={qrDataUrl} error={error} onClose={closeCheckout}
           onComplete={() => router.push('/dashboard')}
           success={paymentComplete ? {
-            title: '支付成功，权益已开通',
-            description: `${checkoutProduct?.name ?? '套餐'}已生效，可以开始使用了。`,
-            actionLabel: '开始使用',
+            title: localizedText('ui_98595100f7f8ad'),
+            description: localizedFormat('ui_5fdb8ffb4eec73', { value0: checkoutProduct?.name ?? localizedText('ui_c1cfa1340c62d3') }),
+            actionLabel: localizedText('ui_715ee9dc842f34'),
           } : undefined} />
       )}
       <Footer />

@@ -1,4 +1,6 @@
 'use client';
+import { t as localizedText } from '@/app/lib/i18n';
+
 
 import NavLink from './NavLink';
 
@@ -8,14 +10,11 @@ export default function TopNav() {
       <div className="mx-auto max-w-6xl px-4">
         <nav className="flex items-center gap-2 py-3">
           <NavLink href="/panel" icon="💬">
-            八字对话
-          </NavLink>
+            {localizedText('ui_12ae61825fe69f')}</NavLink>
           <NavLink href="/xinji" icon="📖">
-            心镜灯
-          </NavLink>
+            {localizedText('ui_d7d838453cc8f5')}</NavLink>
           <NavLink href="/liuyao" icon="🎲">
-            六爻玄机
-          </NavLink>
+            {localizedText('ui_d36cfe91e5a6af')}</NavLink>
         </nav>
       </div>
     </div>

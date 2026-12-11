@@ -1,8 +1,9 @@
+import { t as localizedText } from '@/app/lib/i18n';
 import type { Metadata } from 'next';
 
 export const metadata: Metadata = {
-  title: '免费体验',
-  description: '免费体验易凡文化AI八字命理分析，输入出生信息即刻获取专属命盘解读，无需注册。',
+  title: localizedText('ui_770762a954703b'),
+  description: localizedText('ui_4d236c78a7262e'),
 };
 
 export default function TryLayout({ children }: { children: React.ReactNode }) {

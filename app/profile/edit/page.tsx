@@ -1,4 +1,9 @@
 'use client';
+import { displayLabel } from '@/app/lib/i18n/display';
+
+import { t as localizedText } from '@/app/lib/i18n';
+import { displayText } from '@/app/lib/i18n/display';
+
 import { Button as UiButton, ChoiceInput as UiChoiceInput, DialogSurface as UiDialogSurface, Input as UiInput } from '@/app/components/ui';
 
 
@@ -31,7 +36,7 @@ type FieldName = 'birthDate' | 'birthTime' | 'birthLocation';
 
 function ProfileSkeleton() {
   return (
-    <main className={styles.page} aria-busy="true" aria-label="正在加载个人档案">
+    <main className={styles.page} aria-busy="true" aria-label={localizedText('ui_05a0d90456b171')}>
       <div className={styles.skeletonLayout}>
         <div className={styles.skeletonIntro}>
           <span className={`${styles.skeleton} ${styles.skeletonBack}`} />
@@ -47,7 +52,7 @@ function ProfileSkeleton() {
           <span className={`${styles.skeleton} ${styles.skeletonButton}`} />
         </div>
       </div>
-      <span className="sr-only" role="status" aria-live="polite">正在加载个人档案</span>
+      <span className="sr-only" role="status" aria-live="polite">{localizedText('ui_05a0d90456b171')}</span>
     </main>
   );
 }
@@ -89,12 +94,12 @@ function EditProfileContent() {
     const fetchProfile = async () => {
       try {
         const token = getAuthToken();
-        if (!token) throw new Error('登录状态已失效，请重新登录后再试');
+        if (!token) throw new Error(localizedText('ui_7c4768ed455b8a'));
         const response = await fetch(api('/profile/me'), {
           headers: { Authorization: `Bearer ${token}` },
           credentials: 'include',
         });
-        if (!response.ok) throw new Error('暂时无法读取个人档案，请稍后重试');
+        if (!response.ok) throw new Error(localizedText('ui_b484215de250c9'));
         const data = await response.json();
         setProfile(data);
         setGender(data.gender === 'male' ? '男' : '女');
@@ -103,7 +108,7 @@ function EditProfileContent() {
         setBirthTime(data.birth_time);
         setBirthLocation(data.birth_location);
       } catch (reason) {
-        setError(reason instanceof Error ? reason.message : '暂时无法读取个人档案，请稍后重试');
+        setError(reason instanceof Error ? reason.message : localizedText('ui_b484215de250c9'));
       } finally {
         setFetching(false);
       }
@@ -115,12 +120,12 @@ function EditProfileContent() {
     event.preventDefault();
     setError(null);
     const nextErrors: Partial<Record<FieldName, string>> = {};
-    if (!birthDate) nextErrors.birthDate = '请选择出生日期';
-    if (!birthTime) nextErrors.birthTime = '请选择出生时间';
-    if (!birthLocation.trim()) nextErrors.birthLocation = '请输入出生地点';
+    if (!birthDate) nextErrors.birthDate = localizedText('ui_06563618325737');
+    if (!birthTime) nextErrors.birthTime = localizedText('ui_75ef597332ac02');
+    if (!birthLocation.trim()) nextErrors.birthLocation = localizedText('ui_f438a1071e3914');
     if (Object.keys(nextErrors).length) {
       setFieldErrors(nextErrors);
-      setError('请先补全标记的出生信息');
+      setError(localizedText('ui_59e70852aeeb3a'));
       return;
     }
 
@@ -128,7 +133,7 @@ function EditProfileContent() {
     setSubmitting(true);
     try {
       const token = getAuthToken();
-      if (!token) throw new Error('登录状态已失效，请重新登录后再试');
+      if (!token) throw new Error(localizedText('ui_7c4768ed455b8a'));
       const response = await fetch(api('/profile/update'), {
         method: 'PUT',
         headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
@@ -143,7 +148,7 @@ function EditProfileContent() {
       });
       if (!response.ok) {
         const text = await response.text();
-        let message = '保存失败，请检查网络后重试';
+        let message = localizedText('ui_c0913f645bfd71');
         try {
           const payload = JSON.parse(text);
           if (Array.isArray(payload.detail)) {
@@ -164,7 +169,7 @@ function EditProfileContent() {
       clearAllChatData();
       router.push('/report');
     } catch (reason) {
-      setError(reason instanceof Error ? reason.message : '保存失败，请检查网络后重试');
+      setError(reason instanceof Error ? reason.message : localizedText('ui_c0913f645bfd71'));
     } finally {
       setSubmitting(false);
     }
@@ -175,16 +180,16 @@ function EditProfileContent() {
     setError(null);
     try {
       const token = getAuthToken();
-      if (!token) throw new Error('登录状态已失效，请重新登录后再试');
+      if (!token) throw new Error(localizedText('ui_7c4768ed455b8a'));
       const response = await fetch(api('/profile/delete'), {
         method: 'DELETE',
         headers: { Authorization: `Bearer ${token}` },
         credentials: 'include',
       });
-      if (!response.ok) throw new Error('删除失败，请稍后重试');
+      if (!response.ok) throw new Error(localizedText('ui_1726694dfa6fa2'));
       router.push('/profile/create');
     } catch (reason) {
-      setError(reason instanceof Error ? reason.message : '删除失败，请稍后重试');
+      setError(reason instanceof Error ? reason.message : localizedText('ui_1726694dfa6fa2'));
       setShowDeleteConfirm(false);
     } finally {
       setDeleting(false);
@@ -203,9 +208,9 @@ function EditProfileContent() {
       <main className={styles.page}>
         <div className={styles.loadError}>
           <p className={styles.eyebrow}>Profile unavailable</p>
-          <h1>暂时无法打开档案</h1>
-          <p>{error}</p>
-          <UiButton variant="primary" type="button" onClick={() => router.push('/account')} className={styles.primaryButton}>返回账户中心</UiButton>
+          <h1>{localizedText('ui_36d179d95c0b52')}</h1>
+          <p>{displayLabel(error)}</p>
+          <UiButton variant="primary" type="button" onClick={() => router.push('/account')} className={styles.primaryButton}>{localizedText('ui_2569ac5a573900')}</UiButton>
         </div>
       </main>
     );
@@ -216,40 +221,39 @@ function EditProfileContent() {
       <div className={styles.layout}>
         <aside className={styles.intro}>
           <UiButton variant="plain" type="button" onClick={() => router.push(returnTo)} className={styles.backButton}>
-            <ArrowLeft aria-hidden />返回
-          </UiButton>
+            <ArrowLeft aria-hidden />{localizedText('ui_572cf45ba43634')}</UiButton>
           <div className={styles.introCopy}>
             <p className={styles.eyebrow}>Birth profile</p>
-            <h1>修改个人档案</h1>
-            <p className={styles.lead}>请仔细核对出生信息。保存后，系统会依据新资料重新计算命盘。</p>
+            <h1>{localizedText('ui_4a2db126a84ff6')}</h1>
+            <p className={styles.lead}>{localizedText('ui_9ccb3bb05490d2')}</p>
           </div>
           <div className={styles.impactNote}>
             <RefreshCw aria-hidden />
-            <p>原命盘报告会失效，下一步将自动生成一份与新资料对应的报告。</p>
+            <p>{localizedText('ui_ae9582c4bda142')}</p>
           </div>
         </aside>
 
         <div className={styles.editor}>
           <form onSubmit={handleSubmit} className={styles.form} noValidate>
             <section className={styles.formSection} aria-labelledby="basic-information-title">
-              <SectionHeading index="01" title="基础信息" description="用于排定命盘的阴阳与历法依据" id="basic-information-title" />
+              <SectionHeading index="01" title={localizedText('ui_15a81b9294c7ce')} description={localizedText('ui_fede96d1af5ae2')} id="basic-information-title" />
               <div className={styles.fieldGroup}>
-                <span className={styles.fieldLabel} id="gender-label">性别</span>
+                <span className={styles.fieldLabel} id="gender-label">{localizedText('ui_a752a7d8c127ff')}</span>
                 <div className={styles.segmentedControl} role="group" aria-labelledby="gender-label">
                   {(['男', '女'] as const).map((value) => (
                     <UiButton variant="plain" key={value} type="button" aria-pressed={gender === value} onClick={() => setGender(value)} className={`${styles.segmentButton} ${gender === value ? styles.segmentSelected : ''}`}>
-                      {value}
+                      {displayLabel(value)}
                     </UiButton>
                   ))}
                 </div>
               </div>
               <fieldset className={styles.fieldGroup}>
-                <legend className={styles.fieldLabel}>历法类型</legend>
+                <legend className={styles.fieldLabel}>{localizedText('ui_8ca0d753dd97a7')}</legend>
                 <div className={styles.radioGroup}>
                   {(['公历', '农历'] as const).map((value) => (
                     <label key={value} className={styles.radioLabel}>
                       <UiChoiceInput type="radio" name="calendarType" value={value} checked={calendarType === value} onChange={() => setCalendarType(value)} />
-                      <span className={styles.radioMark} aria-hidden /><span>{value}</span>
+                      <span className={styles.radioMark} aria-hidden /><span>{displayText(value)}</span>
                     </label>
                   ))}
                 </div>
@@ -257,40 +261,40 @@ function EditProfileContent() {
             </section>
 
             <section className={styles.formSection} aria-labelledby="birth-information-title">
-              <SectionHeading index="02" title="出生信息" description="日期、时间和地点共同影响排盘结果" id="birth-information-title" />
+              <SectionHeading index="02" title={localizedText('ui_4e373e5bb4aa91')} description={localizedText('ui_d7f15784890b78')} id="birth-information-title" />
               <div className={styles.dateTimeGrid}>
                 <div className={styles.fieldGroup}>
-                  <label className={styles.fieldLabel}>出生日期</label>
-                  <PrettyDateField value={birthDate} onChange={(value) => { setBirthDate(value); if (value) setFieldErrors((current) => ({ ...current, birthDate: undefined })); }} placeholder="选择日期" theme="panel" showPresets={false} helper="" />
-                  {fieldErrors.birthDate && <p className={styles.fieldError} role="alert">{fieldErrors.birthDate}</p>}
+                  <label className={styles.fieldLabel}>{localizedText('ui_1c54caca8ead92')}</label>
+                  <PrettyDateField value={birthDate} onChange={(value) => { setBirthDate(value); if (value) setFieldErrors((current) => ({ ...current, birthDate: undefined })); }} placeholder={localizedText('ui_680c78ec60f463')} theme="panel" showPresets={false} helper="" />
+                  {fieldErrors.birthDate && <p className={styles.fieldError} role="alert">{displayLabel(fieldErrors.birthDate)}</p>}
                 </div>
                 <div className={styles.fieldGroup}>
-                  <label className={styles.fieldLabel}>出生时间</label>
-                  <IOSWheelTime value={birthTime} onChange={(value) => { setBirthTime(value); if (value) setFieldErrors((current) => ({ ...current, birthTime: undefined })); }} placeholder="选择时间" theme="panel" />
-                  {fieldErrors.birthTime && <p className={styles.fieldError} role="alert">{fieldErrors.birthTime}</p>}
+                  <label className={styles.fieldLabel}>{localizedText('ui_7fad9cf97e21a0')}</label>
+                  <IOSWheelTime value={birthTime} onChange={(value) => { setBirthTime(value); if (value) setFieldErrors((current) => ({ ...current, birthTime: undefined })); }} placeholder={localizedText('ui_3b8e6032ab48aa')} theme="panel" />
+                  {fieldErrors.birthTime && <p className={styles.fieldError} role="alert">{displayLabel(fieldErrors.birthTime)}</p>}
                 </div>
               </div>
               <div className={styles.fieldGroup}>
-                <label htmlFor="birth-location" className={styles.fieldLabel}>出生地点</label>
+                <label htmlFor="birth-location" className={styles.fieldLabel}>{localizedText('ui_99df1814c8f0f5')}</label>
                 <div className={styles.locationField}>
                   <MapPin aria-hidden />
-                  <UiInput id="birth-location" type="text" value={birthLocation} onChange={(event) => { setBirthLocation(event.target.value); if (event.target.value.trim()) setFieldErrors((current) => ({ ...current, birthLocation: undefined })); }} placeholder="例如：北京市朝阳区" aria-invalid={Boolean(fieldErrors.birthLocation)} aria-describedby={fieldErrors.birthLocation ? 'birth-location-error' : 'birth-location-help'} />
+                  <UiInput id="birth-location" type="text" value={birthLocation} onChange={(event) => { setBirthLocation(event.target.value); if (event.target.value.trim()) setFieldErrors((current) => ({ ...current, birthLocation: undefined })); }} placeholder={localizedText('ui_ff1e30703a3931')} aria-invalid={Boolean(fieldErrors.birthLocation)} aria-describedby={fieldErrors.birthLocation ? 'birth-location-error' : 'birth-location-help'} />
                 </div>
-                <p id="birth-location-help" className={styles.fieldHelp}>出生地用于经度时差修正，目前不含均时差。</p>
-                {fieldErrors.birthLocation && <p id="birth-location-error" className={styles.fieldError} role="alert">{fieldErrors.birthLocation}</p>}
+                <p id="birth-location-help" className={styles.fieldHelp}>{localizedText('ui_d3e204c9e7bc09')}</p>
+                {fieldErrors.birthLocation && <p id="birth-location-error" className={styles.fieldError} role="alert">{displayLabel(fieldErrors.birthLocation)}</p>}
               </div>
             </section>
 
-            {error && <div className={styles.formError} role="alert" aria-live="assertive"><ShieldAlert aria-hidden /><span>{error}</span></div>}
+            {error && <div className={styles.formError} role="alert" aria-live="assertive"><ShieldAlert aria-hidden /><span>{displayLabel(error)}</span></div>}
             <div className={styles.submitArea}>
-              <UiButton variant="primary" type="submit" disabled={submitting} className={styles.primaryButton}>{submitting ? '正在保存…' : '保存修改'}</UiButton>
-              <p>保存后将重新生成命盘与报告</p>
+              <UiButton variant="primary" type="submit" disabled={submitting} className={styles.primaryButton}>{displayLabel(submitting ? localizedText('ui_6bdb4435095e5d') : localizedText('ui_991bb7cfe5a815'))}</UiButton>
+              <p>{localizedText('ui_e77ce5bfde1026')}</p>
             </div>
           </form>
 
           <section className={styles.dangerZone} aria-labelledby="delete-profile-title">
-            <div><h2 id="delete-profile-title">删除个人档案</h2><p>出生资料、命盘和已有报告将被永久删除，且无法恢复。</p></div>
-            <UiButton variant="plain" ref={deleteButtonRef} type="button" onClick={() => setShowDeleteConfirm(true)} className={styles.deleteButton}>删除档案</UiButton>
+            <div><h2 id="delete-profile-title">{localizedText('ui_e8d16eea45caf8')}</h2><p>{localizedText('ui_eae6c59c7fce2c')}</p></div>
+            <UiButton variant="plain" ref={deleteButtonRef} type="button" onClick={() => setShowDeleteConfirm(true)} className={styles.deleteButton}>{localizedText('ui_408bf95406abc5')}</UiButton>
           </section>
         </div>
       </div>
@@ -298,11 +302,11 @@ function EditProfileContent() {
       <UiDialogSurface ref={dialogRef} className={styles.dialog} aria-labelledby="delete-dialog-title" aria-describedby="delete-dialog-description" onCancel={(event) => { event.preventDefault(); closeDialog(); }} onClose={() => setShowDeleteConfirm(false)} onClick={(event) => { if (event.target === event.currentTarget) closeDialog(); }}>
         <div className={styles.dialogPanel}>
           <p className={styles.eyebrow}>Permanent action</p>
-          <h2 id="delete-dialog-title">确认删除个人档案？</h2>
-          <p id="delete-dialog-description">出生资料、命盘与已有报告都会被永久删除。此操作无法撤销。</p>
+          <h2 id="delete-dialog-title">{localizedText('ui_ba725566033d5a')}</h2>
+          <p id="delete-dialog-description">{localizedText('ui_1d2b1823afa283')}</p>
           <div className={styles.dialogActions}>
-            <UiButton variant="secondary" ref={cancelButtonRef} type="button" onClick={closeDialog} disabled={deleting} className={styles.secondaryButton}>保留档案</UiButton>
-            <UiButton variant="danger" type="button" onClick={handleDelete} disabled={deleting} className={styles.confirmDeleteButton}>{deleting ? '正在删除…' : '永久删除档案'}</UiButton>
+            <UiButton variant="secondary" ref={cancelButtonRef} type="button" onClick={closeDialog} disabled={deleting} className={styles.secondaryButton}>{localizedText('ui_c2aa609fdeef52')}</UiButton>
+            <UiButton variant="danger" type="button" onClick={handleDelete} disabled={deleting} className={styles.confirmDeleteButton}>{displayLabel(deleting ? localizedText('ui_4fd4f40094d408') : localizedText('ui_0b6be8769b17c3'))}</UiButton>
           </div>
         </div>
       </UiDialogSurface>
@@ -311,7 +315,7 @@ function EditProfileContent() {
 }
 
 function SectionHeading({ index, title, description, id }: { index: string; title: string; description: string; id: string }) {
-  return <div className={styles.sectionHeading}><p className={styles.sectionIndex}>{index}</p><div><h2 id={id}>{title}</h2><p>{description}</p></div></div>;
+  return <div className={styles.sectionHeading}><p className={styles.sectionIndex}>{displayLabel(index)}</p><div><h2 id={id}>{displayLabel(title)}</h2><p>{displayLabel(description)}</p></div></div>;
 }
 
 export default function EditProfilePage() {

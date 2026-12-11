@@ -1,3 +1,4 @@
+import { t as localizedText, formatMessage as localizedFormat } from '@/app/lib/i18n';
 export type RelationshipTaskMode = 'bazi' | 'liuyao';
 
 export type RelationshipTaskDraft = {
@@ -41,40 +42,40 @@ function withFallback(value: string, fallback: string) {
 }
 
 export function buildRelationshipBaziPrompt(draft: RelationshipTaskDraft) {
-  const topic = withFallback(draft.topic, '我正在看感情关系里的长期模式');
-  const currentSituation = withFallback(draft.currentSituation, '目前还没有补充具体背景');
-  const timeframe = withFallback(draft.timeframe, '未来 30 天');
-  const options = withFallback(draft.options, '暂无明确对象或选择，先看长期关系模式');
+  const topic = withFallback(draft.topic, localizedText('ui_ec9d8ec784a9d4'));
+  const currentSituation = withFallback(draft.currentSituation, localizedText('ui_d971f82da623dd'));
+  const timeframe = withFallback(draft.timeframe, localizedText('ui_ebdebf14d93015'));
+  const options = withFallback(draft.options, localizedText('ui_0b2f11e5b8f001'));
 
   return [
-    '我正在处理一个感情关系任务，请基于我的八字来分析，不要脱离八字体系泛泛建议。',
+    localizedText('ui_0fa5c5720177f4'),
     '',
-    `我的问题：${topic}`,
-    `当前情况：${currentSituation}`,
-    `正在比较或纠结的关系/选择：${options}`,
-    `我希望重点看：${timeframe}`,
+    localizedFormat('ui_487eb6e1b3cf39', { value0: topic }),
+    localizedFormat('ui_7a03dde62481d8', { value0: currentSituation }),
+    localizedFormat('ui_8515b010041789', { value0: options }),
+    localizedFormat('ui_495d8390843bf1', { value0: timeframe }),
     '',
-    '请按以下结构输出：',
-    '1. 命局里的感情模式：用白话说明我在关系中的表达方式、依恋倾向、容易被什么人吸引。',
-    '2. 当前阶段节奏：结合大运、流年或流月，看现在更适合主动推进、稳定观察、修复沟通还是先拉开距离。',
-    '3. 关系里的重复倾向：指出容易误判、过度投入、逃避或消耗的地方，不要吓人，不说绝对话。',
-    '4. 未来 30 天行动建议：给 3 个具体、低压力、可执行的小动作，帮助我看清关系而不是替我做决定。',
-    '5. 复盘点：告诉我什么时候回来复盘，以及如果出现复合、表白、见家长、冷战或分手等具体事件，应该如何转去六爻判断。',
+    localizedText('ui_7ac5cd41ef4a55'),
+    localizedText('ui_6ae8aa7a5e48eb'),
+    localizedText('ui_792d35b56d325f'),
+    localizedText('ui_2ec9f5694b4dc5'),
+    localizedText('ui_9d85f9663ea6e4'),
+    localizedText('ui_a2043c8335805b'),
   ].join('\n');
 }
 
 export function buildRelationshipLiuyaoQuestion(draft: RelationshipTaskDraft) {
-  const topic = withFallback(draft.topic, '我正在判断一个具体的感情关系选择');
-  const currentSituation = withFallback(draft.currentSituation, '目前还没有补充具体背景');
-  const timeframe = withFallback(draft.timeframe, '近期');
-  const options = withFallback(draft.options, '这段关系或这个具体选择');
+  const topic = withFallback(draft.topic, localizedText('ui_8abb852fbd3d2b'));
+  const currentSituation = withFallback(draft.currentSituation, localizedText('ui_d971f82da623dd'));
+  const timeframe = withFallback(draft.timeframe, localizedText('ui_73b90324bcab9f'));
+  const options = withFallback(draft.options, localizedText('ui_3f1d557d1ee3a2'));
 
   return [
     `${topic}。`,
-    `具体关系/选择：${options}。`,
-    `当前情况：${currentSituation}。`,
-    `重点观察时间：${timeframe}。`,
-    '请帮我看这件事现在能不能推进、对方态度和风险在哪里、接下来应该怎么做，以及什么时候回来复盘。',
+    localizedFormat('ui_f2d66a5f6ae00c', { value0: options }),
+    localizedFormat('ui_d4d168de87cf50', { value0: currentSituation }),
+    localizedFormat('ui_0b00d936d6cedd', { value0: timeframe }),
+    localizedText('ui_2e2af5fd8915ad'),
   ].join('');
 }
 
@@ -88,22 +89,22 @@ export function buildRelationshipTaskHref(draft: RelationshipTaskDraft) {
 }
 
 export function createRelationshipTaskContext(draft: RelationshipTaskDraft): RelationshipTaskContext {
-  const topic = withFallback(draft.topic, '感情关系');
-  const modeLabel = draft.mode === 'bazi' ? '长期感情模式' : '具体感情关系';
+  const topic = withFallback(draft.topic, localizedText('ui_ca1a90e6ada251'));
+  const modeLabel = draft.mode === 'bazi' ? localizedText('ui_62bd1b10fe64f9') : localizedText('ui_37b4cc39e3eb5b');
 
   return {
     taskType: 'relationship',
     mode: draft.mode,
     title: `${modeLabel}：${topic}`,
     summary: draft.mode === 'bazi'
-      ? '正在用八字看长期关系模式、当前节奏和未来 30 天行动。'
-      : '正在用六爻判断具体关系、对方态度、风险点和观察时间。',
+      ? localizedText('ui_89f05f9eb165cd')
+      : localizedText('ui_633b3302839ba4'),
     nextAction: draft.mode === 'bazi'
-      ? '先生成感情模式分析，再根据结论选择一个 7 天观察动作。'
-      : '先完成六爻排盘并开启解读，再记录需要观察的关系信号。',
+      ? localizedText('ui_f13830fae7d415')
+      : localizedText('ui_95ec37e78c5c35'),
     followUpHint: draft.mode === 'bazi'
-      ? '如果出现复合、表白、冷战、分手或见家长等具体节点，可以回到六爻判断。'
-      : '按解读里的观察时间点回来复盘，避免一次定死关系。',
+      ? localizedText('ui_ec099a3d9f6652')
+      : localizedText('ui_9070597fa5bf5d'),
     href: buildRelationshipTaskHref(draft),
     updatedAt: new Date().toISOString(),
   };

@@ -1,4 +1,8 @@
 'use client';
+import { displayLabel } from '@/app/lib/i18n/display';
+
+import { t as localizedText, formatMessage as localizedFormat } from '@/app/lib/i18n';
+
 
 import { useEffect, useRef } from 'react';
 import type { DayunItem } from '@/app/lib/chat/types';
@@ -19,19 +23,19 @@ export function ProfileDayun({ items, dayGan }: { items: DayunItem[]; dayGan: st
   }, [current]);
 
   return <section className={styles.dayun} aria-labelledby="dayun-heading">
-    <header><div><h2 id="dayun-heading">大运</h2><p className={styles.caption}>{ordered.length ? `${ordered[0].age} 岁起运 · ${ordered[0].start_year} 年起，按年份查看人生阶段` : '这份档案暂未保存大运信息。'}</p></div>
-      {ordered.length > 0 && <div className={styles.scrollActions}><button type="button" aria-label="查看前面的大运" onClick={() => scroll.current?.scrollBy({ left: -300 })}>←</button><button type="button" aria-label="查看后面的大运" onClick={() => scroll.current?.scrollBy({ left: 300 })}>→</button></div>}
+    <header><div><h2 id="dayun-heading">{localizedText('ui_b74aef61016972')}</h2><p className={styles.caption}>{displayLabel(ordered.length ? localizedFormat('ui_1efae8ef12c4f5', { value0: ordered[0].age, value1: ordered[0].start_year }) : localizedText('ui_a0c669cbd14301'))}</p></div>
+      {ordered.length > 0 && <div className={styles.scrollActions}><button type="button" aria-label={localizedText('ui_0e50c461d9e7d4')} onClick={() => scroll.current?.scrollBy({ left: -300 })}>←</button><button type="button" aria-label={localizedText('ui_f62f82853f35fc')} onClick={() => scroll.current?.scrollBy({ left: 300 })}>→</button></div>}
     </header>
-    {ordered.length > 0 && <><p className={styles.caption}>从左到右依次排列，可左右滑动 · 当前阶段按年份标记</p><div ref={scroll} className={styles.dayunScroll} tabIndex={0} role="region" aria-label="大运横向时间轴，可左右滚动">
+    {ordered.length > 0 && <><p className={styles.caption}>{localizedText('ui_94ae2a2978eb65')}</p><div ref={scroll} className={styles.dayunScroll} tabIndex={0} role="region" aria-label={localizedText('ui_5b946d5e16d398')}>
       <ol className={styles.timeline}>{ordered.map((item, index) => {
         const end = (ordered[index + 1]?.start_year ?? item.start_year + 10) - 1;
         return <li key={`${item.start_year}-${index}`} aria-current={index === current ? 'step' : undefined}>
-          <span className={styles.phase}>{index === current ? '当前大运' : `第${index + 1}步`}</span>
+          <span className={styles.phase}>{displayLabel(index === current ? localizedText('ui_1fdfbd5f21904d') : localizedFormat('ui_c1e906e69cb308', { value0: index + 1 }))}</span>
           <span className={styles.dot} aria-hidden="true" />
-          <strong className={styles.dayunPillar}>{item.pillar?.map((char, i) => <span key={i} style={{ color: wuxingColor(getWuxing(char)) }}>{char}</span>)}</strong>
-          <span>{dayGan && item.pillar?.[0] ? getShiShen(dayGan, item.pillar[0]) : '—'}</span>
+          <strong className={styles.dayunPillar}>{item.pillar?.map((char, i) => <span key={i} style={{ color: wuxingColor(getWuxing(char)) }}>{displayLabel(char)}</span>)}</strong>
+          <span>{displayLabel(dayGan && item.pillar?.[0] ? getShiShen(dayGan, item.pillar[0]) : '—')}</span>
           <span className={styles.years}>{item.start_year}–{end}</span>
-          <small>{item.age}–{item.age + end - item.start_year} 岁</small>
+          <small>{item.age}–{item.age + end - item.start_year} {localizedText('ui_c0386dca8b1d2e')}</small>
         </li>;
       })}</ol>
     </div></>}

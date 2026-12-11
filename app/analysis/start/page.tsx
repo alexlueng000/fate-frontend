@@ -1,4 +1,8 @@
 'use client';
+import { displayLabel } from '@/app/lib/i18n/display';
+
+import { t as localizedText } from '@/app/lib/i18n';
+
 import { Button as UiButton, Input as UiInput, Select as UiSelect } from '@/app/components/ui';
 
 
@@ -38,9 +42,9 @@ export default function GuestAnalysisStartPage() {
 
   function validate(): FieldErrors {
     const next: FieldErrors = {};
-    if (!birthDate) next.birthDate = '请选择出生日期';
-    if (!birthTime) next.birthTime = '请选择出生时间';
-    if (!birthLocation.trim()) next.birthLocation = '请输入出生地点';
+    if (!birthDate) next.birthDate = localizedText('ui_06563618325737');
+    if (!birthTime) next.birthTime = localizedText('ui_75ef597332ac02');
+    if (!birthLocation.trim()) next.birthLocation = localizedText('ui_f438a1071e3914');
     return next;
   }
 
@@ -51,7 +55,7 @@ export default function GuestAnalysisStartPage() {
     const nextErrors = validate();
     setFieldErrors(nextErrors);
     if (Object.keys(nextErrors).length > 0) {
-      setError('请先补全标记的信息');
+      setError(localizedText('ui_f5a4777b5532dd'));
       return;
     }
 
@@ -76,7 +80,7 @@ export default function GuestAnalysisStartPage() {
       });
       router.push(`/analysis/result/${result.public_id}`);
     } catch (err) {
-      const message = err instanceof Error ? err.message : '生成失败，请稍后重试';
+      const message = err instanceof Error ? err.message : localizedText('ui_6f783717019ebd');
       setError(message);
       trackEvent('guest_analysis_create_failed', {
         payload: { error: message.slice(0, 120) },
@@ -91,29 +95,25 @@ export default function GuestAnalysisStartPage() {
       <Image src="/images/companion/watercolor.png" alt="" fill priority sizes="100vw" className={styles.backdrop} />
       <div className={styles.layout}>
         <section className={styles.invitation}>
-          <p className="text-sm text-[var(--color-text-muted)]">第一次见面</p>
+          <p className="text-sm text-[var(--color-text-muted)]">{localizedText('ui_d0c567eeb82223')}</p>
           <h1
             className={styles.title}
             style={{ fontFamily: 'var(--font-display)' }}
           >
-            先告诉我你的出生信息，<br />我来认识你。
-          </h1>
+            {localizedText('ui_ea070245691103')}<br />{localizedText('ui_76a1ba3822494e')}</h1>
           <p className={styles.description}>
-            不用注册。填完后，会先给你一份白话解读。内容只作为自我观察的参考，不替代现实判断。
-          </p>
+            {localizedText('ui_be369e5156d9af')}</p>
 
           <div className={styles.notes}>
             <div className="flex gap-3">
               <CalendarDays className="mt-1 h-4 w-4 shrink-0 text-[var(--color-primary)]" aria-hidden />
               <p className="text-sm leading-6 text-[var(--color-text-secondary)]">
-                首次结果会先给白话总结，命盘细节放在后面。
-              </p>
+                {localizedText('ui_adb7e82984c137')}</p>
             </div>
             <div className="flex gap-3">
               <ShieldCheck className="mt-1 h-4 w-4 shrink-0 text-[var(--color-primary)]" aria-hidden />
               <p className="text-sm leading-6 text-[var(--color-text-secondary)]">
-                游客每天可看一次，登录后可保存，并继续聊。
-              </p>
+                {localizedText('ui_2eda8cda2d4315')}</p>
             </div>
           </div>
         </section>
@@ -127,31 +127,28 @@ export default function GuestAnalysisStartPage() {
               className="text-xl font-medium text-[var(--color-text-primary)]"
               style={{ fontFamily: 'var(--font-display)' }}
             >
-              你的出生信息
-            </h2>
+              {localizedText('ui_c843c1eaa5cdce')}</h2>
             <p className="mt-2 text-sm leading-6 text-[var(--color-text-secondary)]">
-              时间和地点越准确，解读越稳。不确定也没关系。
-            </p>
+              {localizedText('ui_22c62df36463b6')}</p>
           </div>
 
           <div className={styles.fields}>
             <div>
               <label htmlFor="display-name" className="mb-2 block text-sm text-[var(--color-text-secondary)]">
-                称呼
-              </label>
+                {localizedText('ui_27521b16c728ef')}</label>
               <UiInput
                 id="display-name"
                 value={displayName}
                 onChange={(event) => setDisplayName(event.target.value)}
                 className="input"
-                placeholder="可不填"
+                placeholder={localizedText('ui_394680d3cea193')}
                 maxLength={64}
               />
             </div>
 
             <div>
-              <span className="mb-3 block text-sm text-[var(--color-text-secondary)]">性别</span>
-              <div className="grid grid-cols-2 gap-3" role="radiogroup" aria-label="性别">
+              <span className="mb-3 block text-sm text-[var(--color-text-secondary)]">{localizedText('ui_a752a7d8c127ff')}</span>
+              <div className="grid grid-cols-2 gap-3" role="radiogroup" aria-label={localizedText('ui_a752a7d8c127ff')}>
                 {[
                   ['female', '女'],
                   ['male', '男'],
@@ -170,7 +167,7 @@ export default function GuestAnalysisStartPage() {
                           : 'border-[var(--color-border)] bg-[var(--color-bg-elevated)] text-[var(--color-text-secondary)] hover:border-[var(--color-border-strong)]'
                       }`}
                     >
-                      {label}
+                      {displayLabel(label)}
                     </UiButton>
                   );
                 })}
@@ -179,24 +176,22 @@ export default function GuestAnalysisStartPage() {
 
             <div>
               <label htmlFor="calendar-type" className="mb-2 block text-sm text-[var(--color-text-secondary)]">
-                历法
-              </label>
+                {localizedText('ui_6c48e44179a8af')}</label>
               <UiSelect
                 id="calendar-type"
                 value={calendarType}
                 onChange={(event) => setCalendarType(event.target.value as CalendarType)}
                 className="input"
               >
-                <option value="solar">公历</option>
-                <option value="lunar">农历</option>
+                <option value="solar">{localizedText('ui_a2f0d7d9b4e3cd')}</option>
+                <option value="lunar">{localizedText('ui_f74db49d3d4652')}</option>
               </UiSelect>
             </div>
 
             <div className={styles.dateTime}>
               <div>
                 <label htmlFor="birth-date" className="mb-2 block text-sm text-[var(--color-text-secondary)]">
-                  出生日期
-                </label>
+                  {localizedText('ui_1c54caca8ead92')}</label>
                 <UiInput
                   id="birth-date"
                   type="date"
@@ -210,15 +205,14 @@ export default function GuestAnalysisStartPage() {
                 />
                 {fieldErrors.birthDate && (
                   <p className="mt-2 text-sm text-[var(--color-primary)]" role="alert">
-                    {fieldErrors.birthDate}
+                    {displayLabel(fieldErrors.birthDate)}
                   </p>
                 )}
               </div>
 
               <div>
                 <label htmlFor="birth-time" className="mb-2 block text-sm text-[var(--color-text-secondary)]">
-                  出生时间
-                </label>
+                  {localizedText('ui_7fad9cf97e21a0')}</label>
                 <UiInput
                   id="birth-time"
                   type="time"
@@ -232,7 +226,7 @@ export default function GuestAnalysisStartPage() {
                 />
                 {fieldErrors.birthTime && (
                   <p className="mt-2 text-sm text-[var(--color-primary)]" role="alert">
-                    {fieldErrors.birthTime}
+                    {displayLabel(fieldErrors.birthTime)}
                   </p>
                 )}
               </div>
@@ -240,8 +234,7 @@ export default function GuestAnalysisStartPage() {
 
             <div>
               <label htmlFor="birth-location" className="mb-2 block text-sm text-[var(--color-text-secondary)]">
-                出生地点
-              </label>
+                {localizedText('ui_99df1814c8f0f5')}</label>
               <div className="relative">
                 <MapPin className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[var(--color-text-hint)]" aria-hidden />
                 <UiInput
@@ -252,14 +245,14 @@ export default function GuestAnalysisStartPage() {
                     setFieldErrors((prev) => ({ ...prev, birthLocation: undefined }));
                   }}
                   className="input pl-10"
-                  placeholder="例如：广东深圳"
+                  placeholder={localizedText('ui_6da5d3683ba75a')}
                   maxLength={100}
                   aria-invalid={Boolean(fieldErrors.birthLocation)}
                 />
               </div>
               {fieldErrors.birthLocation && (
                 <p className="mt-2 text-sm text-[var(--color-primary)]" role="alert">
-                  {fieldErrors.birthLocation}
+                  {displayLabel(fieldErrors.birthLocation)}
                 </p>
               )}
             </div>
@@ -269,7 +262,7 @@ export default function GuestAnalysisStartPage() {
                 className="border border-[color-mix(in_oklch,var(--color-primary)_32%,var(--color-border))] bg-[color-mix(in_oklch,var(--color-primary)_7%,var(--color-bg-card))] px-4 py-3 text-sm leading-6 text-[var(--color-primary)]"
                 role="alert"
               >
-                {error}
+                {displayLabel(error)}
               </div>
             )}
 
@@ -281,19 +274,16 @@ export default function GuestAnalysisStartPage() {
               {submitting ? (
                 <>
                   <Loader2 className="h-4 w-4 animate-spin" aria-hidden />
-                  正在生成
-                </>
+                  {localizedText('ui_3424dd5017ffec')}</>
               ) : (
                 <>
-                  生成我的第一份解读
-                  <ArrowRight className="h-4 w-4" aria-hidden />
+                  {localizedText('ui_ff56d9f1eec750')}<ArrowRight className="h-4 w-4" aria-hidden />
                 </>
               )}
             </UiButton>
 
             <p className="text-center text-xs leading-5 text-[var(--color-text-muted)]">
-              登录后可保存，并继续追问。
-            </p>
+              {localizedText('ui_f18f6674372749')}</p>
           </div>
         </form>
       </div>

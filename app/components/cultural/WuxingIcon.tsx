@@ -1,4 +1,6 @@
 'use client';
+import { displayLabel } from '@/app/lib/i18n/display';
+
 
 import { wuxingMap, WuxingElement } from '@/app/lib/design-tokens';
 
@@ -36,11 +38,11 @@ export default function WuxingIcon({ element, size = 'md', showLabel }: WuxingIc
           border: `1px solid ${config.color}40`,
         }}
       >
-        {element}
+        {displayLabel(element)}
       </div>
       {showLabel && (
         <span className="text-xs" style={{ color: config.color }}>
-          {element}
+          {displayLabel(element)}
         </span>
       )}
     </div>

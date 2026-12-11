@@ -1,4 +1,8 @@
 'use client';
+import { displayLabel } from '@/app/lib/i18n/display';
+
+import { t as localizedText } from '@/app/lib/i18n';
+
 import { Button as UiButton, Input as UiInput, Textarea as UiTextarea } from '@/app/components/ui';
 
 
@@ -57,7 +61,7 @@ export default function BaziIntroPage() {
           setHasChanges(false);
           return;
         }
-        throw new Error('加载失败');
+        throw new Error(localizedText('ui_d1d044826a45ef'));
       }
 
       const data: ConfigData = await resp.json();
@@ -151,8 +155,7 @@ export default function BaziIntroPage() {
           className="inline-flex items-center gap-2 text-[var(--color-text-muted)] hover:text-[var(--color-text-primary)] transition-colors mb-6"
         >
           <ArrowLeft className="w-4 h-4" />
-          返回管理后台
-        </Link>
+          {localizedText('ui_cc11b6991e2855')}</Link>
 
         <div className="flex flex-col gap-4 rounded-2xl border border-[var(--color-border)] bg-[var(--color-bg-elevated)] p-5 shadow-sm sm:flex-row sm:items-center sm:justify-between mb-6">
           <div className="flex items-center gap-3">
@@ -161,68 +164,60 @@ export default function BaziIntroPage() {
             </div>
             <div>
               <h1 className="text-2xl font-bold text-[var(--color-text-primary)]" style={{ fontFamily: 'var(--font-display)' }}>
-                八字开场白
-              </h1>
+                {localizedText('ui_794d1d2dda6ad7')}</h1>
               <p className="text-sm text-[var(--color-text-muted)]">
-                版本 {version || '未配置'} · {charCount} 字
-              </p>
+                {localizedText('ui_b29f3c6e531626')}{version || localizedText('ui_80a57e03f0717f')} · {charCount} {localizedText('ui_457271dfe88bbb')}</p>
             </div>
           </div>
 
           <div className="flex items-center gap-2">
-            <UiButton variant="secondary" onClick={() => loadConfig()} className="btn btn-secondary p-2" title="刷新">
+            <UiButton variant="secondary" onClick={() => loadConfig()} className="btn btn-secondary p-2" title={localizedText('ui_aee88743413144')}>
               <RefreshCw className="w-5 h-5" />
             </UiButton>
             <UiButton variant="secondary" onClick={useDefaultIntro} className="btn btn-secondary" type="button">
-              使用默认文案
-            </UiButton>
+              {localizedText('ui_c29da89dd0fdff')}</UiButton>
             <UiButton variant="primary"
               onClick={saveConfig}
               disabled={saving || !hasChanges}
               className="btn btn-primary"
             >
               {saving ? <Loader2 className="w-5 h-5 animate-spin" /> : <Save className="w-5 h-5" />}
-              保存
-            </UiButton>
+              {localizedText('ui_a3030bf8f16dc6')}</UiButton>
           </div>
         </div>
 
         {err && (
           <div className="mb-4 rounded-xl border border-[var(--color-primary)]/30 bg-[var(--color-primary)]/10 px-4 py-3 text-sm text-[var(--color-primary)]">
-            {err}
+            {displayLabel(err)}
           </div>
         )}
 
         {hasChanges && (
           <div className="mb-4 rounded-xl border border-[var(--color-gold)]/40 bg-[var(--color-gold)]/10 px-4 py-3 text-sm text-[var(--color-gold-dark)]">
-            有未保存的修改
-          </div>
+            {localizedText('ui_c2277872cdcec9')}</div>
         )}
 
         <section className="rounded-2xl border border-[var(--color-border)] bg-[var(--color-bg-card)] p-5 shadow-sm sm:p-7">
           <label className="block text-sm font-medium text-[var(--color-text-secondary)] mb-2">
-            开场白内容
-          </label>
+            {localizedText('ui_25e89a0bc74449')}</label>
           <UiTextarea
             value={content}
             onChange={(event) => updateContent(event.target.value)}
             className="w-full min-h-[360px] resize-y rounded-xl border border-[var(--color-border)] bg-[var(--color-bg-elevated)] px-5 py-4 text-base leading-8 text-[var(--color-text-primary)] shadow-inner transition focus:border-[var(--color-primary)] focus:outline-none focus:ring-4 focus:ring-[var(--color-primary)]/10"
-            placeholder="输入八字页面首次进入时展示的开场白"
+            placeholder={localizedText('ui_ea873ef7dded4c')}
           />
 
           <label className="block text-sm font-medium text-[var(--color-text-secondary)] mt-5 mb-2">
-            备注
-          </label>
+            {localizedText('ui_daede9881787ab')}</label>
           <UiInput
             value={notes}
             onChange={(event) => updateNotes(event.target.value)}
             className="w-full rounded-xl border border-[var(--color-border)] bg-[var(--color-bg-elevated)] px-4 py-3 text-base text-[var(--color-text-primary)] transition focus:border-[var(--color-primary)] focus:outline-none focus:ring-4 focus:ring-[var(--color-primary)]/10"
-            placeholder="配置备注"
+            placeholder={localizedText('ui_7350c0230eca5f')}
           />
 
           <p className="mt-4 text-sm leading-6 text-[var(--color-text-muted)]">
-            保存后，新进入八字页面且没有本地会话缓存的用户会看到这段开场白。已有会话会继续展示当时保存的内容。
-          </p>
+            {localizedText('ui_9ddb18f5d389ba')}</p>
         </section>
       </div>
     </main>

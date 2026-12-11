@@ -1,4 +1,6 @@
 'use client';
+import { t as localizedText } from '@/app/lib/i18n';
+
 
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { api } from '@/app/lib/api';
@@ -37,22 +39,22 @@ export function useBaziOpening({ owner, onSource, onMessages, onSaved, onQuotaEx
 
   const read = useCallback(async (selected: Target, signal: AbortSignal): Promise<Status> => {
     const token = getAuthToken();
-    if (!owner || !token) throw new Error('请登录后重新打开解读记录。');
+    if (!owner || !token) throw new Error(localizedText('ui_bae0631bfe9cab'));
     const url = selected.cid ? `/chat/conversations/${encodeURIComponent(selected.cid)}/opening` : '/chat/start/status';
     const response = await fetch(api(url), { method: selected.cid ? 'GET' : 'POST', cache: 'no-store',
       credentials: 'include', signal, headers: { Authorization: `Bearer ${token}`, 'Content-Type': 'application/json' },
       ...(selected.cid ? {} : { body: JSON.stringify(selected.body || {}) }),
     });
     const data = await response.json().catch(() => ({}));
-    if (!response.ok) throw new Error(data.detail || '暂时无法检查首次解读，请稍后重新加载。');
-    if (!['idle', 'pending', 'retryable', 'succeeded'].includes(data.state)) throw new Error('首次解读状态无法确认，请稍后重新加载。');
+    if (!response.ok) throw new Error(data.detail || localizedText('ui_762c8b29575da1'));
+    if (!['idle', 'pending', 'retryable', 'succeeded'].includes(data.state)) throw new Error(localizedText('ui_0eef79af042139'));
     if (data.state !== 'idle' && (typeof data.conversation_id !== 'string' || !/^bazi_conv_[1-9]\d*$/.test(data.conversation_id))) {
-      throw new Error('首次解读记录无法确认，请从解读记录重新打开。');
+      throw new Error(localizedText('ui_997b4765ce5fe9'));
     }
-    if (selected.cid && data.conversation_id && numericId(data.conversation_id) !== numericId(selected.cid)) throw new Error('解读与当前会话不一致。');
-    if (data.state === 'idle' && !selected.cid && !/^[a-f0-9]{64}$/.test(data.source_hash || '')) throw new Error('本次命盘来源无法确认，请重新加载。');
+    if (selected.cid && data.conversation_id && numericId(data.conversation_id) !== numericId(selected.cid)) throw new Error(localizedText('ui_681890dc2720ab'));
+    if (data.state === 'idle' && !selected.cid && !/^[a-f0-9]{64}$/.test(data.source_hash || '')) throw new Error(localizedText('ui_4fac6e2da21036'));
     if (data.state === 'succeeded' && (!Number.isSafeInteger(data.message_id) || data.message_id < 1 || typeof data.reply !== 'string' || !data.reply.trim())) {
-      throw new Error('已保存的首次解读无法确认，请重新加载。');
+      throw new Error(localizedText('ui_5f2472b11c582e'));
     }
     return data;
   }, [owner]);
@@ -62,7 +64,7 @@ export function useBaziOpening({ owner, onSource, onMessages, onSaved, onQuotaEx
     if (version !== sequence.current) return;
     if (detail.type !== 'bazi' || detail.id !== numericId(status.conversation_id!)
       || !detail.messages.some(message => message.id === status.message_id && message.role === 'assistant' && message.content === status.reply)) {
-      throw new Error('原报告的保存记录尚未确认，请重新加载。');
+      throw new Error(localizedText('ui_b4c749f35ca787'));
     }
     callbacks.current.onSource(status);
     callbacks.current.onSaved(detail);
@@ -88,7 +90,7 @@ export function useBaziOpening({ owner, onSource, onMessages, onSaved, onQuotaEx
     // Even a completed stream is shown as saved only after the owned DB reply
     // and exact message number agree. Streaming snapshots are never archives.
     const status = await read(target.current || selected, signal);
-    if (status.state !== 'succeeded') throw new Error('解读的保存状态尚未确认，请重新加载。');
+    if (status.state !== 'succeeded') throw new Error(localizedText('ui_9bfbcb2973ecc8'));
     await restore(status, version);
   }, [read, restore]);
 
@@ -119,7 +121,7 @@ export function useBaziOpening({ owner, onSource, onMessages, onSaved, onQuotaEx
       if (version === sequence.current) {
         if (failure instanceof QuotaExhaustedError) callbacks.current.onQuotaExhausted(failure.detail);
         callbacks.current.onMessages([]);
-        setPhase('unknown'); setError(failure instanceof Error ? failure.message : '首次解读暂未确认，请重新加载。');
+        setPhase('unknown'); setError(failure instanceof Error ? failure.message : localizedText('ui_206d7f0205fdb4'));
       }
     } finally { if (version === sequence.current) locked.current = false; }
   }, [read, restore, generate, owner]);
@@ -137,7 +139,7 @@ export function useBaziOpening({ owner, onSource, onMessages, onSaved, onQuotaEx
       callbacks.current.onSource(status);
       if (status.state === 'succeeded') { await restore(status, version); return; }
       if (status.state === 'pending') { setPhase('pending'); return; }
-      if (status.state === 'idle' && selected.cid) throw new Error('这条记录没有可重试的首次解读，请返回解读记录检查。');
+      if (status.state === 'idle' && selected.cid) throw new Error(localizedText('ui_bc29022ab20ab6'));
       const resumed = status.conversation_id ? { ...selected, cid: status.conversation_id } : selected;
       target.current = resumed;
       if (status.source_hash) {
@@ -148,7 +150,7 @@ export function useBaziOpening({ owner, onSource, onMessages, onSaved, onQuotaEx
       if (version === sequence.current) {
         if (failure instanceof QuotaExhaustedError) callbacks.current.onQuotaExhausted(failure.detail);
         callbacks.current.onMessages([]); setPhase('unknown');
-        setError(failure instanceof Error ? failure.message : '本次报告暂未完成，请重新加载。');
+        setError(failure instanceof Error ? failure.message : localizedText('ui_10a9ebb00c190a'));
       }
     } finally { if (version === sequence.current) locked.current = false; }
   }, [read, restore, generate, owner]);

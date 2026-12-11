@@ -1,4 +1,8 @@
 'use client';
+import { displayLabel } from '@/app/lib/i18n/display';
+
+import { t as localizedText, formatMessage as localizedFormat } from '@/app/lib/i18n';
+
 import { Button as UiButton, Card as UiCard, Input as UiInput } from '@/app/components/ui';
 
 
@@ -41,7 +45,7 @@ export default function ForgotPasswordPage() {
     setErr(null);
 
     if (!emailOk) {
-      setErr('请输入正确的邮箱地址');
+      setErr(localizedText('ui_5b51370c325fbc'));
       return;
     }
 
@@ -55,7 +59,7 @@ export default function ForgotPasswordPage() {
       // 跳转到重置密码页面
       router.push(`/reset-password?email=${encodeURIComponent(email)}`);
     } catch (e: unknown) {
-      setErr((e as Error)?.message || '发送失败，请稍后重试');
+      setErr((e as Error)?.message || localizedText('ui_c57c7ed1ca5650'));
     } finally {
       setSubmitting(false);
     }
@@ -78,7 +82,7 @@ export default function ForgotPasswordPage() {
                 transform: `rotate(${i * 45}deg) translateY(-250px) rotate(-${i * 45}deg)`,
               }}
             >
-              {symbol}
+              {displayLabel(symbol)}
             </span>
           ))}
         </div>
@@ -92,17 +96,15 @@ export default function ForgotPasswordPage() {
             className="text-xl font-bold text-[var(--color-text-primary)] mb-1"
             style={{ fontFamily: 'var(--font-display)' }}
           >
-            找回密码
-          </h1>
+            {localizedText('ui_06eb15b75f0110')}</h1>
           <p className="text-xs text-[var(--color-text-muted)]">
-            输入您的注册邮箱，我们将发送验证码
-          </p>
+            {localizedText('ui_fa4babeb548f49')}</p>
         </div>
 
         {/* Error Alert */}
         {err && (
           <div className="mb-3 rounded-xl border border-[var(--color-primary)]/30 bg-[var(--color-primary)]/10 px-4 py-2.5 text-sm text-[var(--color-primary)]">
-            {err}
+            {displayLabel(err)}
           </div>
         )}
 
@@ -111,8 +113,7 @@ export default function ForgotPasswordPage() {
           {/* Email */}
           <div>
             <label className="block text-xs text-[var(--color-text-secondary)] mb-1.5">
-              邮箱
-            </label>
+              {localizedText('ui_73075237fd0f05')}</label>
             <div className="relative">
               <Mail className="absolute left-4 top-1/2 -translate-y-1/2 w-5 h-5 text-[var(--color-text-hint)]" />
               <UiInput
@@ -126,7 +127,7 @@ export default function ForgotPasswordPage() {
               />
             </div>
             {!emailOk && email.length > 0 && (
-              <p className="mt-1 text-xs text-[var(--color-primary)]">邮箱格式不正确</p>
+              <p className="mt-1 text-xs text-[var(--color-primary)]">{localizedText('ui_4e992d96f94729')}</p>
             )}
           </div>
 
@@ -139,15 +140,13 @@ export default function ForgotPasswordPage() {
             {submitting ? (
               <>
                 <Loader2 className="w-5 h-5 animate-spin" />
-                发送中…
-              </>
+                {localizedText('ui_364970d8168ca5')}</>
             ) : countdown > 0 ? (
-              `${countdown}秒后可重新发送`
+              localizedFormat('ui_3b71640c8dbf02', { value0: countdown })
             ) : (
               <>
                 <Send className="w-5 h-5" />
-                发送验证码
-              </>
+                {localizedText('ui_4656fed515ae8f')}</>
             )}
           </UiButton>
 
@@ -157,8 +156,7 @@ export default function ForgotPasswordPage() {
             className="flex items-center justify-center gap-2 text-sm text-[var(--color-text-muted)] hover:text-[var(--color-gold)] transition-colors"
           >
             <ArrowLeft className="w-4 h-4" />
-            返回登录
-          </Link>
+            {localizedText('ui_747b0f9082e6e3')}</Link>
         </form>
       </UiCard>
     </div>

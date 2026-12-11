@@ -1,4 +1,4 @@
-// lib/chat/rating.ts
+import { t as localizedText } from '@/app/lib/i18n';
 import { api, authHeaders, postJSON } from '@/app/lib/api';
 import type { Paipan } from './types';
 
@@ -90,9 +90,9 @@ export async function getRating(messageId: number): Promise<UserRatingResp> {
  * 点踩原因选项配置
  */
 export const DOWNVOTE_REASONS: Array<{ value: RatingReason; label: string; description: string }> = [
-  { value: 'inaccurate', label: '和我的情况不太一样', description: '有些理解偏了，或信息不准确' },
-  { value: 'irrelevant', label: '还没聊到我在意的地方', description: '我想问的事，没有得到回应' },
-  { value: 'unclear', label: '有些地方没听明白', description: '希望少一点术语，说得更清楚些' },
-  { value: 'inappropriate', label: '有些话让我不太舒服', description: '语气或内容让我感到不安、有压力' },
-  { value: 'other', label: '还有些话想告诉小易', description: '用自己的话说说就好' },
+  { value: 'inaccurate', label: localizedText('ui_2c54318b8fb698'), description: localizedText('ui_9b2ee49b276790') },
+  { value: 'irrelevant', label: localizedText('ui_28e42e1f99e609'), description: localizedText('ui_76fc03101ff8fd') },
+  { value: 'unclear', label: localizedText('ui_58435b4ead9ace'), description: localizedText('ui_f963e6025106cc') },
+  { value: 'inappropriate', label: localizedText('ui_b4d25a17f1f630'), description: localizedText('ui_3e3e6fde229995') },
+  { value: 'other', label: localizedText('ui_a400a5d1d73e60'), description: localizedText('ui_ebb9cdfefb19b0') },
 ];

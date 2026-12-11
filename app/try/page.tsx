@@ -1,4 +1,8 @@
 'use client';
+import { displayLabel } from '@/app/lib/i18n/display';
+
+import { t as localizedText } from '@/app/lib/i18n';
+
 import { Button as UiButton, Card as UiCard, Modal as UiModal } from '@/app/components/ui';
 
 
@@ -74,7 +78,7 @@ function TryPageContent() {
     const birthplace = searchParams.get('birthplace') || '';
 
     if (!birthDate || !birthTime) {
-      setError('缺少出生日期或时间参数');
+      setError(localizedText('ui_55badd6c726ebc'));
       return;
     }
 
@@ -90,7 +94,7 @@ function TryPageContent() {
       });
 
       if (!paipanRes?.mingpan) {
-        throw new Error('命盘计算失败');
+        throw new Error(localizedText('ui_f2d72cb517c859'));
       }
 
       setPaipan(paipanRes.mingpan);
@@ -120,7 +124,7 @@ function TryPageContent() {
       setTimeout(() => setShowRegisterModal(true), 2000);
     } catch (err) {
       if ((err as Error).name !== 'AbortError') {
-        setError((err as Error).message || '分析失败，请重试');
+        setError((err as Error).message || localizedText('ui_4393ad2ee3e386'));
       }
       setIsStreaming(false);
     }
@@ -142,12 +146,10 @@ function TryPageContent() {
             <Info className="w-8 h-8 text-[var(--color-primary)]" />
           </div>
           <h2 className="text-xl font-semibold text-[var(--color-text-primary)] mb-2">
-            出错了
-          </h2>
-          <p className="text-[var(--color-text-secondary)] mb-6">{error}</p>
+            {localizedText('ui_3f6c407778bda3')}</h2>
+          <p className="text-[var(--color-text-secondary)] mb-6">{displayLabel(error)}</p>
           <Link href="/" className="btn btn-primary">
-            返回首页
-          </Link>
+            {localizedText('ui_d66f4359dae371')}</Link>
         </UiCard>
       </main>
     );
@@ -166,18 +168,18 @@ function TryPageContent() {
             className="flex items-center gap-1 sm:gap-2 text-[var(--color-text-secondary)] hover:text-[var(--color-text-primary)] transition-colors"
           >
             <ArrowLeft className="w-4 h-4" />
-            <span className="text-sm hidden sm:inline">返回首页</span>
+            <span className="text-sm hidden sm:inline">{localizedText('ui_d66f4359dae371')}</span>
           </Link>
           <div className="flex items-center gap-1 sm:gap-2 text-xs sm:text-sm whitespace-nowrap">
             <Sparkles className="w-4 h-4 text-[var(--color-gold)] flex-shrink-0" />
-            <span className="text-[var(--color-text-muted)]">免费体验版</span>
+            <span className="text-[var(--color-text-muted)]">{localizedText('ui_6b45d20972a3a8')}</span>
           </div>
           <Link
             href="/register"
             className="btn btn-secondary text-xs sm:text-sm py-1 sm:py-1.5 px-2 sm:px-4"
           >
             <UserPlus className="w-4 h-4" />
-            <span className="hidden sm:inline">注册账号</span>
+            <span className="hidden sm:inline">{localizedText('ui_679e917b16ef72')}</span>
           </Link>
         </div>
       </div>
@@ -189,17 +191,16 @@ function TryPageContent() {
           <UiCard className="card p-3 sm:p-6">
             <h2 className="text-base sm:text-lg font-semibold text-[var(--color-gold)] mb-3 sm:mb-4 flex items-center gap-2 whitespace-nowrap" style={{ fontFamily: 'var(--font-display)' }}>
               <span className="w-1 h-5 bg-[var(--color-gold)] rounded-full flex-shrink-0" />
-              四柱命盘
-            </h2>
+              {localizedText('ui_e96ea823dbd3ec')}</h2>
 
             {paipan ? (
               <div className="grid grid-cols-4 gap-1 sm:gap-4">
                 {(['year', 'month', 'day', 'hour'] as const).map((key, idx) => {
-                  const labels = ['年柱', '月柱', '日柱', '时柱'];
+                  const labels = [localizedText('ui_a414cdfcb7ca1b'), localizedText('ui_d52437338764c8'), localizedText('ui_c8b5087177c36f'), localizedText('ui_c46edd1dbd7f56')];
                   const pillar = paipan.four_pillars[key];
                   return (
                     <div key={key} className="text-center">
-                      <div className="text-[10px] sm:text-xs text-[var(--color-text-muted)] mb-1 sm:mb-2">{labels[idx]}</div>
+                      <div className="text-[10px] sm:text-xs text-[var(--color-text-muted)] mb-1 sm:mb-2">{displayLabel(labels[idx])}</div>
                       <div className="space-y-1 sm:space-y-2">
                         <PillarChar char={pillar[0]} />
                         <PillarChar char={pillar[1]} />
@@ -225,18 +226,18 @@ function TryPageContent() {
             {/* Dayun Timeline */}
             {paipan && paipan.dayun && paipan.dayun.length > 0 && (
               <div className="mt-4 sm:mt-6 pt-4 sm:pt-6 border-t border-[var(--color-border)]">
-                <h3 className="text-xs sm:text-sm font-medium text-[var(--color-text-secondary)] mb-2 sm:mb-4 whitespace-nowrap">大运流年</h3>
+                <h3 className="text-xs sm:text-sm font-medium text-[var(--color-text-secondary)] mb-2 sm:mb-4 whitespace-nowrap">{localizedText('ui_553cab2a2f1f77')}</h3>
                 <div className="flex gap-1.5 sm:gap-3 overflow-x-auto pb-2 -mx-1 px-1">
                   {paipan.dayun.slice(0, 8).map((dy, idx) => (
                     <div
                       key={idx}
                       className="flex-shrink-0 text-center p-1.5 sm:p-3 rounded-lg sm:rounded-xl bg-[var(--color-bg-elevated)] border border-[var(--color-border)] min-w-[50px] sm:min-w-[80px]"
                     >
-                      <div className="text-[10px] sm:text-xs text-[var(--color-text-hint)] mb-0.5 sm:mb-1">{dy.age}岁起</div>
+                      <div className="text-[10px] sm:text-xs text-[var(--color-text-hint)] mb-0.5 sm:mb-1">{dy.age}{localizedText('ui_477edfd0bd570f')}</div>
                       <div className="text-sm sm:text-lg font-semibold text-[var(--color-text-primary)]">
-                        {dy.pillar[0]}{dy.pillar[1]}
+                        {displayLabel(dy.pillar[0])}{displayLabel(dy.pillar[1])}
                       </div>
-                      <div className="text-[10px] sm:text-xs text-[var(--color-text-muted)] mt-0.5 sm:mt-1">{dy.start_year}年</div>
+                      <div className="text-[10px] sm:text-xs text-[var(--color-text-muted)] mt-0.5 sm:mt-1">{dy.start_year}{localizedText('ui_62ef900a8f5d5b')}</div>
                     </div>
                   ))}
                 </div>
@@ -249,12 +250,10 @@ function TryPageContent() {
         <section className="card p-4 sm:p-6">
           <h2 className="text-base sm:text-lg font-semibold text-[var(--color-gold)] mb-3 sm:mb-4 flex items-center gap-2 whitespace-nowrap" style={{ fontFamily: 'var(--font-display)' }}>
             <span className="w-1 h-5 bg-[var(--color-gold)] rounded-full flex-shrink-0" />
-            AI 命理解读
-            {isStreaming && (
+            {localizedText('ui_a0d64fda9fee17')}{isStreaming && (
               <span className="ml-2 flex items-center gap-1 text-sm font-normal text-[var(--color-text-muted)]">
                 <span className="w-2 h-2 rounded-full bg-[var(--color-primary)] animate-pulse" />
-                分析中...
-              </span>
+                {localizedText('ui_0406d4e6daa5ad')}</span>
             )}
           </h2>
 
@@ -277,20 +276,16 @@ function TryPageContent() {
               <div className="flex flex-col sm:flex-row items-center justify-between gap-4">
                 <div className="text-center sm:text-left">
                   <p className="text-sm sm:text-base text-[var(--color-text-secondary)]">
-                    想要继续提问或保存解读记录？
-                  </p>
+                    {localizedText('ui_de54c5be7bc807')}</p>
                   <p className="text-xs sm:text-sm text-[var(--color-text-muted)]">
-                    注册账号解锁完整功能
-                  </p>
+                    {localizedText('ui_04d22920847e75')}</p>
                 </div>
                 <div className="flex flex-col sm:flex-row gap-2 sm:gap-3 w-full sm:w-auto">
                   <Link href="/register" className="btn btn-primary text-sm sm:text-base">
                     <UserPlus className="w-4 h-4" />
-                    注册账号
-                  </Link>
+                    {localizedText('ui_679e917b16ef72')}</Link>
                   <Link href="/login" className="btn btn-secondary text-sm sm:text-base">
-                    已有账号？登录
-                  </Link>
+                    {localizedText('ui_3886120346cc43')}</Link>
                 </div>
               </div>
             </div>
@@ -300,7 +295,7 @@ function TryPageContent() {
 
       {/* Register Modal */}
       {showRegisterModal && (
-        <UiModal open bare onClose={() => setShowRegisterModal(false)} title="保存解读" size="md">
+        <UiModal open bare onClose={() => setShowRegisterModal(false)} title={localizedText('ui_edffa0507d12dd')} size="md">
 
           <UiCard className="relative card p-6 sm:p-8 max-w-md w-full animate-scale-in">
             <div className="text-center">
@@ -308,26 +303,21 @@ function TryPageContent() {
                 <Sparkles className="w-6 h-6 sm:w-8 sm:h-8 text-white" />
               </div>
               <h3 className="text-xl sm:text-2xl font-bold text-[var(--color-text-primary)] mb-2" style={{ fontFamily: 'var(--font-display)' }}>
-                解读完成
-              </h3>
+                {localizedText('ui_d9c1d7b33d78c0')}</h3>
               <p className="text-sm sm:text-base text-[var(--color-text-secondary)] mb-4 sm:mb-6">
-                注册账号即可保存记录、继续提问、获取更多深度分析
-              </p>
+                {localizedText('ui_34f983750c81eb')}</p>
               <div className="space-y-2 sm:space-y-3">
                 <Link href="/register" className="btn btn-primary w-full py-2.5 sm:py-3 text-sm sm:text-base">
                   <UserPlus className="w-4 h-4 sm:w-5 sm:h-5" />
-                  免费注册
-                  <ChevronRight className="w-4 h-4 sm:w-5 sm:h-5" />
+                  {localizedText('ui_c26a270aa648f8')}<ChevronRight className="w-4 h-4 sm:w-5 sm:h-5" />
                 </Link>
                 <Link href="/login" className="btn btn-ghost w-full py-2.5 sm:py-3 text-sm sm:text-base">
-                  已有账号？立即登录
-                </Link>
+                  {localizedText('ui_fa458119ee69a9')}</Link>
                 <UiButton variant="plain"
                   onClick={() => setShowRegisterModal(false)}
                   className="text-xs sm:text-sm text-[var(--color-text-muted)] hover:text-[var(--color-text-secondary)] transition-colors"
                 >
-                  稍后再说
-                </UiButton>
+                  {localizedText('ui_99845832ed7f16')}</UiButton>
               </div>
             </div>
           </UiCard>
@@ -350,10 +340,10 @@ function PillarChar({ char }: { char: string }) {
   return (
     <div className={`w-10 h-10 sm:w-16 sm:h-16 mx-auto rounded-lg sm:rounded-xl flex flex-col items-center justify-center ${colorClass}`}>
       <span className="text-lg sm:text-2xl font-bold" style={{ fontFamily: 'var(--font-display)' }}>
-        {char}
+        {displayLabel(char)}
       </span>
       {wuxing && (
-        <span className="text-[10px] sm:text-xs opacity-70">{wuxing}</span>
+        <span className="text-[10px] sm:text-xs opacity-70">{displayLabel(wuxing)}</span>
       )}
     </div>
   );
@@ -365,7 +355,7 @@ export default function TryPage() {
       <main className="min-h-screen flex items-center justify-center">
         <div className="text-center">
           <div className="w-12 h-12 rounded-full border-2 border-[var(--color-gold)] border-t-transparent animate-spin mx-auto mb-4" />
-          <p className="text-[var(--color-text-secondary)]">加载中...</p>
+          <p className="text-[var(--color-text-secondary)]">{localizedText('ui_9dc0825fba5422')}</p>
         </div>
       </main>
     }>

@@ -1,4 +1,8 @@
 'use client';
+import { displayLabel } from '@/app/lib/i18n/display';
+
+import { t as localizedText } from '@/app/lib/i18n';
+
 import { Button as UiButton, Card as UiCard, Input as UiInput, Select as UiSelect } from '@/app/components/ui';
 
 
@@ -33,17 +37,17 @@ interface FeedbackListResponse {
 }
 
 const STATUS_MAP: Record<string, { label: string; color: string; icon: any }> = {
-  pending: { label: '待处理', color: '#f59e0b', icon: Clock },
-  processing: { label: '处理中', color: '#3b82f6', icon: AlertCircle },
-  resolved: { label: '已解决', color: '#22c55e', icon: CheckCircle },
-  closed: { label: '已关闭', color: '#6b7280', icon: XCircle },
+  pending: { label: localizedText('ui_999a459c3f3f2d'), color: '#f59e0b', icon: Clock },
+  processing: { label: localizedText('ui_694b71bc8013ff'), color: '#3b82f6', icon: AlertCircle },
+  resolved: { label: localizedText('ui_b7aae49b52a386'), color: '#22c55e', icon: CheckCircle },
+  closed: { label: localizedText('ui_6744b4c6a9aa00'), color: '#6b7280', icon: XCircle },
 };
 
 const TYPE_MAP: Record<string, { label: string; color: string }> = {
-  bug: { label: 'Bug反馈', color: '#ef4444' },
-  feature: { label: '功能建议', color: '#8b5cf6' },
-  question: { label: '问题咨询', color: '#3b82f6' },
-  other: { label: '其他', color: '#6b7280' },
+  bug: { label: localizedText('ui_086dca1e9d96a4'), color: '#ef4444' },
+  feature: { label: localizedText('ui_118db8121c011e'), color: '#8b5cf6' },
+  question: { label: localizedText('ui_a09bcd37d7bff2'), color: '#3b82f6' },
+  other: { label: localizedText('ui_d2909f1647e7c8'), color: '#6b7280' },
 };
 
 export default function FeedbacksPage() {
@@ -95,14 +99,14 @@ export default function FeedbacksPage() {
         },
       });
 
-      if (!response.ok) throw new Error('加载失败');
+      if (!response.ok) throw new Error(localizedText('ui_d1d044826a45ef'));
 
       const data: FeedbackListResponse = await response.json();
       setFeedbacks(data.items);
       setTotal(data.total);
     } catch (error) {
       console.error('加载反馈列表失败:', error);
-      alert('加载失败，请重试');
+      alert(localizedText('ui_caa47445ca65a3'));
     } finally {
       setLoading(false);
     }
@@ -144,17 +148,14 @@ export default function FeedbacksPage() {
             className="inline-flex items-center gap-2 text-[var(--color-text-muted)] hover:text-[var(--color-text-primary)] transition-colors mb-4"
           >
             <ArrowLeft className="w-4 h-4" />
-            返回管理后台
-          </Link>
+            {localizedText('ui_cc11b6991e2855')}</Link>
 
           <div className="flex items-center justify-between">
             <div>
               <h1 className="text-3xl font-bold text-[var(--color-text-primary)] mb-2">
-                用户反馈管理
-              </h1>
+                {localizedText('ui_7460d41b0b7dc6')}</h1>
               <p className="text-[var(--color-text-muted)]">
-                共 {total} 条反馈
-              </p>
+                {localizedText('ui_2428420e407fe2')}{total} {localizedText('ui_c89884273ff4d9')}</p>
             </div>
           </div>
         </div>
@@ -167,7 +168,7 @@ export default function FeedbacksPage() {
               <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-[var(--color-text-muted)]" />
               <UiInput
                 type="text"
-                placeholder="搜索内容、用户..."
+                placeholder={localizedText('ui_5cca8a8686cc85')}
                 value={searchTerm}
                 onChange={(e) => setSearchTerm(e.target.value)}
                 className="w-full pl-10 pr-3 py-2 rounded-lg border border-[var(--color-border)] bg-[var(--color-bg-elevated)] text-[var(--color-text-primary)] placeholder:text-[var(--color-text-muted)] focus:border-[var(--color-primary)] focus:ring-2 focus:ring-[var(--color-primary)]/10 outline-none transition-all"
@@ -183,9 +184,9 @@ export default function FeedbacksPage() {
               }}
               className="px-3 py-2 rounded-lg border border-[var(--color-border)] bg-[var(--color-bg-elevated)] text-[var(--color-text-primary)] focus:border-[var(--color-primary)] focus:ring-2 focus:ring-[var(--color-primary)]/10 outline-none transition-all"
             >
-              <option value="">全部状态</option>
+              <option value="">{localizedText('ui_0a379c1e7398fb')}</option>
               {Object.entries(STATUS_MAP).map(([key, { label }]) => (
-                <option key={key} value={key}>{label}</option>
+                <option key={key} value={key}>{displayLabel(label)}</option>
               ))}
             </UiSelect>
 
@@ -198,9 +199,9 @@ export default function FeedbacksPage() {
               }}
               className="px-3 py-2 rounded-lg border border-[var(--color-border)] bg-[var(--color-bg-elevated)] text-[var(--color-text-primary)] focus:border-[var(--color-primary)] focus:ring-2 focus:ring-[var(--color-primary)]/10 outline-none transition-all"
             >
-              <option value="">全部类型</option>
+              <option value="">{localizedText('ui_267c4a7a86dd18')}</option>
               {Object.entries(TYPE_MAP).map(([key, { label }]) => (
-                <option key={key} value={key}>{label}</option>
+                <option key={key} value={key}>{displayLabel(label)}</option>
               ))}
             </UiSelect>
           </div>
@@ -211,7 +212,7 @@ export default function FeedbacksPage() {
           {filteredFeedbacks.length === 0 ? (
             <UiCard className="card p-12 text-center">
               <MessageSquare className="w-12 h-12 text-[var(--color-text-hint)] mx-auto mb-4" />
-              <p className="text-[var(--color-text-muted)]">暂无反馈</p>
+              <p className="text-[var(--color-text-muted)]">{localizedText('ui_7f6e44ed84512a')}</p>
             </UiCard>
           ) : (
             filteredFeedbacks.map((feedback) => {
@@ -242,7 +243,7 @@ export default function FeedbacksPage() {
                           className="px-2 py-0.5 rounded text-xs font-medium text-white"
                           style={{ backgroundColor: typeInfo.color }}
                         >
-                          {typeInfo.label}
+                          {displayLabel(typeInfo.label)}
                         </span>
                         <span
                           className="px-2 py-0.5 rounded text-xs font-medium"
@@ -251,7 +252,7 @@ export default function FeedbacksPage() {
                             color: statusInfo.color
                           }}
                         >
-                          {statusInfo.label}
+                          {displayLabel(statusInfo.label)}
                         </span>
                         <span className="text-xs text-[var(--color-text-muted)]">
                           #{feedback.id}
@@ -260,21 +261,21 @@ export default function FeedbacksPage() {
 
                       {/* Content */}
                       <p className="text-[var(--color-text-primary)] mb-2 line-clamp-2">
-                        {feedback.content}
+                        {displayLabel(feedback.content)}
                       </p>
 
                       {/* Meta */}
                       <div className="flex items-center gap-4 text-xs text-[var(--color-text-muted)]">
                         <span>
-                          用户: {feedback.user_username || feedback.user_email || '匿名用户'}
+                          {localizedText('ui_1554af45a75d46')}{feedback.user_username || feedback.user_email || localizedText('ui_dbb89159557849')}
                         </span>
                         <span>•</span>
-                        <span>{formatDate(feedback.created_at)}</span>
+                        <span>{displayLabel(formatDate(feedback.created_at))}</span>
                         {feedback.admin_reply && (
                           <>
                             <span>•</span>
                             <span className="text-[var(--color-gold)]">
-                              已回复 by {feedback.replied_by_username}
+                              {localizedText('ui_f2d2a06725b7ab')}{feedback.replied_by_username}
                             </span>
                           </>
                         )}
@@ -295,18 +296,15 @@ export default function FeedbacksPage() {
               disabled={page === 1}
               className="px-4 py-2 rounded-lg border border-[var(--color-border)] bg-[var(--color-bg-elevated)] text-[var(--color-text-primary)] hover:bg-[var(--color-bg-hover)] disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
             >
-              上一页
-            </UiButton>
+              {localizedText('ui_c9b9ae7a61444a')}</UiButton>
             <span className="text-[var(--color-text-muted)]">
-              第 {page} / {Math.ceil(total / pageSize)} 页
-            </span>
+              {localizedText('ui_9552fe3bd366b2')}{page} / {Math.ceil(total / pageSize)} {localizedText('ui_85ca81cf6abd88')}</span>
             <UiButton variant="plain"
               onClick={() => setPage(p => Math.min(Math.ceil(total / pageSize), p + 1))}
               disabled={page >= Math.ceil(total / pageSize)}
               className="px-4 py-2 rounded-lg border border-[var(--color-border)] bg-[var(--color-bg-elevated)] text-[var(--color-text-primary)] hover:bg-[var(--color-bg-hover)] disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
             >
-              下一页
-            </UiButton>
+              {localizedText('ui_8a8542f6964852')}</UiButton>
           </div>
         )}
       </div>

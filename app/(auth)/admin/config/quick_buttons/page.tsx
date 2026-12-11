@@ -1,4 +1,8 @@
 'use client';
+import { displayLabel } from '@/app/lib/i18n/display';
+
+import { t as localizedText } from '@/app/lib/i18n';
+
 import { Button as UiButton, Card as UiCard, Input as UiInput, Modal as UiModal, Textarea as UiTextarea } from '@/app/components/ui';
 
 
@@ -71,7 +75,7 @@ export default function QuickButtonsPage() {
           setVersion(0);
           return;
         }
-        throw new Error('加载失败');
+        throw new Error(localizedText('ui_d1d044826a45ef'));
       }
       const data: ConfigData = await resp.json();
       setButtons(data.value_json?.items || []);
@@ -175,7 +179,7 @@ export default function QuickButtonsPage() {
 
   // 删除按钮
   function deleteButton(index: number) {
-    if (!confirm('确定要删除这个快捷按钮吗？')) return;
+    if (!confirm(localizedText('ui_f912a0ed1d70b2'))) return;
     const newButtons = buttons.filter((_, i) => i !== index);
     // 重新排序
     newButtons.forEach((btn, i) => { btn.order = i; });
@@ -215,8 +219,7 @@ export default function QuickButtonsPage() {
           className="inline-flex items-center gap-2 text-[var(--color-text-muted)] hover:text-[var(--color-text-primary)] transition-colors mb-6"
         >
           <ArrowLeft className="w-4 h-4" />
-          返回管理后台
-        </Link>
+          {localizedText('ui_cc11b6991e2855')}</Link>
 
         {/* Header */}
         <div className="flex items-center justify-between mb-6">
@@ -226,53 +229,48 @@ export default function QuickButtonsPage() {
             </div>
             <div>
               <h1 className="text-2xl font-bold text-[var(--color-text-primary)]" style={{ fontFamily: 'var(--font-display)' }}>
-                快捷按钮管理
-              </h1>
+                {localizedText('ui_4c861cf7c8ea39')}</h1>
               <p className="text-sm text-[var(--color-text-muted)]">
-                版本 {version} · {buttons.length} 个按钮
-              </p>
+                {localizedText('ui_b29f3c6e531626')}{version} · {buttons.length} {localizedText('ui_bd5d6e6ebe2dc4')}</p>
             </div>
           </div>
           <div className="flex items-center gap-2">
-            <UiButton variant="secondary" onClick={() => loadConfig()} className="btn btn-secondary p-2" title="刷新">
+            <UiButton variant="secondary" onClick={() => loadConfig()} className="btn btn-secondary p-2" title={localizedText('ui_aee88743413144')}>
               <RefreshCw className="w-5 h-5" />
             </UiButton>
             <UiButton variant="secondary" onClick={openAddForm} className="btn btn-secondary">
               <Plus className="w-5 h-5" />
-              添加按钮
-            </UiButton>
+              {localizedText('ui_adfb5a7a68e900')}</UiButton>
             <UiButton variant="primary"
               onClick={saveConfig}
               disabled={saving || !hasChanges}
               className="btn btn-primary"
             >
               {saving ? <Loader2 className="w-5 h-5 animate-spin" /> : <Save className="w-5 h-5" />}
-              保存
-            </UiButton>
+              {localizedText('ui_a3030bf8f16dc6')}</UiButton>
           </div>
         </div>
 
         {/* Error */}
         {err && (
           <div className="mb-4 rounded-xl border border-[var(--color-primary)]/30 bg-[var(--color-primary)]/10 px-4 py-3 text-sm text-[var(--color-primary)]">
-            {err}
+            {displayLabel(err)}
           </div>
         )}
 
         {/* Unsaved Changes Warning */}
         {hasChanges && (
           <div className="mb-4 rounded-xl border border-amber-500/30 bg-amber-500/10 px-4 py-3 text-sm text-amber-600">
-            有未保存的更改，请点击"保存"按钮保存配置
-          </div>
+            {localizedText('ui_f31019cf6edc8c')}</div>
         )}
 
         {/* Form Modal */}
         {showForm && (
-          <UiModal open bare onClose={() => setShowForm(false)} title="编辑快捷问题" size="md">
+          <UiModal open bare onClose={() => setShowForm(false)} title={localizedText('ui_bb8e97f24c4ee9')} size="md">
             <UiCard className="card p-6 w-full max-w-md animate-scale-in">
               <div className="flex items-center justify-between mb-4">
                 <h2 className="text-lg font-semibold text-[var(--color-text-primary)]">
-                  {editingIndex !== null ? '编辑按钮' : '添加按钮'}
+                  {displayLabel(editingIndex !== null ? localizedText('ui_9fc1cee728ad26') : localizedText('ui_adfb5a7a68e900'))}
                 </h2>
                 <UiButton variant="plain" onClick={() => setShowForm(false)} className="text-[var(--color-text-muted)] hover:text-[var(--color-text-primary)]">
                   <X className="w-5 h-5" />
@@ -281,33 +279,31 @@ export default function QuickButtonsPage() {
 
               <div className="space-y-4">
                 <div>
-                  <label className="block text-xs text-[var(--color-text-secondary)] mb-1.5">按钮标签 *</label>
+                  <label className="block text-xs text-[var(--color-text-secondary)] mb-1.5">{localizedText('ui_35b920b1ff76ae')}</label>
                   <UiInput
                     className="input"
                     value={formData.label}
                     onChange={(e) => setFormData({ ...formData, label: e.target.value })}
-                    placeholder="例如：分析事业"
+                    placeholder={localizedText('ui_7f44129cd3d126')}
                   />
                 </div>
 
                 <div>
-                  <label className="block text-xs text-[var(--color-text-secondary)] mb-1.5">提示词 *</label>
+                  <label className="block text-xs text-[var(--color-text-secondary)] mb-1.5">{localizedText('ui_dce6894de80547')}</label>
                   <UiTextarea
                     className="input min-h-[120px]"
                     value={formData.prompt}
                     onChange={(e) => setFormData({ ...formData, prompt: e.target.value })}
-                    placeholder="点击按钮后发送给 AI 的提示词"
+                    placeholder={localizedText('ui_e4ee5ddd7a9790')}
                   />
                 </div>
               </div>
 
               <div className="flex gap-3 mt-6">
                 <UiButton variant="secondary" onClick={() => setShowForm(false)} className="flex-1 btn btn-secondary">
-                  取消
-                </UiButton>
+                  {localizedText('ui_2cd0f3be8738a8')}</UiButton>
                 <UiButton variant="primary" onClick={handleSaveButton} className="flex-1 btn btn-primary">
-                  确定
-                </UiButton>
+                  {localizedText('ui_fac2a67ad87807')}</UiButton>
               </div>
             </UiCard>
           </UiModal>
@@ -317,8 +313,7 @@ export default function QuickButtonsPage() {
         <UiCard className="card overflow-hidden">
           {buttons.length === 0 ? (
             <div className="py-12 text-center text-[var(--color-text-muted)]">
-              暂无快捷按钮，点击"添加按钮"创建
-            </div>
+              {localizedText('ui_113a86e8a89f1c')}</div>
           ) : (
             <div className="divide-y divide-[var(--color-border)]">
               {buttons.map((btn, index) => (
@@ -338,33 +333,33 @@ export default function QuickButtonsPage() {
 
                   <div className="flex-1 min-w-0">
                     <div className="flex items-center gap-2 mb-1">
-                      <span className="font-medium text-[var(--color-text-primary)]">{btn.label}</span>
+                      <span className="font-medium text-[var(--color-text-primary)]">{displayLabel(btn.label)}</span>
                       {!btn.active && (
-                        <span className="px-2 py-0.5 text-xs rounded-full bg-yellow-500/20 text-yellow-600">已禁用</span>
+                        <span className="px-2 py-0.5 text-xs rounded-full bg-yellow-500/20 text-yellow-600">{localizedText('ui_bc5a87a757a557')}</span>
                       )}
                     </div>
-                    <p className="text-sm text-[var(--color-text-muted)] line-clamp-2">{btn.prompt}</p>
+                    <p className="text-sm text-[var(--color-text-muted)] line-clamp-2">{displayLabel(btn.prompt)}</p>
                   </div>
 
                   <div className="flex items-center gap-1">
                     <UiButton variant="plain"
                       onClick={() => openEditForm(index)}
                       className="p-1.5 rounded-lg text-[var(--color-text-hint)] hover:text-[var(--color-gold)] hover:bg-[var(--color-bg-elevated)] transition-colors"
-                      title="编辑"
+                      title={localizedText('ui_051836569928a9')}
                     >
                       <Edit3 className="w-4 h-4" />
                     </UiButton>
                     <UiButton variant="plain"
                       onClick={() => toggleActive(index)}
                       className="p-1.5 rounded-lg text-[var(--color-text-hint)] hover:text-[var(--color-gold)] hover:bg-[var(--color-bg-elevated)] transition-colors"
-                      title={btn.active ? '禁用' : '启用'}
+                      title={displayLabel(btn.active ? localizedText('ui_7df5c456c765e4') : localizedText('ui_f4f0ead1116b5b'))}
                     >
                       {btn.active ? <ToggleRight className="w-4 h-4" /> : <ToggleLeft className="w-4 h-4" />}
                     </UiButton>
                     <UiButton variant="plain"
                       onClick={() => deleteButton(index)}
                       className="p-1.5 rounded-lg text-[var(--color-text-hint)] hover:text-[var(--color-primary)] hover:bg-[var(--color-bg-elevated)] transition-colors"
-                      title="删除"
+                      title={localizedText('ui_2f9daa828907b9')}
                     >
                       <Trash2 className="w-4 h-4" />
                     </UiButton>

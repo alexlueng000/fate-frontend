@@ -1,4 +1,8 @@
 'use client';
+import { displayLabel } from '@/app/lib/i18n/display';
+
+import { t as localizedText, formatMessage as localizedFormat } from '@/app/lib/i18n';
+
 
 import Link from 'next/link';
 import { getAuthToken } from '@/app/lib/auth';
@@ -9,8 +13,8 @@ import { getMyQuotas, type MyQuotas } from '@/app/lib/api';
 type QuotaType = 'chat' | 'liuyao_chat';
 
 const META: Record<QuotaType, { label: string; symbol: string }> = {
-  chat: { label: '八字解读', symbol: '☰' },
-  liuyao_chat: { label: '六爻问卦', symbol: '⚊' },
+  chat: { label: localizedText('ui_dd5eba6daec5f1'), symbol: '☰' },
+  liuyao_chat: { label: localizedText('ui_23b6362ac9553b'), symbol: '⚊' },
 };
 
 type State = 'unlimited' | 'normal' | 'low' | 'empty';
@@ -89,7 +93,7 @@ export function QuotaBar({ type, refreshKey = 0, className = '', compact = false
   }, [refreshKey]);
 
   // skeleton 一行，避免布局跳动
-  if (!data && compact) return <span className="reading-pill text-xs" role="status">读取额度…</span>;
+  if (!data && compact) return <span className="reading-pill text-xs" role="status">{localizedText('ui_1068aaf2ce1906')}</span>;
   if (!data) {
     return (
       <div className={`px-4 py-2 border-b border-[var(--color-border)] bg-[var(--color-bg-elevated)]/40 ${className}`}>
@@ -106,7 +110,7 @@ export function QuotaBar({ type, refreshKey = 0, className = '', compact = false
   const state: State = unlimited ? 'unlimited' : empty ? 'empty' : low ? 'low' : 'normal';
   const t = TONE[state];
 
-  if (compact) return <Link href="/pricing" className="reading-pill text-xs" aria-label={`${label}，${unlimited ? '不限次数' : `剩余 ${q.remaining} 次`}，查看套餐`}>{unlimited ? '不限次数' : `剩余 ${q.remaining} 次`}</Link>;
+  if (compact) return <Link href="/pricing" className="reading-pill text-xs" aria-label={localizedFormat('ui_d9df697faf0993', { value0: label, value1: unlimited ? localizedText('ui_e06b63bd4fe302') : localizedFormat('ui_95f67a4f594bd2', { value0: q.remaining }) })}>{displayLabel(unlimited ? localizedText('ui_e06b63bd4fe302') : localizedFormat('ui_95f67a4f594bd2', { value0: q.remaining }))}</Link>;
 
   const pct = unlimited
     ? 100
@@ -118,7 +122,7 @@ export function QuotaBar({ type, refreshKey = 0, className = '', compact = false
     <Link
       href="/pricing"
       className={`group block border-b border-[var(--color-border)] transition-colors ${t.rowBg} ${className}`}
-      aria-label={`${label} ${unlimited ? '内测期不限次数' : empty ? '次数已用完' : `剩余 ${q.remaining} 次`}，点击查看套餐`}
+      aria-label={localizedFormat('ui_27066e59c568c7', { value0: label, value1: unlimited ? localizedText('ui_d16aeaf12b8407') : empty ? localizedText('ui_32e173fc1be199') : localizedFormat('ui_95f67a4f594bd2', { value0: q.remaining }) })}
     >
       <div className="px-4 py-2 flex items-center gap-3 min-w-0">
         {/* Icon + label */}
@@ -127,10 +131,10 @@ export function QuotaBar({ type, refreshKey = 0, className = '', compact = false
             className={`inline-flex items-center justify-center w-7 h-7 rounded-md text-[15px] font-semibold ${t.iconBg} ${t.iconText} transition-transform group-hover:scale-105`}
             aria-hidden
           >
-            {symbol}
+            {displayLabel(symbol)}
           </span>
           <span className="text-[12px] sm:text-sm font-medium text-[var(--color-text-primary)] tracking-tight">
-            {label}
+            {displayLabel(label)}
           </span>
         </div>
 
@@ -138,13 +142,13 @@ export function QuotaBar({ type, refreshKey = 0, className = '', compact = false
         <div className="flex-1 min-w-0 flex items-center gap-3">
           <div className="text-[12px] sm:text-sm tabular-nums whitespace-nowrap">
             {unlimited ? (
-              <span className={t.countText}>内测期 · 不限次数</span>
+              <span className={t.countText}>{localizedText('ui_b09b3257154d4b')}</span>
             ) : empty ? (
-              <span className={`${t.countText} font-semibold`}>次数已用完</span>
+              <span className={`${t.countText} font-semibold`}>{localizedText('ui_32e173fc1be199')}</span>
             ) : (
               <>
                 <span className={`font-bold text-[15px] sm:text-base ${t.countText}`}>{q.remaining}</span>
-                <span className="text-[var(--color-text-muted)]"> / {q.total} 次</span>
+                <span className="text-[var(--color-text-muted)]"> / {q.total} {localizedText('ui_f81526efce1907')}</span>
               </>
             )}
           </div>
@@ -161,7 +165,7 @@ export function QuotaBar({ type, refreshKey = 0, className = '', compact = false
 
         {/* CTA */}
         <span className={`flex-shrink-0 inline-flex items-center gap-1 text-[12px] sm:text-sm font-semibold ${t.cta} transition-all`}>
-          {ctaText}
+          {displayLabel(ctaText)}
           <ArrowRight className="w-3.5 h-3.5 group-hover:translate-x-0.5 transition-transform" />
         </span>
       </div>

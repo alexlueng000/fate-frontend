@@ -1,4 +1,8 @@
 'use client';
+import { displayLabel } from '@/app/lib/i18n/display';
+
+import { t as localizedText } from '@/app/lib/i18n';
+
 import { Button as UiButton } from '@/app/components/ui';
 
 
@@ -14,15 +18,15 @@ import { parseSuggestedQuestions } from '@/app/lib/chat/parser';
 import { ReviewNotes } from '@/app/components/consultation/ReviewNotes';
 import styles from './report.module.css';
 
-const FACT_LABELS: Record<string, string> = { currentSituation: '当前处境', options: '正在考虑的选项', timeframe: '关注的时间范围' };
+const FACT_LABELS: Record<string, string> = { currentSituation: localizedText('ui_f1b52cba8927ac'), options: localizedText('ui_4d79f452cce5f8'), timeframe: localizedText('ui_f93964bfe4087b') };
 
 function Pillars({ chart }: { chart: Record<string, unknown> }) {
   const mingpan = (chart.mingpan ?? chart) as Record<string, unknown>;
   const pillars = mingpan.four_pillars as Record<string, unknown> | undefined;
   return <dl className={styles.pillars}>{['year', 'month', 'day', 'hour'].map((key, i) => {
     const value = pillars?.[key];
-    const label = Array.isArray(value) ? value.join('') : typeof value === 'string' ? value : value && typeof value === 'object' ? `${(value as Record<string, unknown>).stem ?? ''}${(value as Record<string, unknown>).branch ?? ''}` : '未记录';
-    return <div key={key}><dt>{['年柱', '月柱', '日柱', '时柱'][i]}</dt><dd>{label}</dd></div>;
+    const label = Array.isArray(value) ? value.join('') : typeof value === 'string' ? value : value && typeof value === 'object' ? `${(value as Record<string, unknown>).stem ?? ''}${(value as Record<string, unknown>).branch ?? ''}` : localizedText('ui_7450cc5b16e245');
+    return <div key={key}><dt>{displayLabel([localizedText('ui_a414cdfcb7ca1b'), localizedText('ui_d52437338764c8'), localizedText('ui_c8b5087177c36f'), localizedText('ui_c46edd1dbd7f56')][i])}</dt><dd>{displayLabel(label)}</dd></div>;
   })}</dl>;
 }
 
@@ -40,10 +44,10 @@ export default function SavedReportPage() {
     const controller = new AbortController();
     setLoading(true); setError(''); setReport(null);
     if (!Number.isSafeInteger(id) || id < 1) {
-      setError('报告地址无效。'); setLoading(false); return;
+      setError(localizedText('ui_9a6dffc45b27ff')); setLoading(false); return;
     }
     historyApi.report(id, controller.signal).then(setReport).catch(reason => {
-      if (!controller.signal.aborted) setError(reason instanceof Error ? reason.message : '报告暂时无法加载。');
+      if (!controller.signal.aborted) setError(reason instanceof Error ? reason.message : localizedText('ui_8e6f822844342e'));
     }).finally(() => { if (!controller.signal.aborted) setLoading(false); });
     return () => controller.abort();
   }, [id, authLoading, attempt]);
@@ -62,37 +66,37 @@ export default function SavedReportPage() {
     });
   }, []);
   return <div className={styles.page}>
-    <Link href="/history" className={styles.back}><ArrowLeft size={16} aria-hidden />解读记录</Link>
-    {(authLoading || loading) ? <p role="status" className={styles.state}>正在打开已保存的报告…</p> : error ? <section className={styles.state}>
-      <h1>暂时无法打开报告</h1><p role="alert">{error}</p>
-      <div className={styles.links}><UiButton variant="plain" onClick={() => setAttempt(value => value + 1)}>重新加载</UiButton><Link href={continueUrl}>查看原对话</Link></div>
+    <Link href="/history" className={styles.back}><ArrowLeft size={16} aria-hidden />{localizedText('ui_1e4a0acb5386a1')}</Link>
+    {(authLoading || loading) ? <p role="status" className={styles.state}>{localizedText('ui_445c32068a35ed')}</p> : error ? <section className={styles.state}>
+      <h1>{localizedText('ui_e5a481068d468d')}</h1><p role="alert">{displayLabel(error)}</p>
+      <div className={styles.links}><UiButton variant="plain" onClick={() => setAttempt(value => value + 1)}>{localizedText('ui_7bdd5ce1e298a9')}</UiButton><Link href={continueUrl}>{localizedText('ui_18aede7e854486')}</Link></div>
     </section> : report && <>
       <header className={styles.header}>
-        <p className={styles.eyebrow}><BookOpen size={16} aria-hidden />{report.type === 'bazi' ? '八字' : '六爻'} · {report.kind === 'personal' ? '个人命理报告' : '问题解读报告'}</p>
-        <h1>{report.question || report.task_context?.title || report.title}</h1>
-        <p className={styles.caption}>生成于 <time dateTime={report.generated_at}>{new Date(/Z$|[+-]\d\d:\d\d$/.test(report.generated_at) ? report.generated_at : `${report.generated_at}Z`).toLocaleString('zh-CN')}</time> · 已保存到解读记录</p>
-        <div className={styles.links}><Link href={continueUrl}>围绕这份报告继续聊<ArrowUpRight size={16} aria-hidden /></Link><UiButton variant="plain" aria-pressed={full} onClick={() => setFull(value => !value)}>{full ? '返回章节阅读' : '查看完整原文'}</UiButton></div>
+        <p className={styles.eyebrow}><BookOpen size={16} aria-hidden />{displayLabel(report.type === 'bazi' ? localizedText('ui_912da9f3862679') : localizedText('ui_58199a8d6bb069'))} · {displayLabel(report.kind === 'personal' ? localizedText('ui_1faacdfe3daa1e') : localizedText('ui_9fd03560de092e'))}</p>
+        <h1>{displayLabel(report.question || report.task_context?.title || report.title)}</h1>
+        <p className={styles.caption}>{localizedText('ui_8b38d6f4af842d')}<time dateTime={report.generated_at}>{displayLabel(new Date(/Z$|[+-]\d\d:\d\d$/.test(report.generated_at) ? report.generated_at : `${report.generated_at}Z`).toLocaleString('zh-CN'))}</time> {localizedText('ui_712fff10e09743')}</p>
+        <div className={styles.links}><Link href={continueUrl}>{localizedText('ui_ba1d75f30d2d7f')}<ArrowUpRight size={16} aria-hidden /></Link><UiButton variant="plain" aria-pressed={full} onClick={() => setFull(value => !value)}>{displayLabel(full ? localizedText('ui_92aae043757f6a') : localizedText('ui_664ef13ee2936b'))}</UiButton></div>
       </header>
       <details className={styles.context}>
-        <summary>本次问题、背景与{report.type === 'bazi' ? '命盘' : '卦象'}</summary>
-        {report.question && <><h2>原始问题</h2><p>{report.question}</p></>}
-        <h2>你提供的背景</h2>
-        {Object.keys(FACT_LABELS).some(key => report.facts[key]) ? <dl className={styles.facts}>{Object.entries(FACT_LABELS).map(([key, label]) => report.facts[key] && <div key={key}><dt>{label}</dt><dd>{report.facts[key]}</dd></div>)}</dl> : <p>这份记录没有单独保存现实背景；原始交流内容可在对话中查看。</p>}
-        {report.profile?.bazi_chart && <><h2>本次命盘快照</h2><Pillars chart={report.profile.bazi_chart} /></>}
-        {report.profile_changed && <p>出生档案后来有过修改，这里使用解读时保存的命盘。</p>}
-        {report.hexagram && <><h2>本次起卦记录</h2><p>{report.hexagram.main_gua} → {report.hexagram.change_gua || '无变卦'} · {report.hexagram.timestamp}</p><p>世爻：{report.hexagram.shi_yao ?? '未记录'} · 应爻：{report.hexagram.ying_yao ?? '未记录'}</p><ul>{report.hexagram.lines?.lines.map(line => <li key={line.position}>{line.position} 爻 · {line.is_yang ? '阳' : '阴'}{line.is_dong ? ' · 动爻' : ''}{line.dizhi ? ` · ${line.dizhi}` : ''}{line.liushou ? ` · ${line.liushou}` : ''}</li>)}</ul></>}
+        <summary>{localizedText('ui_ed0d66dba6b3ee')}{displayLabel(report.type === 'bazi' ? localizedText('ui_1c666929d380b9') : localizedText('ui_4a3d5bfdfa7c3b'))}</summary>
+        {report.question && <><h2>{localizedText('ui_fe2150b967c4d0')}</h2><p>{displayLabel(report.question)}</p></>}
+        <h2>{localizedText('ui_6f23826594b3d4')}</h2>
+        {Object.keys(FACT_LABELS).some(key => report.facts[key]) ? <dl className={styles.facts}>{Object.entries(FACT_LABELS).map(([key, label]) => report.facts[key] && <div key={key}><dt>{displayLabel(label)}</dt><dd>{displayLabel(report.facts[key])}</dd></div>)}</dl> : <p>{localizedText('ui_57d2185a4093cb')}</p>}
+        {report.profile?.bazi_chart && <><h2>{localizedText('ui_2c1532f512074a')}</h2><Pillars chart={report.profile.bazi_chart} /></>}
+        {report.profile_changed && <p>{localizedText('ui_2624127e2db114')}</p>}
+        {report.hexagram && <><h2>{localizedText('ui_02e0a2cbe1edae')}</h2><p>{displayLabel(report.hexagram.main_gua)} → {displayLabel(report.hexagram.change_gua || localizedText('ui_55c5d4f88e7812'))} · {displayLabel(report.hexagram.timestamp)}</p><p>{localizedText('ui_548d9219e5289e')}{report.hexagram.shi_yao ?? localizedText('ui_7450cc5b16e245')} {localizedText('ui_ff8f40f6056d48')}{report.hexagram.ying_yao ?? localizedText('ui_7450cc5b16e245')}</p><ul>{report.hexagram.lines?.lines.map(line => <li key={line.position}>{line.position} {localizedText('ui_144b9791e2196c')}{displayLabel(line.is_yang ? localizedText('ui_65e20c27a154df') : localizedText('ui_78df214e37ef16'))}{displayLabel(line.is_dong ? localizedText('ui_d981975394dd07') : '')}{displayLabel(line.dizhi ? ` · ${line.dizhi}` : '')}{displayLabel(line.liushou ? ` · ${line.liushou}` : '')}</li>)}</ul></>}
       </details>
-      <nav className={styles.navigation} aria-label="报告章节目录">{report.sections.map((section, i) => <UiButton variant="plain" key={i} onClick={() => openSection(i)}>{String(i + 1).padStart(2, '0')}<span>{section.title}</span></UiButton>)}</nav>
+      <nav className={styles.navigation} aria-label={localizedText('ui_ec78055e3fa9de')}>{report.sections.map((section, i) => <UiButton variant="plain" key={i} onClick={() => openSection(i)}>{displayLabel(String(i + 1).padStart(2, '0'))}<span>{displayLabel(section.title)}</span></UiButton>)}</nav>
       {full ? <article className={styles.section}><Markdown content={original} /></article> : <>
         {parsed.preamble.trim() && <div className={styles.preamble}><Markdown content={`${parsed.preamble}\n\n${parsed.definitions}`} /></div>}
         {report.sections.map((section, i) => <details className={`${styles.section} ${i === 0 ? styles.core : ''}`} key={i} id={`saved-section-${i}`} tabIndex={-1} open={section.title !== '分析依据'}>
-          <summary><span className={styles.number}>{String(i + 1).padStart(2, '0')}</span><h2>{section.title}</h2><span className={styles.toggle} aria-hidden>展开 / 收起</span></summary>
-          <div className={styles.body}><Markdown content={`${section.body}\n\n${parsed.definitions}`} />{section.title !== '免责声明' && <Link className={styles.ask} href={`${continueUrl}&question=${encodeURIComponent(chapterQuestion(section.title, `### ${section.title}\n\n${section.body}`, 350))}`}>针对这一节提问<ArrowUpRight size={15} aria-hidden /></Link>}</div>
+          <summary><span className={styles.number}>{displayLabel(String(i + 1).padStart(2, '0'))}</span><h2>{displayLabel(section.title)}</h2><span className={styles.toggle} aria-hidden>{localizedText('ui_266b6e66004c11')}</span></summary>
+          <div className={styles.body}><Markdown content={`${section.body}\n\n${parsed.definitions}`} />{section.title !== '免责声明' && <Link className={styles.ask} href={`${continueUrl}&question=${encodeURIComponent(chapterQuestion(section.title, `### ${section.title}\n\n${section.body}`, 350))}`}>{localizedText('ui_e752e4da02d935')}<ArrowUpRight size={15} aria-hidden /></Link>}</div>
         </details>)}
       </>}
-      {suggestions.length > 0 && <section className={styles.followups}><p className={styles.eyebrow}>接下来，可以继续探索</p>{suggestions.map(question => <Link key={question} href={`${continueUrl}&question=${encodeURIComponent(question)}`}>{question}<ArrowUpRight size={16} aria-hidden /></Link>)}</section>}
+      {suggestions.length > 0 && <section className={styles.followups}><p className={styles.eyebrow}>{localizedText('ui_6bb9d6f2414ced')}</p>{suggestions.map(question => <Link key={question} href={`${continueUrl}&question=${encodeURIComponent(question)}`}>{displayLabel(question)}<ArrowUpRight size={16} aria-hidden /></Link>)}</section>}
       {report.task_context?.taskType === 'career' && <div className={styles.review}><ReviewNotes conversationId={id} context={report.task_context} /></div>}
-      <footer className={styles.footer}>以上为传统文化视角与现实思考参考。建议结合实际信息和你的选择判断。</footer>
+      <footer className={styles.footer}>{localizedText('ui_f047d6509f75bb')}</footer>
     </>}
   </div>;
 }

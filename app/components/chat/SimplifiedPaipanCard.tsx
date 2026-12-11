@@ -1,4 +1,8 @@
 'use client';
+import { displayLabel } from '@/app/lib/i18n/display';
+
+import { t as localizedText } from '@/app/lib/i18n';
+
 
 import { Paipan } from '@/app/lib/chat/types';
 
@@ -35,7 +39,7 @@ function WuxingBadge({ char, lookup }: { char: string; lookup: Record<string, st
   const cls = WUXING_CLASS[element] ?? '';
   return (
     <span className={`inline-flex items-center justify-center text-[10px] font-medium px-2 py-0.5 rounded-full border mt-1.5 leading-tight ${cls}`}>
-      {element}
+      {displayLabel(element)}
     </span>
   );
 }
@@ -59,11 +63,9 @@ export function SimplifiedPaipanCard({ paipan }: SimplifiedPaipanCardProps) {
       {/* 标题栏 */}
       <div className="flex items-center justify-between px-3 sm:px-4 pt-3 pb-2">
         <h3 className="text-xs sm:text-sm font-semibold text-[var(--color-text-primary)] whitespace-nowrap tracking-wide">
-          四柱八字
-        </h3>
+          {localizedText('ui_d75644772bfa88')}</h3>
         <span className="text-[9px] sm:text-[10px] text-[var(--color-text-hint)] whitespace-nowrap">
-          您的命盘
-        </span>
+          {localizedText('ui_582fe51fea5a85')}</span>
       </div>
 
       {/* 四柱 */}
@@ -75,7 +77,7 @@ export function SimplifiedPaipanCard({ paipan }: SimplifiedPaipanCardProps) {
             <div key={style.name} className="flex flex-col items-center flex-1 min-w-0">
               {/* 柱名 */}
               <div className="mb-2">
-                <span className={`text-xs font-semibold ${style.labelColor}`}>{style.name}</span>
+                <span className={`text-xs font-semibold ${style.labelColor}`}>{displayLabel(style.name)}</span>
               </div>
 
               {/* 卡片：天干 + 分隔 + 地支 */}
@@ -83,7 +85,7 @@ export function SimplifiedPaipanCard({ paipan }: SimplifiedPaipanCardProps) {
                 {/* 天干 */}
                 <div className={`${style.ganBg} px-2 py-3 text-center flex flex-col items-center`}>
                   <span className="text-2xl sm:text-3xl font-bold text-[var(--color-text-primary)]">
-                    {gan || '—'}
+                    {displayLabel(gan || '—')}
                   </span>
                   <WuxingBadge char={gan ?? ''} lookup={TIANGAN_WUXING} />
                 </div>
@@ -94,7 +96,7 @@ export function SimplifiedPaipanCard({ paipan }: SimplifiedPaipanCardProps) {
                 {/* 地支 */}
                 <div className={`${style.zhiBg} px-2 py-3 text-center flex flex-col items-center`}>
                   <span className="text-2xl sm:text-3xl font-bold text-[var(--color-text-primary)]">
-                    {zhi || '—'}
+                    {displayLabel(zhi || '—')}
                   </span>
                   <WuxingBadge char={zhi ?? ''} lookup={DIZHI_WUXING} />
                 </div>
@@ -104,8 +106,7 @@ export function SimplifiedPaipanCard({ paipan }: SimplifiedPaipanCardProps) {
               {isDay && (
                 <div className="mt-2">
                   <span className="text-[9px] px-2 py-0.5 rounded-full bg-[var(--color-gold)]/20 text-[var(--color-gold-dark)] border border-[var(--color-gold)]/40 font-medium">
-                    日主
-                  </span>
+                    {localizedText('ui_fe520ad4b6f767')}</span>
                 </div>
               )}
             </div>
@@ -116,7 +117,7 @@ export function SimplifiedPaipanCard({ paipan }: SimplifiedPaipanCardProps) {
       {/* 大运 */}
       {dayunList.length > 0 && (
         <div className="mt-auto border-t border-[var(--color-border-subtle)] px-3 sm:px-4 pt-3 pb-3">
-          <div className="text-[10px] text-[var(--color-text-muted)] mb-2 font-medium tracking-wide">大运</div>
+          <div className="text-[10px] text-[var(--color-text-muted)] mb-2 font-medium tracking-wide">{localizedText('ui_b74aef61016972')}</div>
           <div className="flex gap-2 sm:gap-3 overflow-x-auto pb-2">
             {dayunList.map((dayun, idx) => (
               <div
@@ -128,11 +129,10 @@ export function SimplifiedPaipanCard({ paipan }: SimplifiedPaipanCardProps) {
                 }`}
               >
                 <div className="text-sm sm:text-base font-bold text-[var(--color-text-primary)]">
-                  {dayun.pillar?.[0]}{dayun.pillar?.[1]}
+                  {displayLabel(dayun.pillar?.[0])}{displayLabel(dayun.pillar?.[1])}
                 </div>
                 <div className="text-[10px] text-[var(--color-text-hint)] mt-1 font-medium">
-                  {dayun.age}岁
-                </div>
+                  {dayun.age}{localizedText('ui_43e84a7a98a4fc')}</div>
                 {dayun.start_year && (
                   <div className="text-[8px] text-[var(--color-text-hint)]/70">
                     {dayun.start_year}

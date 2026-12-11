@@ -1,4 +1,8 @@
 'use client';
+import { displayLabel } from '@/app/lib/i18n/display';
+
+import { t as localizedText } from '@/app/lib/i18n';
+
 import { Button as UiButton, Card as UiCard, Input as UiInput } from '@/app/components/ui';
 
 
@@ -46,15 +50,15 @@ function ResetPasswordContent() {
     setErr(null);
 
     if (!codeOk) {
-      setErr('请输入6位数字验证码');
+      setErr(localizedText('ui_658d68450034c3'));
       return;
     }
     if (!pwOk) {
-      setErr('密码至少8位');
+      setErr(localizedText('ui_a11a9358a81407'));
       return;
     }
     if (!confirmOk) {
-      setErr('两次输入的密码不一致');
+      setErr(localizedText('ui_58807745708ed7'));
       return;
     }
 
@@ -70,7 +74,7 @@ function ResetPasswordContent() {
         router.push('/login');
       }, 3000);
     } catch (e: unknown) {
-      setErr((e as Error)?.message || '重置失败，请稍后重试');
+      setErr((e as Error)?.message || localizedText('ui_365e362e8a3e9b'));
     } finally {
       setSubmitting(false);
     }
@@ -87,17 +91,14 @@ function ResetPasswordContent() {
             className="mb-2 text-xl font-medium text-[var(--color-text-primary)]"
             style={{ fontFamily: 'var(--font-display)' }}
           >
-            密码重置成功
-          </h1>
+            {localizedText('ui_b2b756749e193d')}</h1>
           <p className="mb-5 text-sm leading-6 text-[var(--color-text-muted)]">
-            正在跳转到登录页面...
-          </p>
+            {localizedText('ui_1edc9c30a91825')}</p>
           <Link
             href="/login"
             className="btn btn-secondary w-full"
           >
-            立即登录
-          </Link>
+            {localizedText('ui_19e976b023c8f8')}</Link>
         </UiCard>
       </div>
     );
@@ -110,23 +111,20 @@ function ResetPasswordContent() {
           {/* Header */}
           <div className="mb-6 text-center">
             <p className="mb-2 text-[0.8125rem] font-medium tracking-[0.04em] text-[var(--color-text-muted)]">
-              账户安全
-            </p>
+              {localizedText('ui_025ce9384760db')}</p>
             <h1
               className="mb-2 text-xl font-medium text-[var(--color-text-primary)]"
               style={{ fontFamily: 'var(--font-display)' }}
             >
-              重置密码
-            </h1>
+              {localizedText('ui_d70928debc2e80')}</h1>
             <p className="text-sm leading-6 text-[var(--color-text-muted)]">
-              输入邮箱验证码，并设置至少 8 位的新密码
-            </p>
+              {localizedText('ui_b051e2cbb9621a')}</p>
           </div>
 
         {/* Error Alert */}
           {err && (
             <div className="mb-4 border border-[var(--color-primary)]/30 bg-[var(--color-primary)]/10 px-4 py-3 text-sm leading-6 text-[var(--color-primary)]">
-              {err}
+              {displayLabel(err)}
             </div>
           )}
 
@@ -135,8 +133,7 @@ function ResetPasswordContent() {
           {/* Email (readonly if from query) */}
           <div>
             <label className="block text-xs text-[var(--color-text-secondary)] mb-1.5">
-              邮箱
-            </label>
+              {localizedText('ui_73075237fd0f05')}</label>
             <div className="relative">
               <Mail className="absolute left-4 top-1/2 -translate-y-1/2 w-5 h-5 text-[var(--color-text-hint)]" />
               <UiInput
@@ -153,8 +150,7 @@ function ResetPasswordContent() {
           {/* Verification Code */}
           <div>
             <label className="block text-xs text-[var(--color-text-secondary)] mb-1.5">
-              验证码
-            </label>
+              {localizedText('ui_bb015c60bafc8a')}</label>
             <div className="relative">
               <KeyRound className="absolute left-4 top-1/2 -translate-y-1/2 w-5 h-5 text-[var(--color-text-hint)]" />
               <UiInput
@@ -169,15 +165,14 @@ function ResetPasswordContent() {
               />
             </div>
             {code.length > 0 && !codeOk && (
-              <p className="mt-1 text-xs text-[var(--color-primary)]">请输入6位数字验证码</p>
+              <p className="mt-1 text-xs text-[var(--color-primary)]">{localizedText('ui_658d68450034c3')}</p>
             )}
           </div>
 
           {/* New Password */}
           <div>
             <label className="block text-xs text-[var(--color-text-secondary)] mb-1.5">
-              新密码
-            </label>
+              {localizedText('ui_515e9c7cf7b29c')}</label>
             <div className="relative">
               <Lock className="absolute left-4 top-1/2 -translate-y-1/2 w-5 h-5 text-[var(--color-text-hint)]" />
               <UiInput
@@ -185,12 +180,12 @@ function ResetPasswordContent() {
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
                 type={showPw ? 'text' : 'password'}
-                placeholder="至少8位"
+                placeholder={localizedText('ui_8d6b0ba8bd1da7')}
                 autoComplete="new-password"
               />
               <UiButton variant="icon"
                 type="button"
-                aria-label={showPw ? '隐藏密码' : '显示密码'}
+                aria-label={displayLabel(showPw ? localizedText('ui_dd1d07bd9ceb7f') : localizedText('ui_ffe21a67119032'))}
                 className="absolute right-4 top-1/2 -translate-y-1/2 text-[var(--color-text-hint)] hover:text-[var(--color-text-secondary)] transition-colors"
                 onClick={() => setShowPw((v) => !v)}
               >
@@ -198,15 +193,14 @@ function ResetPasswordContent() {
               </UiButton>
             </div>
             {password.length > 0 && !pwOk && (
-              <p className="mt-1 text-xs text-[var(--color-primary)]">密码至少8位</p>
+              <p className="mt-1 text-xs text-[var(--color-primary)]">{localizedText('ui_a11a9358a81407')}</p>
             )}
           </div>
 
           {/* Confirm Password */}
           <div>
             <label className="block text-xs text-[var(--color-text-secondary)] mb-1.5">
-              确认密码
-            </label>
+              {localizedText('ui_81b17bc0c362df')}</label>
             <div className="relative">
               <Lock className="absolute left-4 top-1/2 -translate-y-1/2 w-5 h-5 text-[var(--color-text-hint)]" />
               <UiInput
@@ -214,12 +208,12 @@ function ResetPasswordContent() {
                 value={confirmPassword}
                 onChange={(e) => setConfirmPassword(e.target.value)}
                 type={showPw ? 'text' : 'password'}
-                placeholder="再次输入新密码"
+                placeholder={localizedText('ui_b3c58fe4d450cf')}
                 autoComplete="new-password"
               />
             </div>
             {confirmPassword.length > 0 && !confirmOk && (
-              <p className="mt-1 text-xs text-[var(--color-primary)]">两次输入的密码不一致</p>
+              <p className="mt-1 text-xs text-[var(--color-primary)]">{localizedText('ui_58807745708ed7')}</p>
             )}
           </div>
 
@@ -232,10 +226,9 @@ function ResetPasswordContent() {
             {submitting ? (
               <>
                 <Loader2 className="w-5 h-5 animate-spin" />
-                重置中…
-              </>
+                {localizedText('ui_6e6b50724e0d54')}</>
             ) : (
-              '重置密码'
+              localizedText('ui_d70928debc2e80')
             )}
           </UiButton>
 
@@ -245,8 +238,7 @@ function ResetPasswordContent() {
             className="flex min-h-11 items-center justify-center gap-2 text-sm text-[var(--color-text-muted)] transition-colors hover:text-[var(--color-text-primary)]"
           >
             <ArrowLeft className="w-4 h-4" />
-            重新获取验证码
-          </Link>
+            {localizedText('ui_3143756c386d99')}</Link>
           </form>
         </UiCard>
       </div>

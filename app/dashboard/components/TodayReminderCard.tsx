@@ -1,4 +1,8 @@
 'use client';
+import { displayLabel } from '@/app/lib/i18n/display';
+
+import { t as localizedText } from '@/app/lib/i18n';
+
 
 import { CalendarDays, Clock3, Moon, Sparkles } from 'lucide-react';
 
@@ -19,7 +23,7 @@ export type TodayReminder = {
 const FALLBACK_REMINDER: TodayReminder = {
   lunar_display: '',
   theme: '先整理，再行动',
-  title: '节律与整理',
+  title: localizedText('ui_8a4d81e62d3a38'),
   suitable_actions: ['梳理计划', '补充资料', '低压力沟通'],
   caution_actions: ['冲动承诺', '情绪化判断', '一次定死'],
   reminder: '先把乱的部分理顺，再决定下一步。',
@@ -47,22 +51,22 @@ export function TodayReminderCard({ reminder }: TodayReminderCardProps) {
             <Clock3 className="h-4 w-4" strokeWidth={1.6} />
           </div>
           <div>
-            <p className="text-xs font-medium tracking-[0.04em] text-[var(--color-text-muted)]">今日八字提示</p>
+            <p className="text-xs font-medium tracking-[0.04em] text-[var(--color-text-muted)]">{localizedText('ui_428b061489792b')}</p>
             <h2 className="mt-1 font-serif text-[1.35rem] font-medium leading-snug text-[var(--color-text-primary)] sm:text-2xl">
-              {data.title}
+              {displayLabel(data.title)}
             </h2>
             {data.lunar_display && (
               <div className="mt-2 flex flex-wrap items-center gap-x-2 gap-y-1 text-xs leading-5 text-[var(--color-text-muted)]">
                 <CalendarDays className="h-3.5 w-3.5 text-[var(--color-text-muted)]" strokeWidth={1.6} />
-                <span>{data.lunar_display}</span>
+                <span>{displayLabel(data.lunar_display)}</span>
               </div>
             )}
             <p className="mt-2 max-w-[50ch] text-[15px] leading-7 text-[var(--color-text-body)]">
-              {data.closing_sentence}
+              {displayLabel(data.closing_sentence)}
             </p>
             {data.basis && (
               <p className="mt-1 max-w-[56ch] text-xs leading-5 text-[var(--color-text-muted)]">
-                {data.basis}
+                {displayLabel(data.basis)}
               </p>
             )}
           </div>
@@ -72,23 +76,20 @@ export function TodayReminderCard({ reminder }: TodayReminderCardProps) {
           <div className="border border-[var(--color-border)] bg-[var(--color-bg-elevated)] px-3 py-3">
             <div className="mb-2 flex items-center gap-2 text-xs font-medium tracking-[0.04em] text-[var(--color-text-muted)]">
               <Sparkles className="h-3.5 w-3.5 text-[var(--color-primary)]" strokeWidth={1.6} />
-              适合
-            </div>
-            <p className="text-sm leading-6 text-[var(--color-text-body)]">{suitable}</p>
+              {localizedText('ui_b194450a2d24d1')}</div>
+            <p className="text-sm leading-6 text-[var(--color-text-body)]">{displayLabel(suitable)}</p>
           </div>
           <div className="border border-[var(--color-border)] bg-[var(--color-bg-elevated)] px-3 py-3">
             <div className="mb-2 flex items-center gap-2 text-xs font-medium tracking-[0.04em] text-[var(--color-text-muted)]">
               <Moon className="h-3.5 w-3.5 text-[var(--color-primary)]" strokeWidth={1.6} />
-              少做
-            </div>
-            <p className="text-sm leading-6 text-[var(--color-text-body)]">{caution}</p>
+              {localizedText('ui_6bfb76354be212')}</div>
+            <p className="text-sm leading-6 text-[var(--color-text-body)]">{displayLabel(caution)}</p>
           </div>
           <div className="border border-[var(--color-primary)]/20 bg-[var(--color-primary)]/5 px-3 py-3">
             <div className="mb-2 flex items-center gap-2 text-xs font-medium tracking-[0.04em] text-[var(--color-text-muted)]">
               <CalendarDays className="h-3.5 w-3.5 text-[var(--color-primary)]" strokeWidth={1.6} />
-              提醒
-            </div>
-            <p className="text-sm leading-6 text-[var(--color-text-body)]">{data.reminder}</p>
+              {localizedText('ui_8f29b3132ccf21')}</div>
+            <p className="text-sm leading-6 text-[var(--color-text-body)]">{displayLabel(data.reminder)}</p>
           </div>
         </div>
       </div>

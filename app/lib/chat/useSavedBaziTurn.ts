@@ -1,4 +1,6 @@
 'use client';
+import { t as localizedText } from '@/app/lib/i18n';
+
 
 import { useEffect, useRef, useState, type Dispatch, type SetStateAction } from 'react';
 import { api } from '@/app/lib/api';
@@ -83,7 +85,7 @@ export function useSavedBaziTurn({ owner, cid, input, setMessages, setInput, tas
     setBusy(false); setNotice(null);
     const saved = owner && cid ? readDraft(owner, cid) : null;
     draftRef.current = saved; setDraft(saved);
-    setError(saved && !saved.retryable ? '上次回复的保存状态尚未确认，问题草稿已保留。' : null);
+    setError(saved && !saved.retryable ? localizedText('ui_e041c23565e2df') : null);
     if (saved) setInput(saved.prompt);
     if (saved) setMessages(messages => messages.filter(message => message.meta?.kind !== `turn:${saved.requestKey}`));
     return () => { generation.current = version + 1; controller.current?.abort(); };
@@ -97,8 +99,8 @@ export function useSavedBaziTurn({ owner, cid, input, setMessages, setInput, tas
     const adopted = { ...saved, prompt: input && input !== suggestedInput ? input : saved.prompt };
     draftRef.current = adopted; setDraft(adopted); storeDraft(owner, cid, adopted);
     setInput(adopted.prompt);
-    if (!saved.retryable) setError('另一个页面的问题仍在生成，原问题草稿已恢复。请先检查保存结果。');
-    else setNotice('已恢复尚未完成的问题，可以核对后手动重试。');
+    if (!saved.retryable) setError(localizedText('ui_1ba8f7053ba55c'));
+    else setNotice(localizedText('ui_a70e6dbd5bf3dd'));
   }, [owner, cid, discovery.remote, input, setInput, suggestedInput]);
 
   const update = (value: Draft | null) => {
@@ -112,7 +114,7 @@ export function useSavedBaziTurn({ owner, cid, input, setMessages, setInput, tas
   };
 
   const run = async (content: string, displayMessage?: string) => {
-    if (!owner || !cid) throw new Error('请登录并重新加载会话后再试。');
+    if (!owner || !cid) throw new Error(localizedText('ui_0e7289ea89db9a'));
     if (lock.current || discovery.checking || discovery.error || discovery.remote?.state === 'pending'
       || (draftRef.current && !draftRef.current.retryable)) return;
     lock.current = true; setBusy(true); setNotice(null); setError(null);
@@ -145,7 +147,7 @@ export function useSavedBaziTurn({ owner, cid, input, setMessages, setInput, tas
             ? { ...message, meta: { ...message.meta, messageId: value.message_id } } : message));
         }, { mobilePacing: true, signal: controller.current.signal });
       if (!current()) return;
-      if (mismatchedConversation) throw new Error('回复与当前会话不一致，请重新加载。');
+      if (mismatchedConversation) throw new Error(localizedText('ui_ab9498111e5e10'));
       setMessages(messages => messages.map(message => {
         if (message.meta?.kind !== marker) return message;
         if (message.role === 'user') return { ...message, meta: undefined };
@@ -162,7 +164,7 @@ export function useSavedBaziTurn({ owner, cid, input, setMessages, setInput, tas
       setMessages(messages => messages.filter(message => message.meta?.kind !== marker));
       const saved = draftRef.current || attempt;
       setInput(saved.prompt);
-      setError('这次回复未能确认完成。请先重新加载保存记录，问题草稿已保留。');
+      setError(localizedText('ui_4833b2ce5a6ea4'));
       throw failure;
     } finally {
       if (current()) { lock.current = false; setBusy(false); controller.current = null; }
@@ -179,31 +181,31 @@ export function useSavedBaziTurn({ owner, cid, input, setMessages, setInput, tas
       const remote = await discovery.refresh();
       if (!current()) return;
       if (remote?.state === 'pending' && (!pending || remote.request_key !== pending.requestKey)) {
-        setError('另一个页面的问题仍在生成，请稍后重新加载。当前草稿已保留。'); return;
+        setError(localizedText('ui_a5809e8aea865f')); return;
       }
       if (!pending && remote) pending = remoteDraft(remote);
       if (!pending) {
         const detail = await historyApi.detail(id(cid));
         if (!current()) return;
-        if (detail.type !== 'bazi' || detail.id !== id(cid)) throw new Error('保存记录与当前会话不一致。');
+        if (detail.type !== 'bazi' || detail.id !== id(cid)) throw new Error(localizedText('ui_516e66875b29f6'));
         const restored = detail.messages.filter((message, index) => (message.role === 'user' || message.role === 'assistant')
           && !(index === 0 && message.role === 'user' && message.content.startsWith('我的命盘信息如下'))).map(restoreStoredMessage);
         setMessages(messages => restored.length ? restored : messages.filter(message => message.meta?.kind === 'intro'));
-        restoredCallback.current(detail); setError(null); setNotice('已更新保存记录，请核对后继续。');
+        restoredCallback.current(detail); setError(null); setNotice(localizedText('ui_61beeb22e81562'));
         return;
       }
       const status = await savedTurnStatus(pending.requestKey);
       if (!current()) return;
-      if (status.conversation_id && !sameConversation(status.conversation_id, cid)) throw new Error('请求与当前会话不一致，请重新打开原记录。');
-      if (status.state === 'pending') { setError('这个问题仍在生成，请稍后重新加载。原解读与草稿已保留。'); return; }
+      if (status.conversation_id && !sameConversation(status.conversation_id, cid)) throw new Error(localizedText('ui_992e9d17dd3159'));
+      if (status.state === 'pending') { setError(localizedText('ui_aca6c96f996832')); return; }
       const detail = await historyApi.detail(id(cid));
       if (!current()) return;
-      if (detail.type !== 'bazi' || detail.id !== id(cid)) throw new Error('保存记录与当前会话不一致。');
+      if (detail.type !== 'bazi' || detail.id !== id(cid)) throw new Error(localizedText('ui_516e66875b29f6'));
       const restored = detail.messages.filter((message, index) => (message.role === 'user' || message.role === 'assistant')
         && !(index === 0 && message.role === 'user' && message.content.startsWith('我的命盘信息如下'))).map(restoreStoredMessage);
       const savedAnswer = detail.messages.find(message => message.role === 'assistant' && message.id === status.message_id);
       if (status.state === 'succeeded' && (!savedAnswer || savedAnswer.content !== status.reply)) {
-        throw new Error('请求已保存，但当前记录尚未包含该回复，请稍后重新加载。');
+        throw new Error(localizedText('ui_8da13cdfc6510c'));
       }
       setMessages(messages => restored.length ? restored : messages.filter(message => message.meta?.kind === 'intro'));
       restoredCallback.current(detail);
@@ -212,14 +214,14 @@ export function useSavedBaziTurn({ owner, cid, input, setMessages, setInput, tas
         update(null);
         setInput(edited.prompt === edited.originalPrompt ? '' : edited.prompt);
         answerCallback.current?.(normalizeMarkdown(parseSuggestedQuestions(status.reply!).cleanedContent));
-        setNotice('已读取到这次问题的保存结果，无需重复发送。');
+        setNotice(localizedText('ui_6f8d0d0c4d147f'));
       } else {
         update({ ...edited, retryable: true }); setInput(edited.prompt);
-        setNotice('已更新保存记录，问题草稿已保留，可以核对后重试。');
+        setNotice(localizedText('ui_96ec84fabaa383'));
       }
       setError(null);
     } catch (failure) {
-      if (current()) setError(failure instanceof Error ? failure.message : '暂时无法查询，原解读与草稿已保留。');
+      if (current()) setError(failure instanceof Error ? failure.message : localizedText('ui_48b361ef70d9b6'));
     } finally { if (current()) { lock.current = false; setBusy(false); } }
   };
 

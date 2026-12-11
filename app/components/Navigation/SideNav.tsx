@@ -1,4 +1,8 @@
 'use client';
+import { displayLabel } from '@/app/lib/i18n/display';
+
+import { t } from '@/app/lib/i18n';
+
 import { Button as UiButton } from '@/app/components/ui';
 
 
@@ -31,7 +35,7 @@ export default function SideNav() {
         collapsed ? 'w-14' : 'w-20 lg:w-44'
       }`}
     >
-      <nav aria-label="主导航" className={`flex flex-col gap-1 p-3 pt-4 ${styles.primary}`}>
+      <nav aria-label={t('shell_9bae68040509')} className={`flex flex-col gap-1 p-3 pt-4 ${styles.primary}`}>
         {PRIMARY_NAV.map(({ href, Icon, longLabel }) => (
           <NavLink
             key={href}
@@ -40,12 +44,12 @@ export default function SideNav() {
             vertical
             collapsed={collapsed}
           >
-            {longLabel}
+            {displayLabel(longLabel)}
           </NavLink>
         ))}
       </nav>
 
-      <details className={styles.more} onToggle={(event) => setMoreOpen(event.currentTarget.open)}><summary aria-label={moreOpen ? '收起功能' : '更多功能'} title={moreOpen ? '收起功能' : '更多功能'}>···<span className={collapsed ? "sr-only" : ""}>{moreOpen ? '收起' : '更多'}</span></summary><nav aria-label="辅助导航" className={`flex flex-col gap-1 border-t border-[var(--color-border)] p-3 ${styles.secondary}`}>
+      <details className={styles.more} onToggle={(event) => setMoreOpen(event.currentTarget.open)}><summary aria-label={displayLabel(moreOpen ? t('shell_6bbb9376dac3') : t('shell_9c7a9fcee92f'))} title={displayLabel(moreOpen ? t('shell_6bbb9376dac3') : t('shell_9c7a9fcee92f'))}>···<span className={collapsed ? "sr-only" : ""}>{displayLabel(moreOpen ? t('shell_afd4b783536b') : t('shell_38844b135cf7'))}</span></summary><nav aria-label={t('shell_261442e3f618')} className={`flex flex-col gap-1 border-t border-[var(--color-border)] p-3 ${styles.secondary}`}>
         {SECONDARY_NAV.map(({ href, Icon, longLabel }) => (
           <NavLink
             key={href}
@@ -54,20 +58,20 @@ export default function SideNav() {
             vertical
             collapsed={collapsed}
           >
-            {longLabel}
+            {displayLabel(longLabel)}
           </NavLink>
         ))}
       </nav>
 
       </details>
 
-      {!collapsed && <div className={styles.motto} aria-hidden="true"><span>慢慢来</span><span>也很好</span></div>}
+      {!collapsed && <div className={styles.motto} aria-hidden="true"><span>{t('shell_4ab098e7a88a')}</span><span>{t('shell_87a9997dd1c9')}</span></div>}
 
       <UiButton variant="plain"
         type="button"
         onClick={toggle}
-        aria-label={collapsed ? '展开侧边栏' : '收起侧边栏'}
-        title={collapsed ? '展开' : '收起'}
+        aria-label={displayLabel(collapsed ? t('shell_eea954b92548') : t('shell_ce1d67c2703c'))}
+        title={displayLabel(collapsed ? t('shell_00bd3960fea8') : t('shell_afd4b783536b'))}
         className="absolute top-6 -right-3 z-10 flex items-center justify-center w-11 h-11 rounded-full border border-[var(--color-border)] bg-[var(--color-bg-elevated)] text-[var(--color-text-secondary)] opacity-60 hover:opacity-100 focus-visible:opacity-100 hover:bg-[var(--color-primary)] hover:text-[var(--color-text-inverse)] hover:border-[var(--color-primary)] focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-[rgba(181,68,52,0.12)] transition-colors duration-200 motion-reduce:transition-none"
       >
         {collapsed ? <ChevronRight size={14} /> : <ChevronLeft size={14} />}

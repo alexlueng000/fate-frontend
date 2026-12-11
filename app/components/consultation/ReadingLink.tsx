@@ -1,4 +1,6 @@
 'use client';
+import { t as localizedText } from '@/app/lib/i18n';
+
 import Link from 'next/link';
 import { useEffect, useState } from 'react';
 import { api } from '@/app/lib/api';
@@ -13,5 +15,5 @@ export function ReadingLink({ conversationId }: { conversationId?: string | numb
   }, []);
   const id = String(conversationId ?? '').replace(/^(bazi_conv_|liuyao_conv_|conv_)/, '');
   if (!enabled || !/^\d+$/.test(id)) return null;
-  return <Link href={`/reading/${id}`} className="inline-flex min-h-11 items-center text-sm text-[var(--color-primary)] underline underline-offset-4">单问题深度解读与权益</Link>;
+  return <Link href={`/reading/${id}`} className="inline-flex min-h-11 items-center text-sm text-[var(--color-primary)] underline underline-offset-4">{localizedText('ui_7738466f87b095')}</Link>;
 }

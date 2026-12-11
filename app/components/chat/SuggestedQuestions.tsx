@@ -1,4 +1,8 @@
 'use client';
+import { displayLabel } from '@/app/lib/i18n/display';
+
+import { t as localizedText } from '@/app/lib/i18n';
+
 import { Button as UiButton } from '@/app/components/ui';
 import { ArrowUpRight } from 'lucide-react';
 import styles from './SuggestedQuestions.module.css';
@@ -20,8 +24,7 @@ export function SuggestedQuestions({
   return (
     <div className={styles.suggestions}>
       <div className={styles.label}>
-        沿着这个问题，继续聊
-      </div>
+        {localizedText('ui_9b9bed36823aba')}</div>
       <div className={styles.list}>
         {questions.map((q, idx) => (
           <UiButton variant="plain"
@@ -31,7 +34,7 @@ export function SuggestedQuestions({
             className={styles.question}
             style={{ animationDelay: `${Math.min(idx, 5) * 55}ms` }}
           >
-            <span>{q}</span>
+            <span>{displayLabel(q)}</span>
             <ArrowUpRight className={styles.arrow} size={16} aria-hidden="true" />
           </UiButton>
         ))}

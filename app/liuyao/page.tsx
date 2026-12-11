@@ -1,4 +1,8 @@
 'use client';
+import { displayLabel } from '@/app/lib/i18n/display';
+
+import { t as localizedText, formatMessage as localizedFormat } from '@/app/lib/i18n';
+
 import { Button as UiButton, Input as UiInput, Textarea as UiTextarea } from '@/app/components/ui';
 
 
@@ -46,53 +50,53 @@ type LiuyaoTaskContext = CareerTaskContext | RelationshipTaskContext;
 const QUESTION_SCENARIOS = [
   {
     id: 'relationship',
-    label: '感情关系',
-    placeholder: '例如：我是否应该主动联系对方？',
-    question: '我和对方的感情关系接下来会怎样发展？我现在是否适合主动联系对方？',
+    label: localizedText('ui_ca1a90e6ada251'),
+    placeholder: localizedText('ui_661e9489de2260'),
+    question: localizedText('ui_78eec07e9c5348'),
   },
   {
     id: 'career',
-    label: '工作事业',
-    placeholder: '例如：我是否应该接受这个工作机会？',
-    question: '我目前这份工作或新的工作机会，接下来是否值得继续投入？',
+    label: localizedText('ui_3fbee1154483f8'),
+    placeholder: localizedText('ui_aacbf8926e3a3b'),
+    question: localizedText('ui_6256430109437f'),
   },
   {
     id: 'business',
-    label: '合作客户',
-    placeholder: '例如：这个客户近期是否有机会成交？',
-    question: '这个合作或客户近期是否有推进和成交的机会？我需要注意什么？',
+    label: localizedText('ui_c0b6f9a867859f'),
+    placeholder: localizedText('ui_bbe1bacd8e6aa0'),
+    question: localizedText('ui_bafa030ddf919f'),
   },
   {
     id: 'wealth',
-    label: '财运决策',
-    placeholder: '例如：这个投资项目是否值得参与？',
-    question: '这个投资或财务决策现在是否值得参与？风险和机会分别在哪里？',
+    label: localizedText('ui_2d8cffe6e8295f'),
+    placeholder: localizedText('ui_52fd3585ff8c07'),
+    question: localizedText('ui_5929fa6be5636b'),
   },
   {
     id: 'exam',
-    label: '考试申请',
-    placeholder: '例如：我这次考试能否顺利通过？',
-    question: '我这次考试、申请或评审能否顺利通过？接下来应该注意什么？',
+    label: localizedText('ui_337f3acde5e18b'),
+    placeholder: localizedText('ui_24cc413f9bc7b7'),
+    question: localizedText('ui_44f7d87fc3bd7b'),
   },
   {
     id: 'travel',
-    label: '出行搬迁',
-    placeholder: '例如：我是否应该接受外地的工作机会？',
-    question: '我近期是否适合出行、搬迁或接受外地机会？过程是否顺利？',
+    label: localizedText('ui_76c93a6fe7e729'),
+    placeholder: localizedText('ui_e468ca45817e53'),
+    question: localizedText('ui_e7c8ddfd1078ec'),
   },
 ];
 
 const NUMBER_MEANINGS = [
-  { name: '天', hint: '事情的起因与时机' },
-  { name: '地', hint: '当下的环境与条件' },
-  { name: '人', hint: '你的选择与行动' },
+  { name: localizedText('ui_49da61ceeea2f2'), hint: localizedText('ui_763f86369a93d1') },
+  { name: localizedText('ui_bdbd41e490e2e1'), hint: localizedText('ui_ead1840faa7562') },
+  { name: localizedText('ui_50f5d65d57290f'), hint: localizedText('ui_6962836e1f1877') },
 ];
 
 function ReadingSkeleton() {
   return <div className={entryStyles.skeleton} role="status" aria-live="polite">
-    <p>正在结合卦象为你解读…</p>
+    <p>{localizedText('ui_c49bddb256c233')}</p>
     <span aria-hidden="true" /><span aria-hidden="true" /><span aria-hidden="true" />
-    <small>先看看卦象，解读会在这里慢慢展开。</small>
+    <small>{localizedText('ui_3359b48b5e81a5')}</small>
   </div>;
 }
 
@@ -102,14 +106,13 @@ function CastingCeremony({ question, numbers }: { question: string; numbers: str
       className="max-w-2xl mx-auto bg-[color:var(--color-bg-elevated)] border border-[color:var(--color-border)] rounded-[24px] px-6 py-12 md:px-12 md:py-16 shadow-[var(--shadow-md)] text-center animate-fade-in"
       role="status"
       aria-live="polite"
-      aria-label="正在起卦"
+      aria-label={localizedText('ui_ef5ee6acc819a7')}
     >
-      <p className="text-[11px] tracking-[0.3em] text-[color:var(--color-text-muted)]">静心 · 起卦</p>
+      <p className="text-[11px] tracking-[0.3em] text-[color:var(--color-text-muted)]">{localizedText('ui_6dfcc33ab84ff3')}</p>
       <h2 className="mt-4 font-serif text-xl md:text-2xl text-[color:var(--color-text-primary)]">
-        卦象正在显现
-      </h2>
+        {localizedText('ui_9c30b55dcbbada')}</h2>
       <p className="mx-auto mt-3 max-w-md text-[13px] leading-6 text-[color:var(--color-text-secondary)] line-clamp-2">
-        {question}
+        {displayLabel(question)}
       </p>
 
       <div className="mt-10 flex items-start justify-center gap-5 md:gap-8" aria-hidden="true">
@@ -119,10 +122,10 @@ function CastingCeremony({ question, numbers }: { question: string; numbers: str
               className="flex h-16 w-16 items-center justify-center rounded-full border border-[color:var(--color-primary)]/45 bg-[color:var(--color-bg-alt)] font-serif text-xl text-[color:var(--color-primary)] shadow-[0_0_0_5px_var(--color-primary-glow)] animate-scale-in"
               style={{ animationDelay: `${index * 650}ms` }}
             >
-              {number}
+              {displayLabel(number)}
             </div>
             <span className="text-[11px] tracking-[0.24em] text-[color:var(--color-text-muted)]">
-              {NUMBER_MEANINGS[index]?.name}
+              {displayLabel(NUMBER_MEANINGS[index]?.name)}
             </span>
           </div>
         ))}
@@ -132,8 +135,7 @@ function CastingCeremony({ question, numbers }: { question: string; numbers: str
         <div className="h-full w-full origin-left animate-[scaleIn_3.8s_ease-out_both] bg-[color:var(--color-primary)]" />
       </div>
       <p className="mt-4 text-[12px] text-[color:var(--color-text-muted)]">
-        正在结合起卦时间与天地人三才排定六爻
-      </p>
+        {localizedText('ui_b719c69992be0e')}</p>
     </div>
   );
 }
@@ -143,15 +145,15 @@ function DetailRow({ label, value, sub }: { label: string; value: string; sub?: 
   return (
     <div className="grid grid-cols-[5rem_minmax(0,1fr)] gap-3 border-b border-[color:var(--color-border)]/60 py-3.5 last:border-b-0 md:grid-cols-[5.5rem_minmax(0,1fr)]">
       <span className="pt-0.5 text-[11px] font-medium tracking-[0.18em] text-[color:var(--color-text-muted)]">
-        {label}
+        {displayLabel(label)}
       </span>
       <div className="min-w-0">
-        <div className="break-words text-[14px] leading-6 text-[color:var(--color-text-primary)] md:text-[15px]" title={value}>
-          {value}
+        <div className="break-words text-[14px] leading-6 text-[color:var(--color-text-primary)] md:text-[15px]" title={displayLabel(value)}>
+          {displayLabel(value)}
         </div>
         {sub && (
-          <div className="mt-1 break-words text-[12px] leading-5 text-[color:var(--color-text-secondary)]" title={sub}>
-            {sub}
+          <div className="mt-1 break-words text-[12px] leading-5 text-[color:var(--color-text-secondary)]" title={displayLabel(sub)}>
+            {displayLabel(sub)}
           </div>
         )}
       </div>
@@ -320,7 +322,7 @@ export default function LiuyaoPage() {
         if (!urlConvId && urlHexagramId) {
           const hexagram = await liuyaoApi.getHexagram(urlHexagramId);
           if (!alive) return;
-          if (hexagram.hexagram_id !== urlHexagramId) throw new Error('卦象记录不一致，请从解读记录重新打开。');
+          if (hexagram.hexagram_id !== urlHexagramId) throw new Error(localizedText('ui_ea4b5b9b11a56b'));
           setResult(hexagram);
           return;
         }
@@ -330,7 +332,7 @@ export default function LiuyaoPage() {
           router.replace(`/chat?conv_id=${detail.id}`);
           return;
         }
-        if (!detail.hexagram) throw new Error('卦象数据缺失');
+        if (!detail.hexagram) throw new Error(localizedText('ui_183218e502124d'));
 
         setResult(detail.hexagram as HexagramDetail);
         setTaskContext(detail.task_context ?? null);
@@ -354,7 +356,7 @@ export default function LiuyaoPage() {
           }
         } catch {}
       } catch (e: unknown) {
-        const msg = e instanceof Error ? e.message : '加载历史会话失败';
+        const msg = e instanceof Error ? e.message : localizedText('ui_fe62357a0dfad5');
         setFormError(msg);
       } finally {
         if (alive) setRestoringFromHistory(false);
@@ -372,41 +374,41 @@ export default function LiuyaoPage() {
       if (!current()) return;
       if (status.conversation_id && status.state !== 'succeeded') {
         const id = Number(status.conversation_id.replace(/^(liuyao_conv_|conv_)/, ''));
-        if (!Number.isSafeInteger(id) || id <= 0) throw new Error('首次解读会话编号不完整。');
+        if (!Number.isSafeInteger(id) || id <= 0) throw new Error(localizedText('ui_1ef542249fad4a'));
         const detail = await historyApi.detail(id);
         if (!current()) return;
-        if (detail.type !== 'liuyao' || detail.hexagram?.hexagram_id !== hexagram.hexagram_id) throw new Error('保存记录与当前卦象不一致。');
+        if (detail.type !== 'liuyao' || detail.hexagram?.hexagram_id !== hexagram.hexagram_id) throw new Error(localizedText('ui_779d883c5f9544'));
         setTaskContext(detail.task_context ?? null);
       }
       if (status.state === 'succeeded') {
         const id = Number(status.conversation_id!.replace(/^(liuyao_conv_|conv_)/, ''));
-        if (!Number.isSafeInteger(id) || id <= 0) throw new Error('首次解读会话编号不完整，请从解读记录重新打开。');
+        if (!Number.isSafeInteger(id) || id <= 0) throw new Error(localizedText('ui_d80feec4e3bfde'));
         const detail = await historyApi.detail(id);
         if (!current()) return;
-        if (detail.type !== 'liuyao' || detail.hexagram?.hexagram_id !== hexagram.hexagram_id) throw new Error('保存记录与当前卦象不一致。');
+        if (detail.type !== 'liuyao' || detail.hexagram?.hexagram_id !== hexagram.hexagram_id) throw new Error(localizedText('ui_779d883c5f9544'));
         const restored = detail.messages.filter((message, index) => (message.role === 'user' || message.role === 'assistant')
           && !(index === 0 && message.role === 'user' && message.content.startsWith('请基于以下卦象做第一次解读'))).map(restoreStoredMessage);
         if (!restored.some(message => message.role === 'assistant' && message.meta?.messageId === status.message_id)) {
-          throw new Error('首次解读已保存，但记录尚未包含该回复，请稍后重新加载。');
+          throw new Error(localizedText('ui_bc94c89ff9c447'));
         }
         const cid = `liuyao_conv_${id}`;
         setMsgs(restored); setConversationId(cid); setTaskContext(detail.task_context ?? null);
         saveConversation(cid, restored, { setActive: false });
         setOpeningRecovery(null); setChatError(null);
-        setRecoveryNotice('已读取到首次解读的保存结果，无需再次生成。');
+        setRecoveryNotice(localizedText('ui_54f7471216d398'));
       } else if (status.state === 'pending') {
         setOpeningRecovery('pending');
-        setChatError('同一卦象的首次解读仍在生成。可以稍后重新加载保存结果，无需再次发送。');
+        setChatError(localizedText('ui_6e9a1e1a2c4f0c'));
       } else {
         if (status.state === 'idle') setIdleOpeningId(hexagram.hexagram_id);
         setOpeningRecovery(status.state === 'retryable' ? 'retryable' : null);
         setChatError(null);
-        setRecoveryNotice(status.state === 'retryable' ? '已确认首次解读尚未完成，可以手动重试；原卦象和背景会保留。' : null);
+        setRecoveryNotice(status.state === 'retryable' ? localizedText('ui_718dde05cf553c') : null);
       }
     } catch (error) {
       if (!current()) return;
       setOpeningRecovery('unknown');
-      setChatError(error instanceof Error ? error.message : '暂时无法查询首次解读，请稍后重新加载。');
+      setChatError(error instanceof Error ? error.message : localizedText('ui_b855980582c72b'));
     }
   }, []);
 
@@ -432,11 +434,11 @@ export default function LiuyaoPage() {
       setPendingQuestion(null);
       setInput(draft.prompt === (draft.submittedPrompt ?? draft.prompt) ? '' : draft.prompt);
       setChatError(null);
-      setRecoveryNotice('已读取到这次问题的保存结果，无需重复发送。');
+      setRecoveryNotice(localizedText('ui_6f8d0d0c4d147f'));
     } else {
       setPendingQuestion(draft);
       setInput(draft.prompt);
-      if (!draft.retryable) setChatError('上次回复的保存状态尚未确认，问题草稿已保留。');
+      if (!draft.retryable) setChatError(localizedText('ui_e041c23565e2df'));
     }
   }, [conversationId, user?.id, booting, sending, msgs]);
 
@@ -446,8 +448,8 @@ export default function LiuyaoPage() {
     const local = readPendingQuestion(user.id, conversationId);
     if (local) {
       if (remote.state === 'pending') {
-        setChatError(remote.request_key !== local.requestKey ? '另一个页面的问题仍在生成。当前草稿已保留，请先检查保存结果。'
-          : '这个问题仍在生成，请稍后重新加载。原解读与草稿已保留。');
+        setChatError(remote.request_key !== local.requestKey ? localizedText('ui_1f887607ece36d')
+          : localizedText('ui_aca6c96f996832'));
       }
       return;
     }
@@ -455,12 +457,12 @@ export default function LiuyaoPage() {
     if (saved) {
       const adopted = { ...saved, prompt: input || saved.prompt };
       savePendingQuestion(user.id, conversationId, adopted); setPendingQuestion(adopted); setInput(adopted.prompt);
-      if (remote.state === 'pending') setChatError('另一个页面的问题仍在生成，原问题草稿已恢复。请先检查保存结果。');
-      else { setChatError(null); setRecoveryNotice('已恢复尚未完成的问题，可以核对后手动重试。'); }
+      if (remote.state === 'pending') setChatError(localizedText('ui_1ba8f7053ba55c'));
+      else { setChatError(null); setRecoveryNotice(localizedText('ui_a70e6dbd5bf3dd')); }
     } else if (remote.state === 'pending') {
-      setChatError('另一个页面的问题仍在生成，请稍后重新加载保存记录。');
+      setChatError(localizedText('ui_5ccb770722aad3'));
     } else {
-      setRecoveryNotice('旧请求没有保存原问题草稿，可查看已有记录后自行填写新问题。');
+      setRecoveryNotice(localizedText('ui_058e96240afbd7'));
     }
   }, [turnDiscovery.remote, conversationId, user?.id, input]);
 
@@ -473,27 +475,27 @@ export default function LiuyaoPage() {
       const remote = await turnDiscovery.refresh();
       let draft = pendingQuestion || readPendingQuestion(user?.id, conversationId);
       if (remote?.state === 'pending' && (!draft || remote.request_key !== draft.requestKey)) {
-        setChatError('另一个页面的问题仍在生成，请稍后重新加载。当前草稿已保留。'); return;
+        setChatError(localizedText('ui_a5809e8aea865f')); return;
       }
       if (!draft && remote) draft = questionFromRemote(remote);
       const status = draft?.requestKey ? await savedTurnStatus(draft.requestKey) : null;
-      if (status?.conversation_id && status.conversation_id !== conversationId) throw new Error('请求与当前会话不一致，请返回解读记录重新打开。');
+      if (status?.conversation_id && status.conversation_id !== conversationId) throw new Error(localizedText('ui_a62549e544d6b6'));
       if (status?.state === 'pending') {
-        setChatError('这个问题仍在生成，请稍后重新加载。原解读与草稿已保留。');
+        setChatError(localizedText('ui_aca6c96f996832'));
         return;
       }
       const detail = await historyApi.detail(id);
-      if (detail.type !== 'liuyao' || detail.hexagram?.hexagram_id !== result.hexagram_id) throw new Error('记录与当前卦象不一致，请返回解读记录重新打开。');
+      if (detail.type !== 'liuyao' || detail.hexagram?.hexagram_id !== result.hexagram_id) throw new Error(localizedText('ui_1ddac0835c64ab'));
       const restored = detail.messages.filter((message, index) => !(index === 0 && message.role === 'user'
         && message.content.startsWith('请基于以下卦象做第一次解读'))).map(restoreStoredMessage);
       setMsgs(restored);
       setTaskContext(detail.task_context ?? null);
       saveConversation(conversationId, restored, { setActive: false });
       if (status?.state === 'succeeded' && !restored.some(message => message.role === 'assistant' && message.meta?.messageId === status.message_id)) {
-        throw new Error('请求已保存，但当前记录尚未包含该回复，请稍后重新加载。');
+        throw new Error(localizedText('ui_8da13cdfc6510c'));
       }
       if (!restored.some(message => message.role === 'assistant' && message.content.trim())) {
-        setChatError('还未读取到已保存的完整解读，请稍后再次重新加载。');
+        setChatError(localizedText('ui_70d3a3588cbdae'));
         return;
       }
       if (draft && ((status?.state === 'succeeded' && restored.some(message => message.role === 'assistant' && message.meta?.messageId === status.message_id))
@@ -501,20 +503,20 @@ export default function LiuyaoPage() {
         savePendingQuestion(user?.id, conversationId, null);
         setPendingQuestion(null);
         setInput(draft.prompt === (draft.submittedPrompt ?? draft.prompt) ? '' : draft.prompt);
-        setRecoveryNotice('已读取到这次问题的保存结果，无需重复发送。');
+        setRecoveryNotice(localizedText('ui_6f8d0d0c4d147f'));
       } else {
         const retry = draft?.requestKey ? { ...draft, retryable: true } : null;
         savePendingQuestion(user?.id, conversationId, retry);
         setPendingQuestion(retry);
         if (draft) setInput(draft.prompt);
-        setRecoveryNotice(draft ? '已更新保存记录，问题草稿已保留，请核对后继续。'
+        setRecoveryNotice(draft ? localizedText('ui_238dba3be280bd')
           : remote?.state === 'retryable' && !questionFromRemote(remote)
-            ? '旧请求没有保存原问题草稿，可查看已有记录后自行填写新问题。' : '已更新保存记录。');
+            ? localizedText('ui_058e96240afbd7') : localizedText('ui_570ee7a6df71f8'));
       }
       setChatError(null);
       void refreshLiuyaoQuota();
     } catch (error) {
-      setChatError(error instanceof Error ? error.message : '暂时无法重新加载，原解读与草稿已保留。');
+      setChatError(error instanceof Error ? error.message : localizedText('ui_c748a1850deeaa'));
     } finally { setReloadingChat(false); }
   };
 
@@ -530,7 +532,7 @@ export default function LiuyaoPage() {
 
   const currentPlaceholder = selectedScenario
     ? QUESTION_SCENARIOS.find((s) => s.id === selectedScenario)?.placeholder
-    : '例如：我是否应该接受这个工作机会？';
+    : localizedText('ui_aacbf8926e3a3b');
 
   const handleScenarioClick = (scenarioId: string) => {
     const scenario = QUESTION_SCENARIOS.find((item) => item.id === scenarioId);
@@ -552,14 +554,14 @@ export default function LiuyaoPage() {
     const submitMethod = isLoggedIn ? method : 'time';
 
     if (!question.trim()) {
-      setFormError('请输入问事内容');
+      setFormError(localizedText('ui_3a7f5936ef0416'));
       return;
     }
 
     if (submitMethod === 'number') {
       const nums = numbers.map((n) => parseInt(n));
       if (nums.some((n) => isNaN(n) || n <= 0)) {
-        setFormError('请输入三个有效的正整数');
+        setFormError(localizedText('ui_0a4776766cb27b'));
         return;
       }
     }
@@ -675,7 +677,7 @@ export default function LiuyaoPage() {
         await handleStartChat(hexagram);
       }
     } catch (error: unknown) {
-      const msg = error instanceof Error ? error.message : '排盘失败，请重试';
+      const msg = error instanceof Error ? error.message : localizedText('ui_d1e943ad807b96');
       console.error('排盘失败:', error);
       setFormError(msg);
       setCastingResult(null);
@@ -768,7 +770,7 @@ export default function LiuyaoPage() {
         const completedGuestHexagram = guestHexagram || targetHexagram;
         const finalText = finalizeAssistant(assistantIdx, streamedText);
         if (!finalText) {
-          setChatError('这次解卦没有成功生成内容，你的免费试用次数不会重复扣除。');
+          setChatError(localizedText('ui_ccee6e578d7656'));
           return;
         }
         trackEvent('liuyao_ai_generated', {
@@ -811,7 +813,7 @@ export default function LiuyaoPage() {
       const finalText = finalizeAssistant(assistantIdx, streamedText);
       if (!finalText) {
         setConversationId(null);
-        setChatError('这次解卦没有成功生成内容，未扣除次数。');
+        setChatError(localizedText('ui_695f211267c7dc'));
         return;
       }
       trackEvent('liuyao_ai_generated', {
@@ -828,7 +830,7 @@ export default function LiuyaoPage() {
         handleLiuyaoQuotaExhausted(error, assistantIdx);
         setConversationId(null);
       } else {
-        const msg = error instanceof Error ? error.message : '开启对话失败，请重试';
+        const msg = error instanceof Error ? error.message : localizedText('ui_63bcc9c35b138d');
         console.error('开启对话失败:', error);
         setChatError(msg);
         setMsgs([]);
@@ -897,7 +899,7 @@ export default function LiuyaoPage() {
       );
       const finalText = finalizeAssistant(assistantIdx, streamedText);
       if (!finalText) {
-        setChatError('这次回复没有成功生成内容，未扣除次数。');
+        setChatError(localizedText('ui_2ad55556f5e530'));
       }
       if (conversationId) savePendingQuestion(user?.id, conversationId, null);
       setPendingQuestion(null);
@@ -925,7 +927,7 @@ export default function LiuyaoPage() {
         savePendingQuestion(user?.id, conversationId, draft);
         setInput(attemptedPrompt);
       }
-      setChatError('这次回复未能确认完成。请先重新加载保存记录，问题草稿已保留。');
+      setChatError(localizedText('ui_4833b2ce5a6ea4'));
     }
   };
 
@@ -1043,7 +1045,7 @@ export default function LiuyaoPage() {
       const data = await liuyaoApi.regenerateChat(result.hexagram_id, conversationId, last?.meta?.messageId, actionAbortRef.current.signal);
       const newReply = normalizeMarkdown(data.reply || '');
       if (!newReply.trim()) {
-        setChatError('这次重新解卦没有成功生成内容，未扣除次数。');
+        setChatError(localizedText('ui_76c8296d42e558'));
         return;
       }
       setMsgs((prev) => {
@@ -1052,7 +1054,7 @@ export default function LiuyaoPage() {
       });
       void refreshLiuyaoQuota();
     } catch (e: unknown) {
-      const msg = e instanceof Error ? e.message : '重新生成失败';
+      const msg = e instanceof Error ? e.message : localizedText('ui_7f8f9593f5c4a4');
       setChatError(msg);
     } finally {
       regenerationLockRef.current = false;
@@ -1081,10 +1083,10 @@ export default function LiuyaoPage() {
       <div key={index} className="flex items-center gap-3 py-2.5">
         <div className="flex items-center gap-2 w-16 md:w-20 justify-end">
           <span className="text-[11px] tracking-wider text-[color:var(--color-text-secondary)] font-medium">
-            {line.liuqin || ''}
+            {displayLabel(line.liuqin || '')}
           </span>
           <span className="text-[11px] tracking-wider text-[color:var(--color-text-muted)]">
-            {line.liushou || ''}
+            {displayLabel(line.liushou || '')}
           </span>
         </div>
 
@@ -1101,10 +1103,10 @@ export default function LiuyaoPage() {
 
         <div className="flex items-center gap-2 w-14 md:w-16">
           <span className="text-[11px] tracking-wider text-[color:var(--color-text-muted)]">
-            {line.dizhi || ''}
+            {displayLabel(line.dizhi || '')}
           </span>
           <span className="text-[11px] tracking-wider text-[color:var(--color-text-secondary)] font-medium">
-            {line.wuxing || ''}
+            {displayLabel(line.wuxing || '')}
           </span>
         </div>
       </div>
@@ -1134,12 +1136,10 @@ export default function LiuyaoPage() {
           <h1
             className="font-serif text-[1.4rem] md:text-[2.25rem] leading-[1.25] tracking-[0.01em] text-[color:var(--color-text-primary)] font-medium"
           >
-            问一件具体的事
-          </h1>
+            {localizedText('ui_ade781e09f245c')}</h1>
           <div className="mt-3 mx-auto h-px w-12 bg-[color:var(--color-primary)]/40" />
           <p className="mt-4 text-base leading-7 text-[color:var(--color-text-secondary)]">
-            把一件正在纠结的事，理清楚再决定。
-          </p>
+            {localizedText('ui_4087894eb5d0b2')}</p>
         </header>
 
         {/* Inline form error — accessible */}
@@ -1149,12 +1149,12 @@ export default function LiuyaoPage() {
             aria-live="polite"
             className="mb-6 px-4 py-3 rounded-2xl border border-[color:var(--color-primary)]/30 bg-[color:var(--color-primary)]/[0.06] text-[14px] text-[color:var(--color-primary)] flex items-start justify-between gap-3"
           >
-            <span>{formError}</span>
+            <span>{displayLabel(formError)}</span>
             <UiButton variant="plain"
               type="button"
               onClick={() => setFormError(null)}
               className="shrink-0 text-[color:var(--color-primary)]/70 hover:text-[color:var(--color-primary)] outline-none focus-visible:ring-2 focus-visible:ring-[color:var(--color-primary)]/24 rounded-2xl px-1"
-              aria-label="关闭提示"
+              aria-label={localizedText('ui_d301bc1258334c')}
             >
               ×
             </UiButton>
@@ -1168,29 +1168,26 @@ export default function LiuyaoPage() {
             <section className="grid grid-cols-1 gap-8 md:grid-cols-[minmax(0,1fr)_360px] md:items-start">
               <div className="pt-1 md:pt-8">
                 <p className="text-[12px] tracking-[0.24em] uppercase text-[color:var(--color-text-muted)]">
-                  六爻轻问
-                </p>
+                  {localizedText('ui_899ab5b68badf3')}</p>
                 <h2 className="mt-4 font-serif text-[1.75rem] md:text-[2.5rem] leading-[1.25] tracking-[0.01em] text-[color:var(--color-text-primary)] font-medium">
-                  先问一件具体的事。
-                </h2>
+                  {localizedText('ui_38ab87e647aa81')}</h2>
                 <p className="mt-5 max-w-[34rem] text-[16px] leading-[1.8] text-[color:var(--color-text-body)]">
-                  写下你现在最想确认的一件事。问题越具体，解读越有帮助。
-                </p>
+                  {localizedText('ui_5f88a02fe407f8')}</p>
                 <div className="mt-7 grid grid-cols-1 gap-3 sm:grid-cols-3">
                   {[
-                    { title: '一次聊一件事', desc: '先从眼前最在意的事说起' },
-                    { title: '换个角度看看', desc: '一起梳理机会与需要留意的地方' },
-                    { title: '决定留给你', desc: '带着参考，按自己的节奏往前走' },
+                    { title: localizedText('ui_dc47b7a1a30c77'), desc: localizedText('ui_99c631e2d10e3e') },
+                    { title: localizedText('ui_c29de649033cee'), desc: localizedText('ui_15caaa1004f813') },
+                    { title: localizedText('ui_7ac2870f38d8aa'), desc: localizedText('ui_dfd6c83f23405c') },
                   ].map((item) => (
                     <div
                       key={item.title}
                       className="border border-[color:var(--color-border)] bg-[color:var(--color-bg-elevated)] px-4 py-4 rounded-[24px]"
                     >
                       <h3 className="font-serif text-[15px] font-medium tracking-wide text-[color:var(--color-text-primary)]">
-                        {item.title}
+                        {displayLabel(item.title)}
                       </h3>
                       <p className="mt-1 text-[12px] leading-5 text-[color:var(--color-text-secondary)]">
-                        {item.desc}
+                        {displayLabel(item.desc)}
                       </p>
                     </div>
                   ))}
@@ -1203,22 +1200,20 @@ export default function LiuyaoPage() {
               >
                 <div>
                   <label htmlFor="liuyao-question" className="block text-[13px] tracking-[0.08em] text-[color:var(--color-text-body)] font-semibold mb-2">
-                    所问之事
-                  </label>
-                  <p className="mb-3 text-sm text-[color:var(--color-text-secondary)]">请只问一件具体的事。</p>
+                    {localizedText('ui_75756ecd5d5536')}</label>
+                  <p className="mb-3 text-sm text-[color:var(--color-text-secondary)]">{localizedText('ui_2e78c05fad3fad')}</p>
                   <UiTextarea
                     id="liuyao-question"
                     value={question}
                     onChange={(e) => setQuestion(e.target.value)}
-                    placeholder={currentPlaceholder}
+                    placeholder={displayLabel(currentPlaceholder)}
                     className="w-full h-32 p-3 bg-[color:var(--color-bg)] border border-[color:var(--color-border)] rounded-2xl resize-none outline-none transition-[border-color,box-shadow] duration-200 focus:border-[color:var(--color-primary)] focus:shadow-[0_0_0_3px_var(--color-primary-glow)] text-[16px] leading-relaxed text-[color:var(--color-text-primary)] placeholder:text-[color:var(--color-text-hint)]"
                   />
                 </div>
 
                 <div className="mt-5">
                   <p className="block text-[13px] tracking-[0.08em] text-[color:var(--color-text-body)] font-semibold mb-3">
-                    不知道怎么问？可以参考这些
-                  </p>
+                    {localizedText('ui_b2806772c89856')}</p>
                   <div className="flex flex-wrap gap-2">
                     {QUESTION_SCENARIOS.slice(0, 4).map((scenario) => (
                       <UiButton variant="plain"
@@ -1228,7 +1223,7 @@ export default function LiuyaoPage() {
                         onClick={() => handleScenarioClick(scenario.id)}
                         className={toggleClass(selectedScenario === scenario.id, '!tracking-wider')}
                       >
-                        {scenario.label}
+                        {displayLabel(scenario.label)}
                       </UiButton>
                     ))}
                   </div>
@@ -1240,9 +1235,9 @@ export default function LiuyaoPage() {
                   className="btn btn-primary mt-6 w-full tracking-[0.18em]"
                 >
                   <Send className="h-4 w-4" aria-hidden="true" />
-                  {loading || booting ? '起卦中…' : '开始解读'}
+                  {displayLabel(loading || booting ? localizedText('ui_927a9b2437ec8f') : localizedText('ui_a35bf3d0941627'))}
                 </UiButton>
-                <p className="mt-3 text-center text-xs leading-5 text-[color:var(--color-text-secondary)]">内容仅供参考，请理性看待。</p>
+                <p className="mt-3 text-center text-xs leading-5 text-[color:var(--color-text-secondary)]">{localizedText('ui_630701872b2db1')}</p>
 
                 <a
                   href={`/login?redirect=${encodeURIComponent('/liuyao')}`}
@@ -1254,12 +1249,10 @@ export default function LiuyaoPage() {
                   }}
                 >
                   <LogIn className="h-4 w-4" aria-hidden="true" />
-                  登录后，保存这次解读
-                </a>
+                  {localizedText('ui_ecbcc5173bfa80')}</a>
 
                 <p className="mt-4 text-center text-[12px] leading-5 text-[color:var(--color-text-muted)]">
-                  免登录可先起卦，并获得一次 AI 解卦；保存结果、继续追问和数字起卦需登录。
-                </p>
+                  {localizedText('ui_03019fbc412a20')}</p>
               </form>
             </section>
           </div>
@@ -1268,23 +1261,20 @@ export default function LiuyaoPage() {
           <div className="liuyao-entry max-w-3xl mx-auto">
             <div className="bg-[color:var(--color-bg-elevated)] border border-[color:var(--color-border)] rounded-[24px] p-6 md:p-9 shadow-[var(--shadow-md)]">
               <p className="text-[14px] text-[color:var(--color-text-secondary)] mb-7 leading-relaxed">
-                写下你现在最想确认的一件事。问题越具体，解读越有帮助。
-              </p>
+                {localizedText('ui_5f88a02fe407f8')}</p>
 
               <form onSubmit={handleSubmit} className="liuyao-form space-y-7">
                 {/* Question */}
                 <div>
                   <label htmlFor="liuyao-question" className="block text-[13px] tracking-[0.08em] text-[color:var(--color-text-body)] font-semibold mb-2">
-                    所问之事
-                  </label>
+                    {localizedText('ui_75756ecd5d5536')}</label>
                   <p className="text-[12px] text-[color:var(--color-text-muted)] mb-3">
-                    请只问一件具体的事。
-                  </p>
+                    {localizedText('ui_2e78c05fad3fad')}</p>
                   <UiTextarea
                     id="liuyao-question"
                     value={question}
                     onChange={(e) => setQuestion(e.target.value)}
-                    placeholder={currentPlaceholder}
+                    placeholder={displayLabel(currentPlaceholder)}
                     className="w-full h-24 p-3 bg-[color:var(--color-bg-elevated)] border border-[color:var(--color-border)] rounded-2xl resize-none outline-none transition-[border-color,box-shadow] duration-200 focus:border-[color:var(--color-primary)] focus:shadow-[0_0_0_3px_var(--color-primary-glow)] text-[15px] leading-relaxed text-[color:var(--color-text-primary)] placeholder:text-[color:var(--color-text-hint)]"
                   />
                 </div>
@@ -1292,11 +1282,9 @@ export default function LiuyaoPage() {
                 {/* Scenario chips */}
                 <fieldset>
                   <legend className="block text-[13px] tracking-[0.08em] text-[color:var(--color-text-body)] font-semibold mb-3">
-                    不知道怎么问？可以参考这些
-                  </legend>
+                    {localizedText('ui_b2806772c89856')}</legend>
                   <p className="-mt-1 mb-3 text-[12px] leading-5 text-[color:var(--color-text-muted)]">
-                    点一个试试，再改成更贴近你自己的说法。
-                  </p>
+                    {localizedText('ui_ca37ea2b3452cb')}</p>
                   <div className="flex flex-wrap gap-2">
                     {QUESTION_SCENARIOS.map((scenario) => (
                       <UiButton variant="plain"
@@ -1306,7 +1294,7 @@ export default function LiuyaoPage() {
                         onClick={() => handleScenarioClick(scenario.id)}
                         className={toggleClass(selectedScenario === scenario.id, '!tracking-wider')}
                       >
-                        {scenario.label}
+                        {displayLabel(scenario.label)}
                       </UiButton>
                     ))}
                   </div>
@@ -1315,13 +1303,12 @@ export default function LiuyaoPage() {
                 {/* Method */}
                 <fieldset>
                   <legend className="block text-[13px] tracking-[0.08em] text-[color:var(--color-text-body)] font-semibold mb-3">
-                    起卦方式
-                  </legend>
+                    {localizedText('ui_8190f561cd6c61')}</legend>
                   <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
                     {[
-                      { id: 'number' as const, name: '数字起卦', hint: '凭第一感觉输入三个数字', recommended: true },
-                      { id: 'time'   as const, name: '一键起卦', hint: '根据当前时间自动起卦' },
-                      { id: 'coin'   as const, name: '铜钱起卦', hint: '模拟传统铜钱起卦' },
+                      { id: 'number' as const, name: localizedText('ui_58da2516224a70'), hint: localizedText('ui_1e2a1fb25cd0d4'), recommended: true },
+                      { id: 'time'   as const, name: localizedText('ui_b037012d65a8dd'), hint: localizedText('ui_23bc83278ce6cf') },
+                      { id: 'coin'   as const, name: localizedText('ui_84255c96af436c'), hint: localizedText('ui_689644d2723037') },
                     ].map((m) => {
                       const active = method === m.id;
                       return (
@@ -1337,15 +1324,14 @@ export default function LiuyaoPage() {
                           }`}
                         >
                           <div className="flex items-center justify-between mb-1.5">
-                            <span className="text-[14px] font-medium tracking-wide">{m.name}</span>
+                            <span className="text-[14px] font-medium tracking-wide">{displayLabel(m.name)}</span>
                             {m.recommended && (
                               <span className="text-xs px-2 py-0.5 bg-[color:var(--color-bg-alt)] text-[color:var(--color-text-primary)] rounded border border-[color:var(--color-primary)]/40">
-                                推荐
-                              </span>
+                                {localizedText('ui_1452deafc6d965')}</span>
                             )}
                           </div>
                           <p className="text-sm leading-relaxed text-[color:var(--color-text-secondary)]">
-                            {m.hint}
+                            {displayLabel(m.hint)}
                           </p>
                         </UiButton>
                       );
@@ -1358,17 +1344,15 @@ export default function LiuyaoPage() {
                   <div className="bg-[color:var(--color-bg-alt)] p-5 rounded-2xl border border-[color:var(--color-border)]">
                     <div className="mb-4">
                       <p className="text-[13px] tracking-[0.08em] text-[color:var(--color-text-body)] font-semibold">
-                        凭第一感觉，写下三个正整数
-                      </p>
+                        {localizedText('ui_d3a34893f7256d')}</p>
                       <p className="mt-2 text-[12px] leading-5 text-[color:var(--color-text-muted)]">
-                        不需要计算吉凶，也没有标准答案。按第一感觉，想到什么就填什么。
-                      </p>
+                        {localizedText('ui_d82c1b9eed35cf')}</p>
                     </div>
                     <div className="grid grid-cols-3 gap-3">
                       {numbers.map((num, index) => (
                         <label key={index} className="text-center">
                           <span className="mb-2 block font-serif text-[15px] text-[color:var(--color-primary)]">
-                            {NUMBER_MEANINGS[index].name}
+                            {displayLabel(NUMBER_MEANINGS[index].name)}
                           </span>
                           <UiInput
                             type="number"
@@ -1388,13 +1372,13 @@ export default function LiuyaoPage() {
                                 prev?.focus();
                               }
                             }}
-                            aria-label={`${NUMBER_MEANINGS[index].name}：${NUMBER_MEANINGS[index].hint}`}
-                            placeholder="正整数"
+                            aria-label={displayLabel(`${NUMBER_MEANINGS[index].name}：${NUMBER_MEANINGS[index].hint}`)}
+                            placeholder={localizedText('ui_89e028004391a4')}
                             className="w-full p-2.5 min-h-[48px] bg-[color:var(--color-bg-elevated)] border border-[color:var(--color-primary)]/35 rounded-2xl outline-none transition-[border-color,box-shadow] duration-200 focus:border-[color:var(--color-primary)] focus:shadow-[0_0_0_4px_var(--color-primary-glow)] text-center text-[18px] font-medium text-[color:var(--color-text-primary)] placeholder:text-[color:var(--color-text-hint)] placeholder:text-[12px]"
                             min="1"
                           />
                           <span className="mt-2 block text-[10px] leading-4 text-[color:var(--color-text-muted)]">
-                            {NUMBER_MEANINGS[index].hint}
+                            {displayLabel(NUMBER_MEANINGS[index].hint)}
                           </span>
                         </label>
                       ))}
@@ -1409,15 +1393,15 @@ export default function LiuyaoPage() {
                     disabled={loading || booting}
                     className="btn btn-primary tracking-[0.24em]"
                   >
-                    {loading || booting
-                      ? '起卦中…'
-                      : '开始解读'}
+                    {displayLabel(loading || booting
+                      ? localizedText('ui_927a9b2437ec8f')
+                      : localizedText('ui_a35bf3d0941627'))}
                   </UiButton>
                 </div>
                 <p className="-mt-3 text-center text-[12px] leading-5 text-[color:var(--color-text-muted)]">
-                  {isLoggedIn
-                    ? '内容仅供参考，请理性看待。'
-                    : '免登录可先起卦，并获得一次 AI 解卦，继续追问需要登录。'}
+                  {displayLabel(isLoggedIn
+                    ? localizedText('ui_630701872b2db1')
+                    : localizedText('ui_36e9f3a4804cbf'))}
                 </p>
               </form>
             </div>
@@ -1432,17 +1416,16 @@ export default function LiuyaoPage() {
                 <div className="mb-8 text-center md:mb-10">
                   <p className="mb-3 inline-flex items-center gap-2 text-[10px] font-medium tracking-[0.3em] text-[color:var(--color-primary)]">
                     <span className="h-px w-5 bg-[color:var(--color-primary)]/45" />
-                    所问之事
-                    <span className="h-px w-5 bg-[color:var(--color-primary)]/45" />
+                    {localizedText('ui_75756ecd5d5536')}<span className="h-px w-5 bg-[color:var(--color-primary)]/45" />
                   </p>
                   <h2 className="mx-auto max-w-3xl font-serif text-[1.4rem] font-medium leading-[1.45] text-[color:var(--color-text-primary)] md:text-[2rem]">
-                    {result.question}
+                    {displayLabel(result.question)}
                   </h2>
                   <p className="mt-4 text-[12px] tracking-[0.08em] text-[color:var(--color-text-muted)]">
-                    {new Date(result.timestamp).toLocaleString('zh-CN', {
+                    {displayLabel(new Date(result.timestamp).toLocaleString('zh-CN', {
                       year: 'numeric', month: 'long', day: 'numeric',
                       hour: '2-digit', minute: '2-digit',
-                    })}
+                    }))}
                   </p>
                 </div>
 
@@ -1450,23 +1433,23 @@ export default function LiuyaoPage() {
                 <div className="grid grid-cols-1 gap-3 md:grid-cols-2 md:gap-4">
                   <div className="rounded-[24px] border border-[color:var(--color-border)] bg-[color:var(--color-bg)] px-4 md:px-5">
                     <DetailRow
-                      label="排法"
-                      value={result.method === 'time' ? '时间' : result.method === 'number' ? '数字' : '铜钱'}
+                      label={localizedText('ui_18cfea8e6e62f8')}
+                      value={result.method === 'time' ? localizedText('ui_8b6ff498515bcc') : result.method === 'number' ? localizedText('ui_c16ec9274e9d13') : localizedText('ui_79faf79376cb42')}
                       sub={
                         result.method === 'number' && result.numbers?.numbers
-                          ? `数字：${result.numbers.numbers.join('、')}`
+                          ? localizedFormat('ui_27f5720ea4292d', { value0: result.numbers.numbers.join('、') })
                           : undefined
                       }
                     />
                     {result.ganzhi && (
                       <DetailRow
-                        label="干支"
+                        label={localizedText('ui_1d5e9a163650b5')}
                         value={`${result.ganzhi.year} ${result.ganzhi.month} ${result.ganzhi.day} ${result.ganzhi.hour}`}
                       />
                     )}
                     {result.solar_time && (
                       <DetailRow
-                        label="真太阳时"
+                        label={localizedText('ui_6102515ad4efb9')}
                         value={new Date(result.timestamp).toLocaleString('zh-CN', {
                           year: 'numeric', month: '2-digit', day: '2-digit',
                           hour: '2-digit', minute: '2-digit', second: '2-digit',
@@ -1475,23 +1458,23 @@ export default function LiuyaoPage() {
                     )}
                   </div>
                   <div className="rounded-[24px] border border-[color:var(--color-border)] bg-[color:var(--color-bg)] px-4 md:px-5">
-                    {result.lunar_date && <DetailRow label="农历" value={result.lunar_date} />}
+                    {result.lunar_date && <DetailRow label={localizedText('ui_f74db49d3d4652')} value={result.lunar_date} />}
                     {(result.jiqi?.current || result.jieqi?.current) && (
                       <DetailRow
-                        label="节气"
+                        label={localizedText('ui_0c558264a00e5e')}
                         value={result.jiqi?.current || result.jieqi?.current || ''}
                         sub={
                           (result.jiqi?.next_time || result.jieqi?.next_time)
-                            ? `下一节气：${result.jiqi?.next_time || result.jieqi?.next_time}`
+                            ? localizedFormat('ui_d88b603b9652fc', { value0: result.jiqi?.next_time || result.jieqi?.next_time })
                             : undefined
                         }
                       />
                     )}
-                    {result.shensha && <DetailRow label="神煞" value={result.shensha} />}
-                    {result.gua_gong && <DetailRow label="卦宫" value={result.gua_gong} />}
-                    {result.gua_shen && <DetailRow label="卦身" value={result.gua_shen} />}
+                    {result.shensha && <DetailRow label={localizedText('ui_61eb0afeed4866')} value={result.shensha} />}
+                    {result.gua_gong && <DetailRow label={localizedText('ui_703f480245a42d')} value={result.gua_gong} />}
+                    {result.gua_shen && <DetailRow label={localizedText('ui_7277fdd04bdacf')} value={result.gua_shen} />}
                     {result.dong_yao && (
-                      <DetailRow label="动爻" value={`第 ${result.dong_yao} 爻`} />
+                      <DetailRow label={localizedText('ui_bb5060713d3386')} value={localizedFormat('ui_f17a41fb6acd08', { value0: result.dong_yao })} />
                     )}
                   </div>
                 </div>
@@ -1500,18 +1483,18 @@ export default function LiuyaoPage() {
               {/* Hexagrams */}
               <div className={entryStyles.hexagrams}>
                 <div className="mb-9 text-center">
-                  <p className="text-[10px] font-medium tracking-[0.3em] text-[color:var(--color-text-muted)]">卦象结构</p>
-                  <p className="mt-2 text-[12px] text-[color:var(--color-text-secondary)]">本卦为事情当下，变卦为动爻变化后的趋势</p>
+                  <p className="text-[10px] font-medium tracking-[0.3em] text-[color:var(--color-text-muted)]">{localizedText('ui_2064ae02ce396f')}</p>
+                  <p className="mt-2 text-[12px] text-[color:var(--color-text-secondary)]">{localizedText('ui_c2d32ad80f4724')}</p>
                 </div>
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-10 md:gap-12 relative">
                   {/* Main gua */}
                   <div>
                     <div className="mb-7 text-center">
-                      <p className="mb-3 text-[10px] font-medium tracking-[0.28em] text-[color:var(--color-primary)]">本卦 · 当下</p>
+                      <p className="mb-3 text-[10px] font-medium tracking-[0.28em] text-[color:var(--color-primary)]">{localizedText('ui_8ac87cd306a946')}</p>
                       <h3
                         className="font-serif text-[1.875rem] md:text-[2.25rem] leading-[1.2] tracking-wider text-[color:var(--color-text-primary)] font-medium"
                       >
-                        {result.main_gua}
+                        {displayLabel(result.main_gua)}
                       </h3>
                       <div className="mt-2 mx-auto h-px w-12 bg-[color:var(--color-border-strong)]" />
                       <div className="mt-3 flex flex-col items-center gap-1">
@@ -1519,8 +1502,7 @@ export default function LiuyaoPage() {
                           const hexInfo = getHexagramByName(result.main_gua);
                           return hexInfo ? (
                             <p className="text-[12px] text-[color:var(--color-text-secondary)]">
-                              第 {hexInfo.number} 卦
-                            </p>
+                              {localizedText('ui_9552fe3bd366b2')}{hexInfo.number} {localizedText('ui_f3648dbe242418')}</p>
                           ) : null;
                         })()}
                       </div>
@@ -1540,12 +1522,10 @@ export default function LiuyaoPage() {
                         <div className="mt-4 flex flex-wrap justify-center gap-x-5 gap-y-2 text-[12px]">
                           <span className="flex items-center gap-2 text-[color:var(--color-text-secondary)]">
                             <span className="w-1 h-1 rounded-full bg-[color:var(--color-primary)]" />
-                            世爻：第 {result.shi_yao} 爻
-                          </span>
+                            {localizedText('ui_a15f2a67c39685')}{result.shi_yao} {localizedText('ui_f3b951c618cb7d')}</span>
                           <span className="flex items-center gap-2 text-[color:var(--color-text-secondary)]">
                             <span className="w-1 h-1 rounded-full bg-[color:var(--color-text-muted)]" />
-                            应爻：第 {result.ying_yao} 爻
-                          </span>
+                            {localizedText('ui_0b010d71250937')}{result.ying_yao} {localizedText('ui_f3b951c618cb7d')}</span>
                         </div>
                       </>
                     )}
@@ -1562,17 +1542,16 @@ export default function LiuyaoPage() {
                         <span
                           className="font-serif text-[12px] text-[color:var(--color-primary)] px-1.5 bg-[color:var(--color-bg-elevated)]"
                         >
-                          变
-                        </span>
+                          {localizedText('ui_049c1287001139')}</span>
                         <div className="h-12 w-px bg-[color:var(--color-border-strong)]" />
                       </div>
 
                       <div className="mb-7 text-center">
-                        <p className="mb-3 text-[10px] font-medium tracking-[0.28em] text-[color:var(--color-primary)]">变卦 · 趋势</p>
+                        <p className="mb-3 text-[10px] font-medium tracking-[0.28em] text-[color:var(--color-primary)]">{localizedText('ui_f0a43285406068')}</p>
                         <h3
                           className="font-serif text-[1.875rem] md:text-[2.25rem] leading-[1.2] tracking-wider text-[color:var(--color-text-primary)] font-medium"
                         >
-                          {result.change_gua}
+                          {displayLabel(result.change_gua)}
                         </h3>
                         <div className="mt-2 mx-auto h-px w-12 bg-[color:var(--color-border-strong)]" />
                         <div className="mt-3 flex flex-col items-center gap-1">
@@ -1580,8 +1559,7 @@ export default function LiuyaoPage() {
                             const hexInfo = getHexagramByName(result.change_gua);
                             return hexInfo ? (
                               <p className="text-[12px] text-[color:var(--color-text-secondary)]">
-                                第 {hexInfo.number} 卦
-                              </p>
+                                {localizedText('ui_9552fe3bd366b2')}{hexInfo.number} {localizedText('ui_f3648dbe242418')}</p>
                             ) : null;
                           })()}
                         </div>
@@ -1597,14 +1575,12 @@ export default function LiuyaoPage() {
                       </div>
 
                       <p className="mt-4 text-center text-[12px] text-[color:var(--color-text-muted)]">
-                        动爻变化后的卦象
-                      </p>
+                        {localizedText('ui_e8fc49238c209f')}</p>
                     </div>
                   ) : (
                     <div className="flex items-center justify-center py-16">
                       <p className="text-[13px] text-[color:var(--color-text-muted)]">
-                        此卦无动爻，无变卦
-                      </p>
+                        {localizedText('ui_866b1e7356005f')}</p>
                     </div>
                   )}
                 </div>
@@ -1618,8 +1594,7 @@ export default function LiuyaoPage() {
                   className="btn btn-primary"
                 >
                   <ImageDown className="h-4 w-4" aria-hidden="true" />
-                  保存分享图
-                </UiButton>
+                  {localizedText('ui_86337d7e12c766')}</UiButton>
                 <UiButton variant="secondary"
                   type="button"
                   onClick={() => {
@@ -1638,8 +1613,7 @@ export default function LiuyaoPage() {
                   disabled={booting || sending || reloadingChat || openingRecovery === 'checking' || openingRecovery === 'pending'}
                   className="btn btn-secondary"
                 >
-                  重新起卦
-                </UiButton>
+                  {localizedText('ui_09f13c148f69d5')}</UiButton>
               </div>
             </div>
 
@@ -1651,26 +1625,25 @@ export default function LiuyaoPage() {
               <div className="px-6 md:px-9 py-9">
                 <div className="mb-6 text-center">
                   <h3 className="font-serif text-[1.125rem] md:text-[1.375rem] tracking-wide text-[color:var(--color-text-primary)] font-medium">
-                    小易陪你看这件事
-                  </h3>
+                    {localizedText('ui_ff7e081cecf55b')}</h3>
                   <div className="mt-2 mx-auto h-px w-10 bg-[color:var(--color-primary)]/40" />
                 </div>
 
                 {visibleChatError && <div role="alert" className="mb-5 rounded-[24px] border border-[color:var(--color-primary)]/30 bg-[color:var(--color-primary)]/[0.04] px-6 py-6 text-center">
-                  <p className="text-[15px] font-medium text-[color:var(--color-text-primary)]">这次回复未能确认完成</p>
-                  <p className="mx-auto mt-2 max-w-md text-[13px] leading-6 text-[color:var(--color-text-secondary)]">{visibleChatError}</p>
-                  <p className="mt-2 text-xs text-[color:var(--color-text-muted)]">成功保存的回复才计次。网络中断时，先检查保存结果再继续。</p>
+                  <p className="text-[15px] font-medium text-[color:var(--color-text-primary)]">{localizedText('ui_2406bba8b31636')}</p>
+                  <p className="mx-auto mt-2 max-w-md text-[13px] leading-6 text-[color:var(--color-text-secondary)]">{displayLabel(visibleChatError)}</p>
+                  <p className="mt-2 text-xs text-[color:var(--color-text-muted)]">{localizedText('ui_78ee5fd5cfce2a')}</p>
                   {conversationId && <UiButton variant="secondary" type="button" onClick={() => void reloadSavedConversation()} disabled={booting || sending || reloadingChat}
-                    className="btn btn-secondary mt-4">{reloadingChat ? '正在重新加载…' : '重新加载对话'}</UiButton>}
+                    className="btn btn-secondary mt-4">{displayLabel(reloadingChat ? localizedText('ui_a1d122a5285430') : localizedText('ui_57d5953a2f73c7'))}</UiButton>}
                   {!conversationId && isLoggedIn && openingRecovery && <UiButton variant="secondary" type="button" onClick={() => void loadOpening(result)}
                     disabled={booting || openingRecovery === 'checking'} className="btn btn-secondary mt-4">
-                    {openingRecovery === 'checking' ? '正在检查保存结果…' : '重新加载首次解读'}</UiButton>}
+                    {displayLabel(openingRecovery === 'checking' ? localizedText('ui_bb4ebe281f6138') : localizedText('ui_93e3cc33ecda31'))}</UiButton>}
                 </div>}
-                {recoveryNotice && <p role="status" className="mb-4 text-sm text-[color:var(--color-text-secondary)]">{recoveryNotice}</p>}
-                {booting && <UiButton variant="plain" type="button" className="reading-pill mb-4" onClick={() => actionAbortRef.current?.abort()}>停止生成</UiButton>}
+                {recoveryNotice && <p role="status" className="mb-4 text-sm text-[color:var(--color-text-secondary)]">{displayLabel(recoveryNotice)}</p>}
+                {booting && <UiButton variant="plain" type="button" className="reading-pill mb-4" onClick={() => actionAbortRef.current?.abort()}>{localizedText('ui_9ad0aac32ea304')}</UiButton>}
                 {!conversationId && msgs.length === 0 ? (
                   <div className="text-center py-10">
-                    {booting || openingRecovery === 'checking' || openingRecovery === 'pending' ? <ReadingSkeleton /> : <><p className="mb-4 text-sm text-[var(--color-text-secondary)]">卦象已保留，可以继续解读这件事。</p><UiButton variant="primary" type="button" onClick={() => void handleStartChat()} disabled={isLoggedIn && !!openingRecovery && openingRecovery !== 'retryable'} className="btn btn-primary">重试解读</UiButton></>}
+                    {booting || openingRecovery === 'checking' || openingRecovery === 'pending' ? <ReadingSkeleton /> : <><p className="mb-4 text-sm text-[var(--color-text-secondary)]">{localizedText('ui_aff8202fee24f2')}</p><UiButton variant="primary" type="button" onClick={() => void handleStartChat()} disabled={isLoggedIn && !!openingRecovery && openingRecovery !== 'retryable'} className="btn btn-primary">{localizedText('ui_c33f60c271ac37')}</UiButton></>}
                   </div>
                 ) : (
                   <div className="space-y-4">
@@ -1725,16 +1698,14 @@ export default function LiuyaoPage() {
                         onRegenerate={regenerate}
                         showRegenerate={false}
                         onStop={() => actionAbortRef.current?.abort()}
-                        placeholder="基于此卦继续追问，例如：现在主动联系合适吗？"
+                        placeholder={localizedText('ui_e092046fcd2198')}
                       />
                     ) : (
                       <div className="rounded-[24px] border border-[color:var(--color-border)] bg-[color:var(--color-bg)] px-5 py-5 text-center">
                         <p className="text-[14px] font-medium text-[color:var(--color-text-primary)]">
-                          想继续追问这件事？
-                        </p>
+                          {localizedText('ui_5dbd7a80d85fea')}</p>
                         <p className="mx-auto mt-2 max-w-md text-[13px] leading-6 text-[color:var(--color-text-secondary)]">
-                          登录后可以保存这次结果，并继续围绕此卦追问细节。
-                        </p>
+                          {localizedText('ui_be927a52ed0ece')}</p>
                         <a
                           href={`/login?redirect=${encodeURIComponent('/liuyao')}`}
                           className="btn btn-primary mt-5"
@@ -1746,8 +1717,7 @@ export default function LiuyaoPage() {
                             });
                           }}
                         >
-                          登录后继续追问
-                        </a>
+                          {localizedText('ui_a9f2362da5e4b6')}</a>
                       </div>
                     )}
                   </div>
@@ -1761,19 +1731,19 @@ export default function LiuyaoPage() {
         {!result && !castingResult && isLoggedIn && (
           <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mt-12 max-w-3xl mx-auto">
             {[
-              { title: '一次聊一件事', desc: '先从眼前最在意的事说起，不必一下把所有困惑都想清楚。' },
-              { title: '换个角度看看', desc: '一起梳理机会、阻力和需要核实的条件，让思路更清楚一点。' },
-              { title: '决定留给你', desc: '解读提供参考，选择由你来做。按自己的节奏，慢慢往前走。' },
+              { title: localizedText('ui_dc47b7a1a30c77'), desc: localizedText('ui_b50aa3e01c46c8') },
+              { title: localizedText('ui_c29de649033cee'), desc: localizedText('ui_6bfbc380b763e3') },
+              { title: localizedText('ui_7ac2870f38d8aa'), desc: localizedText('ui_54a71bc7d845d3') },
             ].map((item) => (
               <div
                 key={item.title}
                 className="bg-[color:var(--color-bg-elevated)] border border-[color:var(--color-border)] rounded-[24px] p-5"
               >
                 <h3 className="font-serif text-[15px] text-[color:var(--color-text-primary)] mb-2 tracking-wide font-medium">
-                  {item.title}
+                  {displayLabel(item.title)}
                 </h3>
                 <p className="text-[13px] text-[color:var(--color-text-secondary)] leading-relaxed">
-                  {item.desc}
+                  {displayLabel(item.desc)}
                 </p>
               </div>
             ))}
@@ -1784,8 +1754,8 @@ export default function LiuyaoPage() {
       <QuotaExhaustedDialog
         open={quotaDialogOpen}
         onClose={() => setQuotaDialogOpen(false)}
-        title="六爻次数已用完"
-        message={quotaDialogMessage}
+        title={localizedText('ui_097fa53c4aee95')}
+        message={displayLabel(quotaDialogMessage)}
         pricingHref="/pricing?source=liuyao_paywall"
         onPricingClick={() => {
           trackEvent('liuyao_paywall_click', {

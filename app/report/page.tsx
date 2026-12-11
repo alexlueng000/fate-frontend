@@ -1,4 +1,8 @@
 'use client';
+import { displayLabel } from '@/app/lib/i18n/display';
+
+import { t as localizedText } from '@/app/lib/i18n';
+
 import { Button as UiButton } from '@/app/components/ui';
 
 
@@ -37,10 +41,10 @@ function PillarChar({ char }: { char: string }) {
         className="font-serif text-[28px] sm:text-3xl"
         style={{ color: wuxingColor(el) }}
       >
-        {char || '—'}
+        {displayLabel(char || '—')}
       </span>
       {el && (
-        <span className="text-[11px] text-[var(--color-text-muted)]">{el}</span>
+        <span className="text-[11px] text-[var(--color-text-muted)]">{displayLabel(el)}</span>
       )}
     </div>
   );
@@ -98,7 +102,7 @@ export default function ReportPage() {
       try {
         const token = getAuthToken();
         if (!token) {
-          setError('未登录');
+          setError(localizedText('ui_c1f65837307903'));
           return;
         }
 
@@ -108,17 +112,17 @@ export default function ReportPage() {
         });
 
         if (!profileResp.ok) {
-          throw new Error('获取档案失败');
+          throw new Error(localizedText('ui_5f8433105910f0'));
         }
 
         const profileData = await profileResp.json();
         if (controller.signal.aborted) return;
-        if (!profileData) throw new Error('请先完善出生档案，再生成个人报告。');
+        if (!profileData) throw new Error(localizedText('ui_f56c42677999ce'));
         setProfile(profileData);
         setConversationId(null);
         const chart = profileData.bazi_chart;
         const mingpan = chart?.mingpan || chart;
-        if (!mingpan?.four_pillars) throw new Error('档案尚未保存命盘，请检查出生信息。');
+        if (!mingpan?.four_pillars) throw new Error(localizedText('ui_406bf0cbbc3af3'));
         setPaipan(mingpan);
         savePaipanLocal(mingpan);
 
@@ -154,16 +158,16 @@ export default function ReportPage() {
           );
 
           if (controller.signal.aborted) return;
-          if (!convId || !finalText) throw new Error('报告未能确认完成，请重新加载查看保存状态。');
+          if (!convId || !finalText) throw new Error(localizedText('ui_25726112c5f680'));
           if (convId && finalText) {
             const savedResponse = await fetch(api('/profile/me'), {
               headers: { Authorization: `Bearer ${token}` }, credentials: 'include', signal: controller.signal,
             });
-            if (!savedResponse.ok) throw new Error('暂时无法确认报告保存状态，请重新加载。');
+            if (!savedResponse.ok) throw new Error(localizedText('ui_36f57c0bcfbc39'));
             const saved = await savedResponse.json();
             if (controller.signal.aborted) return;
             if (!saved.ai_report || saved.report_conversation_id !== Number(convId.replace(/^bazi_conv_/, ''))) {
-              throw new Error('档案或报告状态发生变化，请重新加载确认已保存的报告。');
+              throw new Error(localizedText('ui_0cd3121f2271ae'));
             }
             setAiReport(saved.ai_report);
             saveConversation(convId, [{ role: 'assistant', content: saved.ai_report }]);
@@ -211,11 +215,11 @@ export default function ReportPage() {
             });
           }
           setWaitingForSavedReport(false);
-          throw new Error(sseError instanceof Error ? sseError.message : '报告未能确认完成，请重新加载查看保存状态。');
+          throw new Error(sseError instanceof Error ? sseError.message : localizedText('ui_25726112c5f680'));
         }
       } catch (err) {
         if (controller.signal.aborted) return;
-        setError(err instanceof Error ? err.message : '加载失败');
+        setError(err instanceof Error ? err.message : localizedText('ui_d1d044826a45ef'));
         setStreaming(false);
       }
     };
@@ -238,7 +242,7 @@ export default function ReportPage() {
   if (loading) {
     return (
       <div className="min-h-screen bg-[var(--color-bg)] flex items-center justify-center">
-        <div className="text-[var(--color-text-muted)] tracking-widest text-sm">加载中…</div>
+        <div className="text-[var(--color-text-muted)] tracking-widest text-sm">{localizedText('ui_4927a53bcc886a')}</div>
       </div>
     );
   }
@@ -247,10 +251,9 @@ export default function ReportPage() {
     return (
       <div className="min-h-screen bg-[var(--color-bg)] flex items-center justify-center p-6">
         <div className="text-center">
-          <div className="text-[var(--color-primary)] mb-4">{error}</div>
+          <div className="text-[var(--color-primary)] mb-4">{displayLabel(error)}</div>
           <UiButton variant="primary" onClick={() => router.push('/profile/create')} className="btn btn-primary">
-            返回建档
-          </UiButton>
+            {localizedText('ui_6786be6e95f655')}</UiButton>
         </div>
       </div>
     );
@@ -258,10 +261,10 @@ export default function ReportPage() {
 
   const pillars = paipan
     ? [
-        { label: '年柱', pillar: paipan.four_pillars.year, sublabel: '祖上·家庭' },
-        { label: '月柱', pillar: paipan.four_pillars.month, sublabel: '父母·早年' },
-        { label: '日柱', pillar: paipan.four_pillars.day, sublabel: '本人·婚姻', highlight: true },
-        { label: '时柱', pillar: paipan.four_pillars.hour, sublabel: '子女·晚年' },
+        { label: localizedText('ui_a414cdfcb7ca1b'), pillar: paipan.four_pillars.year, sublabel: localizedText('ui_f773cbdd4b7e4e') },
+        { label: localizedText('ui_d52437338764c8'), pillar: paipan.four_pillars.month, sublabel: localizedText('ui_e079570c4f149f') },
+        { label: localizedText('ui_c8b5087177c36f'), pillar: paipan.four_pillars.day, sublabel: localizedText('ui_c8689ca7a09d8a'), highlight: true },
+        { label: localizedText('ui_c46edd1dbd7f56'), pillar: paipan.four_pillars.hour, sublabel: localizedText('ui_271452fc1d8f1d') },
       ]
     : [];
   const parsedReport = parseSuggestedQuestions(aiReport);
@@ -273,18 +276,17 @@ export default function ReportPage() {
         {/* Header */}
         <header className="mb-8 sm:mb-10">
           <h1 className="font-serif text-3xl sm:text-4xl text-[var(--color-text-primary)] mb-3 tracking-wide">
-            命理分析报告
-          </h1>
+            {localizedText('ui_24faf2f821a05e')}</h1>
           <p className="text-sm text-[var(--color-text-secondary)]">
-            {profile?.display_info || '您的八字命盘详细解读'}
+            {displayLabel(profile?.display_info || localizedText('ui_dd3b7ab4d67fd2'))}
           </p>
         </header>
 
         {paipan && (
-          <section aria-label="四柱摘要" className="mb-6">
+          <section aria-label={localizedText('ui_071c94ee7febfd')} className="mb-6">
             <div className="mb-3 flex items-center justify-between text-xs">
-              <h2 className="font-medium tracking-widest text-[var(--color-text-secondary)]">四柱命盘</h2>
-              <span className="text-[var(--color-text-muted)]">天干 · 地支 · 五行</span>
+              <h2 className="font-medium tracking-widest text-[var(--color-text-secondary)]">{localizedText('ui_e96ea823dbd3ec')}</h2>
+              <span className="text-[var(--color-text-muted)]">{localizedText('ui_fff4421eb873b8')}</span>
             </div>
             <div className="grid grid-cols-4 gap-2 sm:gap-3">
               {pillars.map(({ label, pillar, highlight }) => {
@@ -300,20 +302,20 @@ export default function ReportPage() {
                     }}
                   >
                     <div aria-hidden="true" className="absolute inset-x-0 top-0 h-0.5" style={{ background: highlight ? 'var(--color-primary)' : accent }} />
-                    <p className={`mb-4 text-xs font-medium tracking-widest ${highlight ? 'text-[var(--color-primary)]' : 'text-[var(--color-text-secondary)]'}`}>{label}</p>
+                    <p className={`mb-4 text-xs font-medium tracking-widest ${highlight ? 'text-[var(--color-primary)]' : 'text-[var(--color-text-secondary)]'}`}>{displayLabel(label)}</p>
                     <div className="flex justify-center gap-2 sm:gap-4">
                       {[0, 1].map(index => {
                         const char = pillar?.[index] || '';
                         const element = getWuxing(char);
                         return (
                           <div key={index} className="flex flex-col items-center gap-2">
-                            <span className="font-serif text-[28px] leading-none sm:text-4xl" style={{ color: wuxingColor(element) }}>{char || '—'}</span>
-                            <span className="rounded-full px-1.5 py-0.5 text-[10px] sm:px-2 sm:text-[11px]" style={{ color: wuxingColor(element), background: `color-mix(in srgb, ${wuxingColor(element)} 9%, transparent)` }}>{element || '—'}</span>
+                            <span className="font-serif text-[28px] leading-none sm:text-4xl" style={{ color: wuxingColor(element) }}>{displayLabel(char || '—')}</span>
+                            <span className="rounded-full px-1.5 py-0.5 text-[10px] sm:px-2 sm:text-[11px]" style={{ color: wuxingColor(element), background: `color-mix(in srgb, ${wuxingColor(element)} 9%, transparent)` }}>{displayLabel(element || '—')}</span>
                           </div>
                         );
                       })}
                     </div>
-                    <p className={`mt-3 text-[10px] sm:text-xs ${highlight ? 'text-[var(--color-primary)]' : 'text-[var(--color-text-muted)]'}`}>{highlight ? '日干为日主' : '天干 / 地支'}</p>
+                    <p className={`mt-3 text-[10px] sm:text-xs ${highlight ? 'text-[var(--color-primary)]' : 'text-[var(--color-text-muted)]'}`}>{displayLabel(highlight ? localizedText('ui_fd87daa35eb550') : localizedText('ui_e937d7f4250761'))}</p>
                   </div>
                 );
               })}
@@ -329,8 +331,7 @@ export default function ReportPage() {
             id="reading-heading"
             className="font-serif text-base font-semibold text-[var(--color-text-primary)] mb-5 tracking-wide"
           >
-            命理解读
-          </h2>
+            {localizedText('ui_9b98b7da207671')}</h2>
           {streaming && !aiReport && (
             <div role="status" aria-live="polite" className="py-12 text-center">
               <div
@@ -338,7 +339,7 @@ export default function ReportPage() {
                 className="inline-block w-7 h-7 border-[3px] border-[var(--color-primary)] border-t-transparent rounded-full animate-spin mb-3"
               />
               <p className="text-sm text-[var(--color-text-secondary)]">
-                {waitingForSavedReport ? '这份报告已在生成中，正在等待保存结果…' : 'AI 正在分析您的命盘…'}
+                {displayLabel(waitingForSavedReport ? localizedText('ui_725460f6d8693f') : localizedText('ui_7879991f23a9b1'))}
               </p>
             </div>
           )}
@@ -359,13 +360,12 @@ export default function ReportPage() {
                 aria-hidden="true"
                 className="inline-block w-1.5 h-1.5 rounded-full bg-[var(--color-primary)]"
               />
-              正在生成中…
-            </div>
+              {localizedText('ui_8e4f7e1c0b0a1b')}</div>
           )}
           {error && !aiReport && (
             <div className="py-12 text-center text-[var(--color-primary)]" role="alert">
-              <p>{error}</p><p className="mt-3 text-sm text-[var(--color-text-muted)]">重新加载会先检查已保存的报告。</p>
-              <UiButton variant="plain" className="reading-pill mt-4" onClick={() => setRetry(value => value + 1)}>重新加载报告</UiButton>
+              <p>{displayLabel(error)}</p><p className="mt-3 text-sm text-[var(--color-text-muted)]">{localizedText('ui_43699d58cf31c4')}</p>
+              <UiButton variant="plain" className="reading-pill mt-4" onClick={() => setRetry(value => value + 1)}>{localizedText('ui_8ffa6cb8698188')}</UiButton>
             </div>
           )}
         </section>
@@ -373,8 +373,7 @@ export default function ReportPage() {
         {/* CTA */}
         <div className="mb-12 border-t border-b border-[var(--color-border)] py-7">
           <h2 className="font-serif text-base font-semibold text-[var(--color-text-primary)] tracking-wide">
-            继续讨论报告
-          </h2>
+            {localizedText('ui_694fea96ae0e14')}</h2>
           <div className="mt-5 space-y-3">
             {questions.map((question, index) => (
               <UiButton variant="plain"
@@ -385,10 +384,10 @@ export default function ReportPage() {
                 className="group flex w-full min-h-12 items-start gap-3 rounded-2xl border border-[var(--color-border)] bg-[var(--color-bg-card)] px-4 py-3 text-left transition-colors hover:border-[var(--color-border-strong)] hover:bg-[var(--color-bg-hover)] disabled:cursor-not-allowed disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-primary)]/24"
               >
                 <span className="font-mono text-xs leading-6 text-[var(--color-primary)] tabular-nums">
-                  {String(index + 1).padStart(2, '0')}
+                  {displayLabel(String(index + 1).padStart(2, '0'))}
                 </span>
                 <span className="text-sm leading-6 text-[var(--color-text-body)]">
-                  {question}
+                  {displayLabel(question)}
                 </span>
               </UiButton>
             ))}
@@ -399,10 +398,10 @@ export default function ReportPage() {
             disabled={streaming || !conversationId}
             className="btn btn-primary disabled:opacity-50 disabled:cursor-not-allowed"
           >
-            {streaming ? '分析中…' : '自己写问题'}
+            {displayLabel(streaming ? localizedText('ui_9006dd52f23b16') : localizedText('ui_3a0925c2a8319c'))}
           </UiButton>
           <p className="mx-auto mt-3 max-w-md text-xs leading-5 text-[var(--color-text-muted)]">
-            {aiReport && !conversationId ? '这份历史报告缺少关联会话，暂不能直接追问。你仍可以阅读和复制原报告。' : '继续原报告的对话，补充现实处境，让建议更具体。'}
+            {displayLabel(aiReport && !conversationId ? localizedText('ui_00856ddb8f4f8c') : localizedText('ui_71453c2e648928'))}
           </p>
           </div>
         </div>
@@ -417,26 +416,21 @@ export default function ReportPage() {
               id="professional-info-heading"
               className="mb-5 font-serif text-base font-semibold tracking-wide text-[var(--color-text-primary)]"
             >
-              专业命盘依据
-            </h2>
+              {localizedText('ui_c663732d2e0474')}</h2>
 
             <div className="space-y-3">
               <details className="group overflow-hidden rounded-[24px] border border-[var(--color-border)] bg-[var(--color-bg-card)]">
                 <summary className="flex min-h-14 cursor-pointer list-none items-center justify-between gap-4 px-4 py-3 text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-primary)]/24">
                   <div>
                     <span className="font-serif text-[15px] font-medium text-[var(--color-text-primary)]">
-                      查看四柱与详细排盘
-                    </span>
+                      {localizedText('ui_79d259a2ff0b7c')}</span>
                     <p className="mt-1 text-xs leading-5 text-[var(--color-text-muted)]">
-                      展开后查看 AI 解读所参考的基础命盘信息。
-                    </p>
+                      {localizedText('ui_b62f8fa2ab8198')}</p>
                   </div>
                   <span className="shrink-0 font-mono text-xs text-[var(--color-primary)] group-open:hidden">
-                    展开
-                  </span>
+                    {localizedText('ui_00bd3960fea8ea')}</span>
                   <span className="hidden shrink-0 font-mono text-xs text-[var(--color-text-muted)] group-open:inline">
-                    收起
-                  </span>
+                    {localizedText('ui_afd4b783536b82')}</span>
                 </summary>
 
                 <div className="border-t border-[var(--color-border)] px-4 py-6 sm:px-5">
@@ -445,8 +439,7 @@ export default function ReportPage() {
                       id="four-pillars-heading"
                       className="mb-5 font-serif text-sm font-semibold tracking-wide text-[var(--color-text-primary)]"
                     >
-                      四柱命盘
-                    </h3>
+                      {localizedText('ui_e96ea823dbd3ec')}</h3>
                     <div className="grid grid-cols-4 gap-1 sm:gap-3">
                       {pillars.map(({ label, pillar, sublabel, highlight }) => (
                         <div
@@ -464,14 +457,14 @@ export default function ReportPage() {
                               highlight ? 'text-[var(--color-primary)]' : 'text-[var(--color-text-muted)]'
                             }`}
                           >
-                            {label}
+                            {displayLabel(label)}
                           </div>
                           <div className="flex flex-col items-center gap-3">
                             <PillarChar char={pillar?.[0] || ''} />
                             <PillarChar char={pillar?.[1] || ''} />
                           </div>
                           <div className="text-[11px] text-[var(--color-text-hint)] mt-3">
-                            {sublabel}
+                            {displayLabel(sublabel)}
                           </div>
                         </div>
                       ))}
@@ -487,18 +480,14 @@ export default function ReportPage() {
                   <summary className="flex min-h-14 cursor-pointer list-none items-center justify-between gap-4 px-4 py-3 text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-primary)]/24">
                     <div>
                       <span className="font-serif text-[15px] font-medium text-[var(--color-text-primary)]">
-                        查看长期节律参考
-                      </span>
+                        {localizedText('ui_4e56d59872286b')}</span>
                       <p className="mt-1 text-xs leading-5 text-[var(--color-text-muted)]">
-                        共 {paipan.dayun.length} 步大运，适合需要进一步核对时查看。
-                      </p>
+                        {localizedText('ui_2428420e407fe2')}{paipan.dayun.length} {localizedText('ui_2f6e16137d9a74')}</p>
                     </div>
                     <span className="shrink-0 font-mono text-xs text-[var(--color-primary)] group-open:hidden">
-                      展开
-                    </span>
+                      {localizedText('ui_00bd3960fea8ea')}</span>
                     <span className="hidden shrink-0 font-mono text-xs text-[var(--color-text-muted)] group-open:inline">
-                      收起
-                    </span>
+                      {localizedText('ui_afd4b783536b82')}</span>
                   </summary>
 
                   <ol className="border-t border-[var(--color-border)] divide-y divide-[var(--color-border-subtle)] px-4 py-3 sm:px-5">
@@ -518,25 +507,24 @@ export default function ReportPage() {
                               {d.start_year}
                             </div>
                             <div className="text-[11px] text-[var(--color-text-muted)] tabular-nums leading-tight mt-0.5">
-                              {d.age} 岁起
-                            </div>
+                              {d.age} {localizedText('ui_f5728658415258')}</div>
                           </div>
                           <div className="flex-1 flex items-baseline gap-1 font-serif">
                             <span
                               className="text-2xl"
                               style={{ color: wuxingColor(ganEl) }}
                             >
-                              {gan || '—'}
+                              {displayLabel(gan || '—')}
                             </span>
                             <span
                               className="text-2xl"
                               style={{ color: wuxingColor(zhiEl) }}
                             >
-                              {zhi || '—'}
+                              {displayLabel(zhi || '—')}
                             </span>
                           </div>
                           <div className="text-[11px] text-[var(--color-text-muted)] shrink-0 tabular-nums">
-                            {ganEl && zhiEl ? `${ganEl}·${zhiEl}` : ''}
+                            {displayLabel(ganEl && zhiEl ? `${ganEl}·${zhiEl}` : '')}
                           </div>
                         </li>
                       );

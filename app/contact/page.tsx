@@ -1,4 +1,6 @@
 'use client';
+import { t as localizedText } from '@/app/lib/i18n';
+
 import { Card as UiCard } from '@/app/components/ui';
 
 
@@ -16,19 +18,16 @@ export default function ContactPage() {
           className="inline-flex items-center gap-2 text-[var(--color-text-muted)] hover:text-[var(--color-primary)] mb-8 transition-colors"
         >
           <ArrowLeft className="w-4 h-4" />
-          返回首页
-        </Link>
+          {localizedText('ui_d66f4359dae371')}</Link>
 
         <div className="text-center mb-12">
           <h1
             className="text-4xl font-bold text-[var(--color-text-primary)] mb-4"
             style={{ fontFamily: 'var(--font-display)' }}
           >
-            联系我们
-          </h1>
+            {localizedText('ui_c044f887b35d4c')}</h1>
           <p className="text-[var(--color-text-muted)]">
-            我们随时准备为您提供帮助
-          </p>
+            {localizedText('ui_9d119b696eb886')}</p>
         </div>
 
         <div className="space-y-4">
@@ -38,8 +37,7 @@ export default function ContactPage() {
             </div>
             <div>
               <h3 className="font-semibold text-[var(--color-text-primary)] mb-1">
-                电子邮件
-              </h3>
+                {localizedText('ui_1b2714b812d42f')}</h3>
               <a
                 href="mailto:windy46825@163.com"
                 className="text-[var(--color-primary)] hover:underline"
@@ -55,33 +53,28 @@ export default function ContactPage() {
             </div>
             <div>
               <h3 className="font-semibold text-[var(--color-text-primary)] mb-1">
-                在线客服
-              </h3>
+                {localizedText('ui_1857aa1f217131')}</h3>
               <p className="text-[var(--color-text-muted)]">
-                工作日 9:00 - 18:00
-              </p>
+                {localizedText('ui_c55dd6eb6301a8')}</p>
             </div>
           </UiCard>
 
           <UiCard className="card p-6 bg-gradient-to-br from-[var(--color-bg-elevated)] to-[var(--color-bg-hover)]">
             <h3 className="font-semibold text-[var(--color-text-primary)] mb-3">
-              常见问题
-            </h3>
+              {localizedText('ui_45a6d115fdfb29')}</h3>
             <p className="text-[var(--color-text-secondary)] text-sm mb-3">
-              在联系我们之前，您可以先查看以下常见问题：
-            </p>
+              {localizedText('ui_d821b13cec106e')}</p>
             <ul className="space-y-2 text-sm text-[var(--color-text-secondary)]">
-              <li>• 如何注册账号？请访问<Link href="/register" className="text-[var(--color-primary)] hover:underline">注册页面</Link></li>
-              <li>• 如何使用服务？完成注册后，在<Link href="/panel" className="text-[var(--color-primary)] hover:underline">控制面板</Link>输入出生信息即可</li>
-              <li>• 数据安全吗？请查看我们的<Link href="/privacy" className="text-[var(--color-primary)] hover:underline">隐私政策</Link></li>
-              <li>• 服务条款？请查看<Link href="/terms" className="text-[var(--color-primary)] hover:underline">服务条款</Link></li>
+              <li>{localizedText('ui_51c5ae735b97d9')}<Link href="/register" className="text-[var(--color-primary)] hover:underline">{localizedText('ui_7d7ad07ca0f9d3')}</Link></li>
+              <li>{localizedText('ui_67789913e4e324')}<Link href="/panel" className="text-[var(--color-primary)] hover:underline">{localizedText('ui_69e7a943ab4e3d')}</Link>{localizedText('ui_b485a47587a6ae')}</li>
+              <li>{localizedText('ui_978c357dd23c03')}<Link href="/privacy" className="text-[var(--color-primary)] hover:underline">{localizedText('ui_e464b41fd5c45b')}</Link></li>
+              <li>{localizedText('ui_ede1cbd9c2b282')}<Link href="/terms" className="text-[var(--color-primary)] hover:underline">{localizedText('ui_9303687a9ccf13')}</Link></li>
             </ul>
           </UiCard>
 
           <UiCard className="card p-6 text-center">
             <p className="text-[var(--color-text-secondary)] text-sm">
-              我们通常会在 <strong>1-2 个工作日</strong> 内回复您的邮件
-            </p>
+              {localizedText('ui_1b84399ed11b8e')}<strong>{localizedText('ui_9cc0e8a776e551')}</strong> {localizedText('ui_8c0fb1ce944ac6')}</p>
           </UiCard>
           </div>
         </div>

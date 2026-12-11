@@ -1,4 +1,8 @@
 'use client';
+import { displayLabel } from '@/app/lib/i18n/display';
+
+import { t as localizedText, formatMessage as localizedFormat } from '@/app/lib/i18n';
+
 import { Button as UiButton, ChoiceInput as UiChoiceInput, Modal as UiModal, Textarea as UiTextarea } from '@/app/components/ui';
 
 
@@ -28,7 +32,7 @@ export function DownvoteReasonModal({ isOpen, onClose, onSubmit }: Props) {
     if (selectedReason === 'other') {
       const trimmed = customReason.trim();
       if (trimmed.length < 15) {
-        setError('再多说一点点吧，至少15个字，方便我们理解你的感受。');
+        setError(localizedText('ui_e8f4bd6615c715'));
         return;
       }
     }
@@ -43,7 +47,7 @@ export function DownvoteReasonModal({ isOpen, onClose, onSubmit }: Props) {
       setSelectedReason(null);
       setCustomReason('');
     } catch {
-      setError('这次没能送达，你写的内容还在。稍后再试一次好吗？');
+      setError(localizedText('ui_a7dbb0a80a7a5d'));
     } finally {
       setIsSubmitting(false);
     }
@@ -60,32 +64,31 @@ export function DownvoteReasonModal({ isOpen, onClose, onSubmit }: Props) {
 
   if (submitted) {
     return (
-      <UiModal open onClose={handleClose} title="收到你的反馈了" size="md">
+      <UiModal open onClose={handleClose} title={localizedText('ui_89d6d39ec11db0')} size="md">
         <div className="space-y-5 py-3">
           <div role="status" className="space-y-3">
             <Check className="h-7 w-7 text-[var(--color-primary)]" aria-hidden="true" />
-            <p className="text-lg leading-relaxed text-[var(--color-text-primary)]">收到，小易会认真反省这次回答～</p>
-            <p className="text-sm leading-7 text-[var(--color-text-secondary)]">你的反馈已经记下了，谢谢你愿意告诉我哪里没做好。</p>
+            <p className="text-lg leading-relaxed text-[var(--color-text-primary)]">{localizedText('ui_144fdd982dd76f')}</p>
+            <p className="text-sm leading-7 text-[var(--color-text-secondary)]">{localizedText('ui_2fde9572196123')}</p>
           </div>
-          <UiButton variant="primary" onClick={handleClose} className="min-h-11 px-5">继续聊聊</UiButton>
+          <UiButton variant="primary" onClick={handleClose} className="min-h-11 px-5">{localizedText('ui_2511bc6729d5f4')}</UiButton>
         </div>
       </UiModal>
     );
   }
 
   return (
-    <UiModal open bare onClose={handleClose} title="这次，哪里没接住你的话？" size="md" dismissible={!isSubmitting}>
+    <UiModal open bare onClose={handleClose} title={localizedText('ui_50d082fdf2320a')} size="md" dismissible={!isSubmitting}>
       <div className="bg-[var(--color-bg-elevated)] rounded-2xl shadow-xl w-full max-w-md mx-4 overflow-hidden">
         {/* Header */}
         <div className="flex items-center justify-between px-6 py-4 border-b border-[var(--color-border)]">
           <h3 className="text-lg font-medium text-[var(--color-text-primary)]">
-            这次，哪里没接住你的话？
-          </h3>
+            {localizedText('ui_50d082fdf2320a')}</h3>
           <UiButton variant="icon"
             onClick={handleClose}
             disabled={isSubmitting}
             className="p-1 rounded-lg hover:bg-[var(--color-bg-hover)] transition-colors"
-            aria-label="关闭"
+            aria-label={localizedText('ui_3fd47edce45b36')}
           >
             <X className="w-5 h-5 text-[var(--color-text-secondary)]" />
           </UiButton>
@@ -94,8 +97,7 @@ export function DownvoteReasonModal({ isOpen, onClose, onSubmit }: Props) {
         {/* Content */}
         <div className="px-6 py-4">
           <p className="text-sm text-[var(--color-text-secondary)] mb-4">
-            选一个最贴近你感受的原因，帮小易更好地理解你。
-          </p>
+            {localizedText('ui_ebd58ab188df30')}</p>
 
           <div className="space-y-2">
             {DOWNVOTE_REASONS.map((reason) => (
@@ -121,11 +123,11 @@ export function DownvoteReasonModal({ isOpen, onClose, onSubmit }: Props) {
                 />
                 <div className="flex-1">
                   <div className="font-medium text-[var(--color-text-primary)]">
-                    {reason.label}
+                    {displayLabel(reason.label)}
                   </div>
                   {reason.description && (
                     <div className="text-xs text-[var(--color-text-muted)] mt-0.5">
-                      {reason.description}
+                      {displayLabel(reason.description)}
                     </div>
                   )}
                 </div>
@@ -140,12 +142,12 @@ export function DownvoteReasonModal({ isOpen, onClose, onSubmit }: Props) {
                 value={customReason}
                 disabled={isSubmitting}
                 maxLength={500}
-                aria-label="想对小易说的话"
+                aria-label={localizedText('ui_93cd6ce8768aeb')}
                 onChange={(e) => {
                   setCustomReason(e.target.value);
                   setError('');
                 }}
-                placeholder="哪里让你觉得不太合适？可以举个例子（15～500字）"
+                placeholder={localizedText('ui_bfeaec15cb766d')}
                 className="w-full px-3 py-2 rounded-lg border border-[var(--color-border)] bg-[var(--color-bg-elevated)] text-[var(--color-text-primary)] placeholder:text-[var(--color-text-muted)] focus:border-[var(--color-primary)] focus:ring-2 focus:ring-[var(--color-primary)]/10 outline-none transition-all resize-none"
                 rows={3}
               />
@@ -155,13 +157,12 @@ export function DownvoteReasonModal({ isOpen, onClose, onSubmit }: Props) {
                     ? 'text-red-500 font-medium'
                     : 'text-[var(--color-gold)] font-medium'
                 }`}>
-                  {customReason.trim().length < 15
-                    ? `还需 ${15 - customReason.trim().length} 字`
-                    : '谢谢你愿意多说一点'}
+                  {displayLabel(customReason.trim().length < 15
+                    ? localizedFormat('ui_ac21cd8bbbdec6', { value0: 15 - customReason.trim().length })
+                    : localizedText('ui_e0846fe77cec6a'))}
                 </span>
                 <span className="text-xs text-[var(--color-text-muted)]">
-                  {customReason.trim().length} / 500 字
-                </span>
+                  {customReason.trim().length} {localizedText('ui_d3df947beabb58')}</span>
               </div>
             </div>
           )}
@@ -169,7 +170,7 @@ export function DownvoteReasonModal({ isOpen, onClose, onSubmit }: Props) {
           {/* 错误提示 */}
           {error && (
             <div role="alert" className="mt-3 px-3 py-2 rounded-lg bg-red-50 border border-red-200 text-red-600 text-sm">
-              {error}
+              {displayLabel(error)}
             </div>
           )}
         </div>
@@ -181,14 +182,13 @@ export function DownvoteReasonModal({ isOpen, onClose, onSubmit }: Props) {
             disabled={isSubmitting}
             className="px-4 py-2 rounded-lg text-sm font-medium text-[var(--color-text-secondary)] hover:bg-[var(--color-bg-hover)] transition-colors disabled:opacity-50"
           >
-            暂时不说
-          </UiButton>
+            {localizedText('ui_a839a547eedea3')}</UiButton>
           <UiButton variant="primary"
             onClick={handleSubmit}
             disabled={!selectedReason || isSubmitting || (selectedReason === 'other' && customReason.trim().length < 15)}
             className="text-sm"
           >
-            {isSubmitting ? '正在送达…' : '告诉小易'}
+            {displayLabel(isSubmitting ? localizedText('ui_a628727ddade10') : localizedText('ui_16df7c1965e9cc'))}
           </UiButton>
         </div>
       </div>

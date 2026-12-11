@@ -1,4 +1,6 @@
 'use client';
+import { t as localizedText } from '@/app/lib/i18n';
+
 
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { conversationTurn, type ConversationTurn } from './turns';
@@ -22,7 +24,7 @@ export function useTurnDiscovery(owner: number | undefined, cid: string | null, 
       return result;
     } catch (failure) {
       if (version === sequence.current) {
-        setError(failure instanceof Error ? failure.message : '暂时无法检查会话请求，请重新加载后继续。');
+        setError(failure instanceof Error ? failure.message : localizedText('ui_ba4cc251bb95a6'));
         setChecked(identity);
       }
       throw failure;
