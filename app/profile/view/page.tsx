@@ -10,10 +10,10 @@ import { getAuthToken } from '@/app/lib/auth';
 import Link from 'next/link';
 import { historyApi, type ConversationListItem } from '@/app/lib/history/api';
 import styles from './profile.module.css';
-import { DetailedPaipanTable } from '@/app/components/chat/DetailedPaipanTable';
-import { getWuxing, wuxingColor } from '@/app/components/WuXing';
-import type { Paipan } from '@/app/lib/chat/types';
-import { ProfileDayun } from './ProfileDayun';
+import PaipanResult, { type ResultChart } from '@/app/components/charts/PaipanResult';
+
+
+
 
 interface UserProfile {
   id: number;
@@ -23,7 +23,7 @@ interface UserProfile {
   birth_date: string;
   birth_time: string;
   birth_location: string;
-  bazi_chart: (Partial<Paipan> & { mingpan?: Partial<Paipan> }) | null;
+  bazi_chart: (Partial<ResultChart> & { mingpan?: Partial<ResultChart> }) | null;
   created_at: string;
   updated_at: string;
   display_info: string;
@@ -108,7 +108,7 @@ export default function ViewProfilePage() {
   const pillars = profile.bazi_chart?.mingpan?.four_pillars ?? profile.bazi_chart?.four_pillars;
   const chart = profile.bazi_chart?.mingpan ?? profile.bazi_chart;
   const complete = pillars && [pillars.year, pillars.month, pillars.day, pillars.hour].every(p => p?.length === 2 && p.every(Boolean));
-  const paipan: Paipan | null = complete ? { ...chart, four_pillars: pillars, dayun: chart?.dayun ?? [] } : null;
+  const paipan: ResultChart | null = complete ? { ...chart, four_pillars: pillars, dayun: chart?.dayun ?? [] } : null;
   return (
     <main className={`${styles.page} min-h-full px-4 py-8 sm:p-10`}>
       <div className={styles.content}>
@@ -131,34 +131,18 @@ export default function ViewProfilePage() {
           </div>
         </div>
 
-        {/* 基本信息 */}
-        <div className="bg-[var(--color-bg-elevated)] rounded border border-[var(--color-border)] p-5 sm:p-6 mb-5">
-          <h2 className="font-serif text-xl font-medium text-[var(--color-text-primary)] mb-6">基本信息</h2>
-          <div className="grid grid-cols-2 sm:grid-cols-3 gap-5">
-            <InfoItem label="性别" value={profile.gender === 'male' ? '男' : '女'} />
-            <InfoItem label="历法类型" value={profile.calendar_type === 'solar' ? '公历' : '农历'} />
-            <InfoItem label="出生日期" value={String(profile.birth_date)} />
-            <InfoItem label="出生时间" value={String(profile.birth_time)} />
-            <InfoItem label="出生地点" value={profile.birth_location} className="sm:col-span-2" />
-          </div>
-        </div>
-
-        {/* 八字命盘 */}
-          <section className="bg-[var(--color-bg-elevated)] rounded border border-[var(--color-border)] p-5 sm:p-6">
-            <h2 className="font-serif text-xl font-medium text-[var(--color-text-primary)] mb-5">四柱命盘</h2>
-            {pillars ? <div className="grid grid-cols-4 gap-2 sm:gap-4">
-              <BaziPillar label="年柱" chars={pillars.year ?? []} />
-              <BaziPillar label="月柱" chars={pillars.month ?? []} />
-              <BaziPillar label="日柱" chars={pillars.day ?? []} />
-              <BaziPillar label="时柱" chars={pillars.hour ?? []} />
-            </div> : <p className="text-sm text-[var(--color-text-secondary)]">这份档案还没有保存四柱信息，可以先核对出生资料。</p>}
-            <div className="mt-5">
-              <p className="text-sm text-[var(--color-text-secondary)] leading-7">命盘提供一个理解自己的视角。想知道这些字和你有什么关系，可以读读报告，也可以接着问小易。</p>
-            </div>
-          </section>
-
-        {paipan && <div className={styles.details}><DetailedPaipanTable paipan={paipan} /></div>}
-        <ProfileDayun items={chart?.dayun ?? []} dayGan={pillars?.day?.[0] ?? ''} />
+        {paipan ? <PaipanResult
+          key={JSON.stringify(paipan)}
+          chart={paipan}
+          compact
+          birth={{ gender: profile.gender === 'male' ? '男' : '女', calendar: profile.calendar_type === 'solar' ? 'gregorian' : 'lunar', birthDate: String(profile.birth_date), birthTime: String(profile.birth_time), birthplace: profile.birth_location }}
+          reportLabel="查看完整命理报告"
+          onReport={() => router.push('/report')}
+        /> : <section className="border border-[var(--color-border)] p-4">
+          <h2>基本信息</h2>
+          <p className="my-3 text-sm">{profile.gender === 'male' ? '男' : '女'} · {profile.calendar_type === 'solar' ? '公历' : '农历'} {profile.birth_date} {profile.birth_time} · {profile.birth_location}</p>
+          <p className="text-sm">这份档案的四柱信息不完整，请通过“修改资料”核对出生信息。</p>
+        </section>}
 
         <section className={styles.report}>
           <div><h2>完整命理报告</h2><p>查看详细的性格、事业、感情与阶段分析</p><p className={styles.caption}>把解读放回生活里，看看哪些地方与你的经历相呼应。</p></div>
@@ -177,38 +161,5 @@ export default function ViewProfilePage() {
         </div>
       </div>
     </main>
-  );
-}
-
-function InfoItem({
-  label,
-  value,
-  className = '',
-}: {
-  label: string;
-  value: string;
-  className?: string;
-}) {
-  return (
-    <div className={className}>
-      <div className="text-sm text-[var(--color-text-secondary)] mb-1">{label}</div>
-      <div className="text-base font-medium text-[var(--color-text-primary)] break-words">{value}</div>
-    </div>
-  );
-}
-
-function BaziPillar({ label, chars }: { label: string; chars: string[] }) {
-  const [heavenly, earthly] = chars;
-
-  return (
-    <div className="text-center">
-      <div className="text-sm text-neutral-500 mb-3">{label}</div>
-      <div className={styles.pillar} data-day={label === '日柱'}>
-        {[heavenly, earthly].map((char, index) => <div key={index}>
-          <div className="text-3xl font-serif" style={{ color: wuxingColor(getWuxing(char ?? '')) }}>{char ?? '—'}</div>
-          <small>{getWuxing(char ?? '') || '—'}</small>
-        </div>)}
-      </div>
-    </div>
   );
 }

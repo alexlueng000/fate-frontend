@@ -56,6 +56,17 @@
 .actions button:first-child { background: var(--color-primary); color: var(--color-text-inverse); }
 .actions span { font-size: 13px; align-self: center; }
 .result :is(button, summary, a):focus-visible { outline: 2px solid var(--color-text-primary); outline-offset: 3px; }
+.compact { gap: 16px; }
+.compact .section, .compact .overview { padding: 16px 20px; }
+.compact .section h2 { margin-bottom: 10px; font-size: 18px; }
+.compact .facts { margin: 12px 0 0; gap: 12px 24px; }
+.compact .facts > div { display: flex; align-items: baseline; gap: 12px; flex-wrap: wrap; }
+.compact .facts dt { margin: 0; }
+.compact .facts dd { font-size: 13px; }
+.correction summary { cursor: pointer; padding: 10px 0; min-height: 44px; font-size: 13px; color: var(--color-text-body); }
+.compact .characters { padding: 14px 0 10px; font-size: 28px; gap: 14px; }
+.compact .pillars article { padding-bottom: 12px; }
+.compact .overview h1 { font-size: 28px; }
 @media (max-width: 767px) {
   .section, .overview { padding: 20px 14px; }
   .overview { display: block; }
@@ -66,4 +77,5 @@
   .relations li { display: block; }
   .relations span { display: block; text-align: left; margin-top: 4px; }
   .actions button { flex: 1 1 140px; }
+  .compact .section, .compact .overview { padding: 14px; }
 }

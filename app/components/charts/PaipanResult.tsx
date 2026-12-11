@@ -29,7 +29,7 @@ function Relations({ items }: { items: ChartRelation[] }) {
   return items.length ? <ul className={styles.relations}>{items.map((r, i) => <li key={i}><strong data-tone={relationTone(r.type)}>{r.type}{!r.complete && '（两支出现，未齐）'}</strong><span>{r.members.join(' · ')}</span></li>)}</ul> : <p className={styles.muted}>未检出本模块支持的结构关系。</p>;
 }
 
-export default function PaipanResult({ chart, birth, onReport }: { chart: ResultChart; birth: BirthSummary; onReport: () => void }) {
+export default function PaipanResult({ chart, birth, onReport, compact = false, reportLabel = '生成完整命理解读' }: { chart: ResultChart; birth: BirthSummary; onReport: () => void; compact?: boolean; reportLabel?: string }) {
   const detailed = calculateDetailedPaipan(chart);
   const distribution = buildElementDistribution(chart);
   const pillars = (Object.keys(POSITIONS) as (keyof typeof POSITIONS)[]).map(key => ({ key, label: POSITIONS[key], stem: chart.four_pillars[key][0], branch: chart.four_pillars[key][1] }));
@@ -48,7 +48,7 @@ export default function PaipanResult({ chart, birth, onReport }: { chart: Result
     const anchor = document.createElement('a'); anchor.href = url; anchor.download = '八字排盘.json'; anchor.click();
     setTimeout(() => URL.revokeObjectURL(url), 1000); setExported(true);
   };
-  return <div className={styles.result}>
+  return <div className={`${styles.result} ${compact ? styles.compact : ''}`}>
     <section className={styles.overview} aria-label="命盘核心结论">
       <div><p>命盘概览</p><h1>{distribution?.dayMaster ?? '日主'}<small>日主</small></h1></div>
       <dl>{['日主强弱', '格局', '喜用神', '忌神'].map(label => <div key={label}><dt>{label}</dt><dd>暂未评估</dd></div>)}</dl>
@@ -57,7 +57,7 @@ export default function PaipanResult({ chart, birth, onReport }: { chart: Result
     <section className={styles.section} aria-label="出生与校正信息"><h2>基本信息</h2>
       <p>{birth.gender} · {birth.calendar === 'lunar' ? '农历' : '公历'} {birth.birthDate} {birth.birthTime} · {birth.birthplace}</p>
       <dl className={styles.facts}><div><dt>时间校正</dt><dd>{chart.time_correction_method === 'longitude_only' ? '已做经度修正，未计入均时差' : chart.time_correction_method === 'none' ? '未做时间校正' : '未提供校正方式'}</dd></div><div><dt>计算所用公历时间</dt><dd>{chart.solar_date || '未提供'}</dd></div></dl>
-      <TimeCorrectionNotice info={chart} />
+      {compact ? <details className={styles.correction}><summary>时间校正说明</summary><TimeCorrectionNotice info={chart} /><p className={styles.muted}>{!chart.time_correction_method && '旧命盘未提供校正方式，不能据此确认已做真太阳时校正。'}</p></details> : <TimeCorrectionNotice info={chart} />}
     </section>
 
     <section className={styles.section} aria-label="四柱命盘"><header className={styles.heading}><h2>四柱命盘</h2><p>藏干可展开查看</p></header>
@@ -90,6 +90,6 @@ export default function PaipanResult({ chart, birth, onReport }: { chart: Result
         return <details key={annual.label}><summary><strong>{annual.label} · <Ganzhi stem={annual.stem} branch={annual.branch} /></strong><span>大运 {idx >= 0 ? chart.dayun[idx].pillar.join('') : '暂无数据'} · {annualRelations.length} 项关系</span><span>{annualRelations.slice(0, 2).map(r => `${r.type}${r.complete ? '' : '（未齐）'}：${r.members.join('、')}`).join('；') || '未检出所支持的关系'}</span></summary><Relations items={annualRelations} /></details>;
       })}</div>
     </section>
-    <footer className={styles.actions}><button type="button" onClick={onReport}>生成完整命理解读</button><button type="button" onClick={() => { setCompare(true); document.getElementById('chart-timeline')?.scrollIntoView({ behavior: 'instant' }); }}>对比大运流年</button><button type="button" onClick={exportChart}>导出排盘 JSON</button><span role="status">{exported ? '排盘数据已导出' : ''}</span></footer>
+    <footer className={styles.actions}><button type="button" onClick={onReport}>{reportLabel}</button><button type="button" onClick={() => { setCompare(true); document.getElementById('chart-timeline')?.scrollIntoView({ behavior: 'instant' }); }}>对比大运流年</button><button type="button" onClick={exportChart}>导出排盘 JSON</button><span role="status">{exported ? '排盘数据已导出' : ''}</span></footer>
   </div>;
 }
