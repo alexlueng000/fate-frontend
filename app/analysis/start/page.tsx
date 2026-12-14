@@ -1,4 +1,5 @@
 'use client';
+import LunarDateField from '@/app/components/LunarDateField';
 import BirthCity, { type BirthOptions } from '@/app/components/BirthCity';
 import { displayLabel } from '@/app/lib/i18n/display';
 
@@ -182,7 +183,7 @@ export default function GuestAnalysisStartPage() {
               <UiSelect
                 id="calendar-type"
                 value={calendarType}
-                onChange={(event) => setCalendarType(event.target.value as CalendarType)}
+                onChange={(event) => { setCalendarType(event.target.value as CalendarType); setBirthDate(''); setBirthOptions({ ...birthOptions, leap_month: false, fold: null }); }}
                 className="input"
               >
                 <option value="solar">{localizedText('ui_a2f0d7d9b4e3cd')}</option>
@@ -194,17 +195,22 @@ export default function GuestAnalysisStartPage() {
               <div>
                 <label htmlFor="birth-date" className="mb-2 block text-sm text-[var(--color-text-secondary)]">
                   {localizedText('ui_1c54caca8ead92')}</label>
-                <UiInput
+                {calendarType === 'lunar' ? (
+                  <LunarDateField value={birthDate} leap={birthOptions.leap_month} onChange={(date, leap_month) => {
+                    setBirthDate(date); if (date) setFieldErrors(prev => ({...prev, birthDate: undefined}));
+                    setBirthOptions({ ...birthOptions, leap_month, fold: null });
+                  }} />
+                ) : <UiInput
                   id="birth-date"
                   type="date"
                   value={birthDate}
                   onChange={(event) => {
-                    setBirthDate(event.target.value);
+                    setBirthDate(event.target.value); setBirthOptions({ ...birthOptions, fold: null });
                     setFieldErrors((prev) => ({ ...prev, birthDate: undefined }));
                   }}
                   className="input"
                   aria-invalid={Boolean(fieldErrors.birthDate)}
-                />
+                />}
                 {fieldErrors.birthDate && (
                   <p className="mt-2 text-sm text-[var(--color-primary)]" role="alert">
                     {displayLabel(fieldErrors.birthDate)}
@@ -220,7 +226,7 @@ export default function GuestAnalysisStartPage() {
                   type="time"
                   value={birthTime}
                   onChange={(event) => {
-                    setBirthTime(event.target.value);
+                    setBirthTime(event.target.value); setBirthOptions({ ...birthOptions, fold: null });
                     setFieldErrors((prev) => ({ ...prev, birthTime: undefined }));
                   }}
                   className="input"
@@ -237,7 +243,7 @@ export default function GuestAnalysisStartPage() {
             <div>
               <label htmlFor="birth-location" className="mb-2 block text-sm text-[var(--color-text-secondary)]">
                 {localizedText('ui_99df1814c8f0f5')}</label>
-              <BirthCity value={birthLocation} change={v => { setBirthLocation(v); setFieldErrors(prev => ({...prev, birthLocation: undefined})); }} lunar={calendarType === 'lunar'}
+              <BirthCity value={birthLocation} change={v => { setBirthLocation(v); setFieldErrors(prev => ({...prev, birthLocation: undefined})); }}
                 options={birthOptions} update={setBirthOptions} />
               {fieldErrors.birthLocation && (
                 <p className="mt-2 text-sm text-[var(--color-primary)]" role="alert">

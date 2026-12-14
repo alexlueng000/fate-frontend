@@ -48,6 +48,10 @@ export function resolvePostAuthRedirect(
 ): string {
   const target = safePostAuthTarget(redirectTarget);
   if (target && isGuestAnalysisContinuePath(target)) return target;
+  if (target) {
+    const url = new URL(target, LOCAL_ORIGIN);
+    if (url.pathname === '/chat' && (url.searchParams.has('preview') || url.searchParams.has('conv_id'))) return target;
+  }
 
   if (!status?.hasProfile) {
     if (target) {

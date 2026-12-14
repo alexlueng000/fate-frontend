@@ -35,6 +35,7 @@ export function parseProfileDraft(raw: string | null, now = Date.now()): Profile
             city_id: Number.isSafeInteger(fields.birthOptions.city_id) ? fields.birthOptions.city_id : undefined,
             fold: [0, 1].includes(fields.birthOptions.fold) ? fields.birthOptions.fold : null,
             leap_month: fields.birthOptions.leap_month === true,
+            equation_of_time: fields.birthOptions.equation_of_time === true && fields.birthOptions.use_true_solar !== false,
             use_true_solar: fields.birthOptions.use_true_solar !== false,
           },
         } : {}),

@@ -17,11 +17,11 @@ test('distribution keeps count semantics and rejects incomplete charts', () => {
 });
 
 test('paipan distribution supports touch, keyboard and responsive layout', async ({ page }, info) => {
-  await page.route('**/bazi/calc_paipan', route => route.fulfill({ json: { mingpan } }));
+  await page.route('**/bazi/calc_paipan', route => route.fulfill({ json: { mingpan, chart_digest: 'c'.repeat(64) } }));
   await page.goto(`${process.env.ELEMENT_TEST_BASE_URL || 'http://127.0.0.1:3010'}/paipan`);
   await page.locator('input[type="date"]').fill('2000-01-01');
   await page.locator('input[type="time"]').fill('12:00');
-  await page.getByPlaceholder('例如：广东阳春').fill('上海');
+  await page.locator('#birth-location').fill('上海');
   await page.getByRole('button', { name: '开始排盘' }).click();
   const section = page.getByRole('region', { name: '五行分布' });
   await expect(section).toBeVisible();
@@ -47,5 +47,5 @@ test('paipan distribution supports touch, keyboard and responsive layout', async
   if (info.project.name === 'mobile') expect(asideBox!.y).toBeGreaterThan(rowBox!.y);
   else expect(asideBox!.x).toBeGreaterThan(rowBox!.x + rowBox!.width);
   expect(await section.evaluate(el => el.scrollWidth <= el.clientWidth)).toBe(true);
-  await section.screenshot({ path: `test-results/elements-${info.project.name}.png` });
+  await section.screenshot({ path: info.outputPath('elements.png') });
 });

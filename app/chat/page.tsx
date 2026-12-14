@@ -37,6 +37,7 @@ import { historyApi, ConversationUnavailableError, type TaskContext } from '@/ap
 import { QuotaChip } from '@/app/components/QuotaChip';
 import QuotaExhaustedDialog from '@/app/components/QuotaExhaustedDialog';
 import { useSavedBaziTurn } from '@/app/lib/chat/useSavedBaziTurn';
+import { readPreview, forgetPreview } from '@/app/lib/chat/standalone';
 import { useBaziOpening } from '@/app/lib/chat/useBaziOpening';
 import { TurnRecovery } from '@/app/components/chat/TurnRecovery';
 import { ShareImageDialog } from '@/app/components/share/ShareImageDialog';
@@ -44,7 +45,8 @@ import { ShareImageDialog } from '@/app/components/share/ShareImageDialog';
 export default function ChatPage() {
   const router = useRouter();
   const { user: me } = useUser();
-  const loading = useRouteGuard(true, true); // 需要登录和档案
+  const params = typeof window === 'undefined' ? null : new URLSearchParams(window.location.search);
+  const loading = useRouteGuard(true, !params?.has('preview') && !params?.has('conv_id'));
 
   // ===== State =====
   const [conversationId, setConversationId] = useState<string | null>(null);
@@ -83,6 +85,11 @@ export default function ChatPage() {
         const cid = status.conversation_id;
         setConversationId(cid); sessionStorage.setItem('conversation_id', cid);
         const url = new URL(window.location.href);
+        const preview = url.searchParams.get('preview');
+        if (preview) {
+          forgetPreview(preview);
+          url.searchParams.delete('preview');
+        }
         url.searchParams.set('conv_id', cid.replace(/^bazi_conv_/, ''));
         window.history.replaceState(window.history.state, '', url);
       }
@@ -245,6 +252,21 @@ export default function ChatPage() {
           setBooting(false);
           return;
         }
+      }
+
+      if (searchParams.has('preview')) {
+        const standalone = readPreview(searchParams.get('preview') || '');
+        if (!standalone) {
+          setErr(localizedText('preview_missing'));
+          setBooting(false);
+          return;
+        }
+        try {
+          await loadOpening({ body: { standalone } }, true);
+        } finally {
+          if (alive) setBooting(false);
+        }
+        return;
       }
 
       if (guestAnalysisPublicId) {

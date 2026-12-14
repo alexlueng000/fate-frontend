@@ -24,6 +24,8 @@ export type DayunItem = { age: number; start_year: number; pillar: string[] };
 export type TimeCorrectionInfo = {
   solar_date?: string;
   birth_context?: {
+    leap_month?: boolean;
+    equation_seconds?: number;
     label: string; timezone: string; longitude: number; local_time: string;
     offset_seconds: number; dst_seconds: number; correction_seconds: number;
   };

@@ -65,7 +65,7 @@ async function handle(request: NextRequest, context: { params: Promise<{ path?: 
   }
   if (method === 'POST') {
     if (path === '/events/track') return json({ ok: true, demo: true });
-    if (path === '/bazi/calc_paipan') return json({ mingpan: previewChart, demo: true, time_correction_note: '固定演示命盘，未根据输入重新计算' });
+    if (path === '/bazi/calc_paipan') return json({ mingpan: previewChart, chart_digest: 'd'.repeat(64), demo: true, time_correction_note: '固定演示命盘，未根据输入重新计算' });
     if (path === '/chat/init') return json({ conversation_id: 'local-preview-chat' });
     if (['/chat', '/chat/start', '/chat/simplify', '/chat/regenerate'].includes(path)) {
       if (!request.headers.get('accept')?.includes('text/event-stream')) return json({ conversation_id: 'local-preview-chat', reply: previewReply });

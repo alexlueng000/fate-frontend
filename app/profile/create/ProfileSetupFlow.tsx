@@ -1,4 +1,5 @@
 'use client';
+import LunarDateField from '@/app/components/LunarDateField';
 import BirthCity, { type BirthOptions } from '@/app/components/BirthCity';
 import { displayLabel } from '@/app/lib/i18n/display';
 
@@ -287,7 +288,7 @@ export default function ProfileSetupFlow({ user, returnTo = '/report' }: { user:
                     name="calendarType"
                     value={type}
                     checked={calendarType === type}
-                    onChange={() => draft.update('calendarType', type)}
+                    onChange={() => { draft.update('calendarType', type); draft.update('birthDate', ''); setBirthOptions({ ...birthOptions, leap_month: false, fold: null }); }}
                     className="sr-only"
                   />
                   <span
@@ -315,10 +316,15 @@ export default function ProfileSetupFlow({ user, returnTo = '/report' }: { user:
               <label className="block text-xs font-medium text-[var(--color-text-secondary)] mb-3">
                 {localizedText('ui_ac1678b8890355')}<span className="text-[var(--color-primary)]">*</span>
               </label>
-              <PrettyDateField
+              {calendarType === '农历' ? (
+                <LunarDateField value={birthDate} leap={birthOptions.leap_month} onChange={(date, leap_month) => {
+                  draft.update('birthDate', date); if (date) setFieldErrors(prev => ({...prev, birthDate: undefined})); trackFieldStart('birth_date');
+                  setBirthOptions({ ...birthOptions, leap_month, fold: null });
+                }} />
+              ) : <PrettyDateField
                 value={birthDate}
                 onChange={(value) => {
-                  draft.update('birthDate', value);
+                  draft.update('birthDate', value); setBirthOptions({ ...birthOptions, fold: null });
                   if (value) setFieldErrors((prev) => ({ ...prev, birthDate: undefined }));
                   trackFieldStart('birth_date');
                 }}
@@ -326,7 +332,7 @@ export default function ProfileSetupFlow({ user, returnTo = '/report' }: { user:
                 theme="panel"
                 showPresets={false}
                 helper=""
-              />
+              />}
               {fieldErrors.birthDate && (
                 <p className="mt-1.5 text-xs text-[var(--color-primary)]" role="alert">
                   {displayLabel(fieldErrors.birthDate)}
@@ -340,7 +346,7 @@ export default function ProfileSetupFlow({ user, returnTo = '/report' }: { user:
               <IOSWheelTime
                 value={birthTime}
                 onChange={(value) => {
-                  draft.update('birthTime', value);
+                  draft.update('birthTime', value); setBirthOptions({ ...birthOptions, fold: null });
                   if (value) setFieldErrors((prev) => ({ ...prev, birthTime: undefined }));
                   trackFieldStart('birth_time');
                 }}
@@ -360,7 +366,7 @@ export default function ProfileSetupFlow({ user, returnTo = '/report' }: { user:
             <label htmlFor="birth-location" className="block text-xs font-medium text-[var(--color-text-secondary)] mb-3">
               {localizedText('ui_102a2d12a68faf')}<span className="text-[var(--color-primary)]">*</span>
             </label>
-              <BirthCity value={birthLocation} change={v => { draft.update('birthLocation', v); trackFieldStart('birth_location'); setFieldErrors(prev => ({...prev, birthLocation: undefined})); }} lunar={calendarType === '农历'}
+              <BirthCity value={birthLocation} change={v => { draft.update('birthLocation', v); trackFieldStart('birth_location'); setFieldErrors(prev => ({...prev, birthLocation: undefined})); }}
                 options={birthOptions} update={setBirthOptions} />
             {fieldErrors.birthLocation && (
               <p id="birth-location-error" className="mt-1.5 text-xs text-[var(--color-primary)]" role="alert">

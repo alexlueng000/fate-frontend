@@ -84,8 +84,8 @@ export default function PaipanResult({ chart, birth, onReport, compact = false, 
     </section>}
 
     <section className={styles.section} aria-label={localizedText('ui_208651ca38dc36')}><h2>{localizedText('ui_e8df058725699a')}</h2>
-      <p>{displayLabel(birth.gender)} · {displayLabel(birth.calendar === 'lunar' ? localizedText('ui_f74db49d3d4652') : localizedText('ui_a2f0d7d9b4e3cd'))} {displayLabel(birth.birthDate)} {displayLabel(birth.birthTime)} · {displayLabel(birth.birthplace)}</p>
-      <dl className={styles.facts}><div><dt>{localizedText('ui_bfc0fe0fc8cc37')}</dt><dd>{displayLabel(chart.time_correction_method === 'longitude_only' ? localizedText('ui_356fb5d03d1a31') : chart.time_correction_method === 'none' ? localizedText('ui_d5cf5e73ac9126') : localizedText('ui_4e8034a7a004c3'))}</dd></div><div><dt>{localizedText('ui_7f69b282596b1a')}</dt><dd>{displayLabel(chart.solar_date || localizedText('ui_756762e293f2aa'))}</dd></div></dl>
+      <p>{displayLabel(birth.gender)} · {displayLabel(birth.calendar === 'lunar' ? localizedText(chart.birth_context?.leap_month ? 'city_leap' : 'ui_f74db49d3d4652') : localizedText('ui_a2f0d7d9b4e3cd'))} {displayLabel(birth.birthDate)} {displayLabel(birth.birthTime)} · {displayLabel(birth.birthplace)}</p>
+      <dl className={styles.facts}><div><dt>{localizedText('ui_bfc0fe0fc8cc37')}</dt><dd>{displayLabel(chart.time_correction_method === 'apparent_solar' ? localizedText('city_true') : chart.time_correction_method === 'longitude_only' ? localizedText('ui_356fb5d03d1a31') : chart.time_correction_method === 'none' ? localizedText('ui_d5cf5e73ac9126') : localizedText('ui_4e8034a7a004c3'))}</dd></div><div><dt>{localizedText('ui_7f69b282596b1a')}</dt><dd>{displayLabel(chart.solar_date || localizedText('ui_756762e293f2aa'))}</dd></div></dl>
       {compact ? <details className={styles.correction}><summary>{localizedText('ui_004f0f60ca18f6')}</summary><TimeCorrectionNotice info={chart} /><p className={styles.muted}>{displayLabel(!chart.time_correction_method && '旧命盘未提供校正方式，不能据此确认已做真太阳时校正。')}</p></details> : <TimeCorrectionNotice info={chart} />}
     </section>
 

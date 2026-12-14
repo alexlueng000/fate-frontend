@@ -12,7 +12,7 @@ const source = ts.transpileModule(
 function setup(fetch, { mobile = false, reduced = false, fastTimeout = false } = {}) {
   const exports = {};
   const context = {
-    exports, fetch, AbortController, TextDecoder,
+    exports, require: require('./i18n.cjs'), fetch, AbortController, TextDecoder,
     console: { log() {} },
     localStorage: { getItem: () => null },
     window: { matchMedia: query => ({ matches: query.includes('reduced') ? reduced : mobile }) },

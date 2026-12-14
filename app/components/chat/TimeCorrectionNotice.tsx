@@ -24,8 +24,9 @@ export default function TimeCorrectionNotice({ info }: { info?: TimeCorrectionIn
       <p>{localizedText('city_zone')} {ctx.timezone} (UTC{duration(ctx.offset_seconds)})</p>
       <p>{localizedText('city_dst')} {duration(ctx.dst_seconds)}</p>
       <p>{localizedText('city_clock')} {ctx.local_time}</p>
+      {typeof ctx.equation_seconds === 'number' && <p>{localizedText('city_eot')} {duration(ctx.equation_seconds)}</p>}
       <p>{localizedText('city_delta')} {duration(ctx.correction_seconds)}</p>
-      <p>{localizedText(info.time_correction_method === 'none' ? 'city_clock' : 'city_mean')} {info.solar_date}</p>
+      <p>{localizedText(info.time_correction_method === 'none' ? 'city_clock' : info.time_correction_method === 'apparent_solar' ? 'city_true' : 'city_mean')} {info.solar_date}</p>
     </details>
   </aside>;
   if (!warnings.length && info.time_correction_method === 'longitude_only') {

@@ -9,7 +9,7 @@ import { historyApi, type ConversationDetailResp, type TaskContext } from '@/app
 import { trySSE, QuotaExhaustedError } from './sse';
 import type { Msg, Paipan } from './types';
 
-type Target = { body?: { guest_analysis_public_id?: string }; cid?: string };
+type Target = { body?: { guest_analysis_public_id?: string; standalone?: import("./standalone").StandaloneChart }; cid?: string };
 type Status = { state: 'idle' | 'pending' | 'retryable' | 'succeeded'; conversation_id?: string;
   source_hash?: string; message_id?: number; reply?: string; paipan?: Paipan; task_context?: TaskContext | null };
 type Phase = 'off' | 'checking' | 'pending' | 'retryable' | 'unknown' | 'generating' | 'complete';

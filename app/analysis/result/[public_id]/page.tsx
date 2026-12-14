@@ -177,7 +177,7 @@ export default function GuestAnalysisResultPage() {
           <h1 className={styles.headline}>{displayLabel(summary)}</h1>
           <div className={styles.info} aria-label={localizedText('ui_acd89936b08a3e')}>
             <span>{displayLabel(analysis.gender === 'male' ? localizedText('ui_4e79758a990062') : localizedText('ui_0ab4610b9257c2'))}</span>
-            <span>{displayLabel(analysis.calendar_type === 'lunar' ? localizedText('ui_f74db49d3d4652') : localizedText('ui_a2f0d7d9b4e3cd'))} {displayLabel(analysis.birth_date)} {displayLabel(analysis.birth_time.slice(0, 5))}</span>
+            <span>{displayLabel(analysis.calendar_type === 'lunar' ? localizedText(getMingpan(analysis)?.birth_context?.leap_month ? 'city_leap' : 'ui_f74db49d3d4652') : localizedText('ui_a2f0d7d9b4e3cd'))} {displayLabel(analysis.birth_date)} {displayLabel(analysis.birth_time.slice(0, 5))}</span>
             <span>{displayLabel(analysis.birth_location)}</span>
           </div>
         </header>

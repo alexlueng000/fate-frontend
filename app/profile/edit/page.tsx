@@ -1,4 +1,5 @@
 'use client';
+import LunarDateField from '@/app/components/LunarDateField';
 import BirthCity, { type BirthOptions } from '@/app/components/BirthCity';
 import { displayLabel } from '@/app/lib/i18n/display';
 
@@ -107,6 +108,7 @@ function EditProfileContent() {
         const chart = data.bazi_chart?.mingpan;
         const ctx = chart?.birth_context;
         if (ctx) setBirthOptions({city_id: ctx.city_id, fold: ctx.fold,
+          equation_of_time: chart.time_correction_method === 'apparent_solar',
           leap_month: ctx.leap_month, use_true_solar: chart.time_correction_method !== 'none'});
         setGender(data.gender === 'male' ? '男' : '女');
         setCalendarType(data.calendar_type === 'solar' ? '公历' : '农历');
@@ -259,7 +261,7 @@ function EditProfileContent() {
                 <div className={styles.radioGroup}>
                   {(['公历', '农历'] as const).map((value) => (
                     <label key={value} className={styles.radioLabel}>
-                      <UiChoiceInput type="radio" name="calendarType" value={value} checked={calendarType === value} onChange={() => setCalendarType(value)} />
+                      <UiChoiceInput type="radio" name="calendarType" value={value} checked={calendarType === value} onChange={() => { setCalendarType(value); setBirthDate(''); setBirthOptions({ ...birthOptions, leap_month: false, fold: null }); }} />
                       <span className={styles.radioMark} aria-hidden /><span>{displayText(value)}</span>
                     </label>
                   ))}
@@ -272,18 +274,23 @@ function EditProfileContent() {
               <div className={styles.dateTimeGrid}>
                 <div className={styles.fieldGroup}>
                   <label className={styles.fieldLabel}>{localizedText('ui_1c54caca8ead92')}</label>
-                  <PrettyDateField value={birthDate} onChange={(value) => { setBirthDate(value); if (value) setFieldErrors((current) => ({ ...current, birthDate: undefined })); }} placeholder={localizedText('ui_680c78ec60f463')} theme="panel" showPresets={false} helper="" />
+                  {calendarType === '农历' ? (
+                    <LunarDateField value={birthDate} leap={birthOptions.leap_month} onChange={(date, leap_month) => {
+                      setBirthDate(date); if (date) setFieldErrors(prev => ({...prev, birthDate: undefined}));
+                      setBirthOptions({ ...birthOptions, leap_month, fold: null });
+                    }} />
+                  ) : <PrettyDateField value={birthDate} onChange={(value) => { setBirthDate(value); setBirthOptions({ ...birthOptions, fold: null }); if (value) setFieldErrors((current) => ({ ...current, birthDate: undefined })); }} placeholder={localizedText('ui_680c78ec60f463')} theme="panel" showPresets={false} helper="" />}
                   {fieldErrors.birthDate && <p className={styles.fieldError} role="alert">{displayLabel(fieldErrors.birthDate)}</p>}
                 </div>
                 <div className={styles.fieldGroup}>
                   <label className={styles.fieldLabel}>{localizedText('ui_7fad9cf97e21a0')}</label>
-                  <IOSWheelTime value={birthTime} onChange={(value) => { setBirthTime(value); if (value) setFieldErrors((current) => ({ ...current, birthTime: undefined })); }} placeholder={localizedText('ui_3b8e6032ab48aa')} theme="panel" />
+                  <IOSWheelTime value={birthTime} onChange={(value) => { setBirthTime(value); setBirthOptions({ ...birthOptions, fold: null }); if (value) setFieldErrors((current) => ({ ...current, birthTime: undefined })); }} placeholder={localizedText('ui_3b8e6032ab48aa')} theme="panel" />
                   {fieldErrors.birthTime && <p className={styles.fieldError} role="alert">{displayLabel(fieldErrors.birthTime)}</p>}
                 </div>
               </div>
               <div className={styles.fieldGroup}>
                 <label htmlFor="birth-location" className={styles.fieldLabel}>{localizedText('ui_99df1814c8f0f5')}</label>
-              <BirthCity value={birthLocation} change={v => { setBirthLocation(v); setFieldErrors(prev => ({...prev, birthLocation: undefined})); }} lunar={calendarType === '农历'}
+              <BirthCity value={birthLocation} change={v => { setBirthLocation(v); setFieldErrors(prev => ({...prev, birthLocation: undefined})); }}
                 options={birthOptions} update={setBirthOptions} />
                 {fieldErrors.birthLocation && <p id="birth-location-error" className={styles.fieldError} role="alert">{displayLabel(fieldErrors.birthLocation)}</p>}
               </div>

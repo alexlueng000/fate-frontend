@@ -12,7 +12,7 @@ function load(relativePath, env = {}) {
   const { outputText } = ts.transpileModule(source, { compilerOptions: {
     target: ts.ScriptTarget.ES2017, module: ts.ModuleKind.CommonJS, jsx: ts.JsxEmit.ReactJSX,
   }});
-  const scope = { exports: {}, require, process: { env } };
+  const scope = { exports: {}, require: require('./i18n.cjs'), process: { env } };
   vm.runInNewContext(outputText, scope);
   return scope.exports;
 }

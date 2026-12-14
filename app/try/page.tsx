@@ -92,6 +92,7 @@ function TryPageContent() {
         birthplace,
         city_id: searchParams.get('city_id') || undefined,
         fold: searchParams.get('fold') === '0' ? 0 : searchParams.get('fold') === '1' ? 1 : undefined,
+        equation_of_time: searchParams.get('equation_of_time') === 'true',
         use_true_solar: searchParams.get('use_true_solar') !== 'false',
         leap_month: searchParams.get('leap_month') === 'true',
       });

@@ -16,11 +16,11 @@ test('cycles and structural relations retain boundaries and positions', () => {
 test('result page exposes accurate time, annual relations and JSON export', async ({ page }, info) => {
   const year = Number(new Intl.DateTimeFormat('en', { year: 'numeric', timeZone: 'Asia/Shanghai' }).format(new Date()));
   const chart = { four_pillars: { year: ['庚', '丑'], month: ['丙', '寅'], day: ['甲', '子'], hour: ['丁', '卯'] }, dayun: [{ start_year: year - 3, age: 20, pillar: ['己', '未'] }, { start_year: year + 7, age: 30, pillar: ['庚', '申'] }], time_correction_method: 'longitude_only', solar_date: '2000-01-01 11:55:00' };
-  await page.route('**/bazi/calc_paipan', route => route.fulfill({ json: { mingpan: chart } }));
+  await page.route('**/bazi/calc_paipan', route => route.fulfill({ json: { mingpan: chart, chart_digest: 'c'.repeat(64) } }));
   await page.goto(`${process.env.ELEMENT_TEST_BASE_URL || 'http://127.0.0.1:3010'}/paipan`);
   await page.locator('input[type=date]').fill('2000-01-01');
   await page.locator('input[type=time]').fill('12:00');
-  await page.getByPlaceholder('例如：广东阳春').fill('上海');
+  await page.locator('#birth-location').fill('上海');
   await page.getByRole('button', { name: '开始排盘' }).click();
   await expect(page.getByRole('region', { name: '命盘核心结论' })).toContainText('甲木');
   await expect(page.getByRole('region', { name: '出生与校正信息' })).toContainText('2000-01-01 11:55:00');
@@ -31,9 +31,9 @@ test('result page exposes accurate time, annual relations and JSON export', asyn
   await page.getByRole('button', { name: '导出排盘 JSON' }).click();
   expect((await download).suggestedFilename()).toBe('八字排盘.json');
   await page.getByText('修改出生信息 / 重新排盘', { exact: true }).click();
-  await page.getByPlaceholder('例如：广东阳春').fill('北京');
-  await expect(page.getByRole('region', { name: '出生与校正信息' })).toContainText('上海');
-  await page.getByText('修改出生信息 / 重新排盘', { exact: true }).click();
+  await page.locator('#birth-location').fill('北京');
+  await expect(page.getByRole('region', { name: '出生与校正信息' })).toHaveCount(0);
+  await expect(page.getByRole('button', { name: '导出排盘 JSON' })).toHaveCount(0);
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
-  await page.screenshot({ path: `test-results/paipan-${info.project.name}.png`, fullPage: true });
+  await page.screenshot({ path: info.outputPath('paipan.png'), fullPage: true });
 });

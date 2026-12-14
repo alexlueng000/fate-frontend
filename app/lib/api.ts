@@ -114,6 +114,7 @@ export type GuestAnalysisStartPayload = {
   fold?: 0 | 1 | null;
   leap_month?: boolean;
   use_true_solar?: boolean;
+  equation_of_time?: boolean;
   guest_session_id: string;
   display_name?: string | null;
   gender: 'male' | 'female';

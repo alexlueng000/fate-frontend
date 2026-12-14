@@ -22,7 +22,7 @@ function setup({ wechat = true, response = { url: 'https://open.weixin.qq.com/au
     compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2020 },
   }).outputText;
   const context = {
-    exports: {}, require: (name) => name === 'react' ? { useEffect: (fn) => effects.push(fn) } : api,
+    exports: {}, require: (name) => name === '@/app/lib/i18n' ? require('./i18n.cjs')(name) : name === 'react' ? { useEffect: (fn) => effects.push(fn) } : api,
     window, navigator: { userAgent: wechat ? 'MicroMessenger' : 'Chrome' },
     sessionStorage: { getItem: (key) => storage.get(key) || null, setItem: (key, value) => storage.set(key, value), removeItem: (key) => storage.delete(key) },
     document: { addEventListener: (name, fn) => listeners.set(name, fn), removeEventListener: (name) => listeners.delete(name) },
