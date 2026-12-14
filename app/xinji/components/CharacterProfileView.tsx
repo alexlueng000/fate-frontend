@@ -282,7 +282,7 @@ export default function CharacterProfileView({ onClose }: CharacterProfileViewPr
         <div className="relative h-2 bg-gradient-to-r from-transparent via-slate-400 to-transparent" />
       </div>
 
-      <style jsx>{displayLabel(`
+      <style jsx>{`
         @keyframes fadeIn {
           from {
             opacity: 0;
@@ -313,7 +313,7 @@ export default function CharacterProfileView({ onClose }: CharacterProfileViewPr
           animation: slideIn 0.4s ease-out forwards;
           opacity: 0;
         }
-      `)}</style>
+      `}</style>
     </UiModal>
   );
 }

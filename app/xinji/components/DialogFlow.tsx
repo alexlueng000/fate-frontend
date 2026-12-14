@@ -362,7 +362,7 @@ export default function DialogFlow({ onComplete, onCancel }: DialogFlowProps) {
         <div className="relative h-2 bg-gradient-to-r from-transparent via-slate-400 to-transparent" />
       </div>
 
-      <style jsx>{displayLabel(`
+      <style jsx>{`
         @keyframes fadeIn {
           from {
             opacity: 0;
@@ -377,7 +377,7 @@ export default function DialogFlow({ onComplete, onCancel }: DialogFlowProps) {
         .animate-fadeIn {
           animation: fadeIn 0.4s ease-out;
         }
-      `)}</style>
+      `}</style>
     </UiModal>
   );
 }

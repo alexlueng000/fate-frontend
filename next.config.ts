@@ -7,7 +7,7 @@ import type { NextConfig } from 'next';
 // - 开发环境（前后端分离）: http://<后端服务器IP>:8000
 // - 生产环境: https://api.fateinsight.site
 // 注意：localhost 指的是运行前端的服务器，不是用户的浏览器
-const API_DESTINATION = process.env.NEXT_PUBLIC_API_BASE || 'http://localhost:8000';
+const API_DESTINATION = process.env.INTERNAL_API_ORIGIN || 'http://localhost:8000';
 
 const localPreview = process.env.NODE_ENV === 'development' && process.env.NEXT_PUBLIC_LOCAL_PREVIEW === '1';
 

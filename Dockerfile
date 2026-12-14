@@ -35,6 +35,8 @@ ENV NEXT_TELEMETRY_DISABLED=1
 ENV NODE_ENV=production
 
 # Build the application
+ARG INTERNAL_API_ORIGIN=http://localhost:8000
+ENV INTERNAL_API_ORIGIN=${INTERNAL_API_ORIGIN}
 RUN npm run build
 
 # ============================================
