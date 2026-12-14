@@ -4,6 +4,7 @@ export type ProfileFields = {
   birthDate: string;
   birthTime: string;
   birthLocation: string;
+  birthOptions?: import('@/app/components/BirthCity').BirthOptions;
 };
 
 export const EMPTY_PROFILE: ProfileFields = {
@@ -29,6 +30,14 @@ export function parseProfileDraft(raw: string | null, now = Date.now()): Profile
     return {
       started: true,
       fields: {
+        ...(fields.birthOptions && typeof fields.birthOptions === 'object' ? {
+          birthOptions: {
+            city_id: Number.isSafeInteger(fields.birthOptions.city_id) ? fields.birthOptions.city_id : undefined,
+            fold: [0, 1].includes(fields.birthOptions.fold) ? fields.birthOptions.fold : null,
+            leap_month: fields.birthOptions.leap_month === true,
+            use_true_solar: fields.birthOptions.use_true_solar !== false,
+          },
+        } : {}),
         gender: fields.gender, calendarType: fields.calendarType,
         birthDate: fields.birthDate, birthTime: fields.birthTime, birthLocation: fields.birthLocation,
       },

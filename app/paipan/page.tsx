@@ -1,4 +1,5 @@
 'use client';
+import BirthCity, { type BirthOptions } from '@/app/components/BirthCity';
 import { displayLabel } from '@/app/lib/i18n/display';
 
 import { t as localizedText } from '@/app/lib/i18n';
@@ -21,6 +22,7 @@ export default function Page() {
 
   // 表单
   const [gender, setGender] = useState<Gender>('男');
+  const [birthOptions, setBirthOptions] = useState<BirthOptions>({});
   const [calendar, setCalendar] = useState<Calendar>('gregorian');
   const [birthDate, setBirthDate] = useState('');
   const [birthTime, setBirthTime] = useState('');
@@ -51,8 +53,8 @@ export default function Page() {
           calendar,
           birth_date: birthDate,
           birth_time: birthTime,
+          ...birthOptions, leap_month: calendar === 'lunar' && !!birthOptions.leap_month,
           birthplace,
-          use_true_solar: true,
         }),
       });
       if (!res.ok) {
@@ -146,14 +148,8 @@ export default function Page() {
 
             <div className="sm:col-span-2">
               <label className="text-sm text-stone-600">{localizedText('ui_eea91051e49b97')}</label>
-              <UiInput
-                type="text"
-                value={birthplace}
-                onChange={(e) => setBirthplace(e.target.value)}
-                placeholder={localizedText('ui_a6a0ccd320f9a7')}
-                className="mt-1 w-full rounded-xl border border-stone-300 px-3 py-2 text-sm
-                          text-[var(--color-text-primary)] bg-[var(--color-bg-elevated)] placeholder-stone-500"
-              />
+              <BirthCity value={birthplace} change={setBirthplace} lunar={calendar === 'lunar'}
+                options={birthOptions} update={setBirthOptions} />
             </div>
           </div>
           <div className="mt-6 flex justify-start">

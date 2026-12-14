@@ -22,6 +22,11 @@ export type Msg = {
 export type FourPillars = { year: string[]; month: string[]; day: string[]; hour: string[] };
 export type DayunItem = { age: number; start_year: number; pillar: string[] };
 export type TimeCorrectionInfo = {
+  solar_date?: string;
+  birth_context?: {
+    label: string; timezone: string; longitude: number; local_time: string;
+    offset_seconds: number; dst_seconds: number; correction_seconds: number;
+  };
   time_correction_method?: string;
   warnings?: string[];
   calculation_version?: string;

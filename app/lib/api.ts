@@ -110,6 +110,10 @@ export async function getMyQuotas(): Promise<MyQuotas> {
 }
 
 export type GuestAnalysisStartPayload = {
+  city_id?: number;
+  fold?: 0 | 1 | null;
+  leap_month?: boolean;
+  use_true_solar?: boolean;
   guest_session_id: string;
   display_name?: string | null;
   gender: 'male' | 'female';

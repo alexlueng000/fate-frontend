@@ -1,4 +1,6 @@
 'use client';
+import TimeCorrectionNotice from '@/app/components/chat/TimeCorrectionNotice';
+import type { TimeCorrectionInfo } from '@/app/lib/chat/types';
 import { displayLabel } from '@/app/lib/i18n/display';
 
 import { t as localizedText } from '@/app/lib/i18n';
@@ -7,13 +9,12 @@ import { Button as UiButton, Card as UiCard, Modal as UiModal } from '@/app/comp
 
 
 import { useEffect, useState, useRef, useCallback, Suspense } from 'react';
-import { useSearchParams, useRouter } from 'next/navigation';
+import { useSearchParams } from 'next/navigation';
 import Link from 'next/link';
 import {
   Sparkles,
   ArrowLeft,
   UserPlus,
-  MessageCircle,
   Info,
   ChevronRight,
 } from 'lucide-react';
@@ -35,7 +36,7 @@ interface DayunItem {
   pillar: string[];
 }
 
-interface Paipan {
+interface Paipan extends TimeCorrectionInfo {
   four_pillars: FourPillars;
   dayun: DayunItem[];
 }
@@ -56,7 +57,6 @@ const WUXING_MAP: Record<string, string> = {
 
 function TryPageContent() {
   const searchParams = useSearchParams();
-  const router = useRouter();
 
   const [paipan, setPaipan] = useState<Paipan | null>(null);
   const [aiContent, setAiContent] = useState('');
@@ -74,7 +74,7 @@ function TryPageContent() {
     const gender = searchParams.get('gender') || '男';
     const calendar = searchParams.get('calendar') || 'gregorian';
     const birthDate = searchParams.get('birth_date');
-    const birthTime = searchParams.get('birth_time');
+    const birthTime = searchParams.get('birth_time')?.slice(0, 5);
     const birthplace = searchParams.get('birthplace') || '';
 
     if (!birthDate || !birthTime) {
@@ -84,15 +84,19 @@ function TryPageContent() {
 
     try {
       // 1. Calculate Paipan
-      const paipanRes = await postJSON<{ mingpan: Paipan }>(api('/bazi/calc_paipan'), {
+      const paipanRes = await postJSON<{ mingpan: Paipan; error?: string }>(api('/bazi/calc_paipan'), {
         gender,
         calendar,
         birth_date: birthDate,
         birth_time: birthTime,
         birthplace,
-        birthplace_provided: !!birthplace.trim(),
+        city_id: searchParams.get('city_id') || undefined,
+        fold: searchParams.get('fold') === '0' ? 0 : searchParams.get('fold') === '1' ? 1 : undefined,
+        use_true_solar: searchParams.get('use_true_solar') !== 'false',
+        leap_month: searchParams.get('leap_month') === 'true',
       });
 
+      if (paipanRes?.error) throw new Error(paipanRes.error);
       if (!paipanRes?.mingpan) {
         throw new Error(localizedText('ui_f2d72cb517c859'));
       }
@@ -108,6 +112,7 @@ function TryPageContent() {
         {
           paipan: {
             gender,
+            solar_date: paipanRes.mingpan.solar_date,
             four_pillars: paipanRes.mingpan.four_pillars,
             dayun: paipanRes.mingpan.dayun,
           },
@@ -193,6 +198,7 @@ function TryPageContent() {
               <span className="w-1 h-5 bg-[var(--color-gold)] rounded-full flex-shrink-0" />
               {localizedText('ui_e96ea823dbd3ec')}</h2>
 
+            <TimeCorrectionNotice info={paipan} />
             {paipan ? (
               <div className="grid grid-cols-4 gap-1 sm:gap-4">
                 {(['year', 'month', 'day', 'hour'] as const).map((key, idx) => {

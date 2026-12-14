@@ -1,4 +1,5 @@
 'use client';
+import TimeCorrectionNotice from '@/app/components/chat/TimeCorrectionNotice';
 import { displayLabel } from '@/app/lib/i18n/display';
 
 import { t as localizedText } from '@/app/lib/i18n';
@@ -181,6 +182,7 @@ export default function GuestAnalysisResultPage() {
           </div>
         </header>
 
+        <TimeCorrectionNotice info={getMingpan(analysis)} />
         {fourPillars && <dl className={styles.pillars} aria-label={localizedText('ui_e96ea823dbd3ec')}>
           {[
             [localizedText('ui_a414cdfcb7ca1b'), fourPillars.year], [localizedText('ui_d52437338764c8'), fourPillars.month],

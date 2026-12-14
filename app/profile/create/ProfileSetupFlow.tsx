@@ -1,10 +1,11 @@
 'use client';
+import BirthCity, { type BirthOptions } from '@/app/components/BirthCity';
 import { displayLabel } from '@/app/lib/i18n/display';
 
 import { t as localizedText } from '@/app/lib/i18n';
 import { displayText } from '@/app/lib/i18n/display';
 
-import { Button as UiButton, ChoiceInput as UiChoiceInput, Input as UiInput } from '@/app/components/ui';
+import { Button as UiButton, ChoiceInput as UiChoiceInput } from '@/app/components/ui';
 
 
 import { useState, useRef, useEffect } from 'react';
@@ -17,7 +18,7 @@ import styles from '@/app/profile/create/onboarding.module.css';
 import { trackEvent } from '@/app/lib/analytics/track';
 import { PrettyDateField } from '@/app/components/Calender';
 import { IOSWheelTime } from '@/app/components/TimePicker';
-import { ArrowRight, CheckCircle2, MapPin, ShieldCheck } from 'lucide-react';
+import { ArrowRight, CheckCircle2, ShieldCheck } from 'lucide-react';
 
 type FieldName = 'birthDate' | 'birthTime' | 'birthLocation';
 
@@ -32,6 +33,8 @@ export default function ProfileSetupFlow({ user, returnTo = '/report' }: { user:
   const draft = useProfileDraft(user.id);
   const { gender, calendarType, birthDate, birthTime, birthLocation } = draft.fields;
   const [leaving, setLeaving] = useState(false);
+  const birthOptions = draft.fields.birthOptions ?? {};
+  const setBirthOptions = (value: BirthOptions) => draft.update('birthOptions', value);
   const [completed, setCompleted] = useState(false);
   const formHeading = useRef<HTMLHeadingElement>(null);
   const transitionTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -121,6 +124,7 @@ export default function ProfileSetupFlow({ user, returnTo = '/report' }: { user:
           calendar_type: calendarType === '公历' ? 'solar' : 'lunar',
           birth_date: birthDate,
           birth_time: birthTime,
+          ...birthOptions, leap_month: calendarType === '农历' && !!birthOptions.leap_month,
           birth_location: birthLocation,
         }),
       });
@@ -356,27 +360,8 @@ export default function ProfileSetupFlow({ user, returnTo = '/report' }: { user:
             <label htmlFor="birth-location" className="block text-xs font-medium text-[var(--color-text-secondary)] mb-3">
               {localizedText('ui_102a2d12a68faf')}<span className="text-[var(--color-primary)]">*</span>
             </label>
-            <div className="relative">
-              <MapPin className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-[var(--color-text-hint)]" />
-              <UiInput
-                id="birth-location"
-                type="text"
-                value={birthLocation}
-                onChange={(e) => {
-                  draft.update('birthLocation', e.target.value);
-                  if (e.target.value.trim()) setFieldErrors((prev) => ({ ...prev, birthLocation: undefined }));
-                  trackFieldStart('birth_location');
-                }}
-                placeholder={localizedText('ui_1399a8796d2bac')}
-                aria-invalid={Boolean(fieldErrors.birthLocation)}
-                aria-describedby={fieldErrors.birthLocation ? 'birth-location-error' : undefined}
-                className={`w-full pl-10 pr-4 py-3 rounded-[var(--radius-md)] border bg-[var(--color-bg-elevated)] text-[var(--color-text-primary)] placeholder:text-[var(--color-text-hint)] focus:border-[var(--color-primary)] focus:outline-none focus:ring-2 focus:ring-[var(--color-primary)]/24 transition-colors duration-200 ease-[cubic-bezier(0.16,1,0.3,1)] text-sm ${
-                  fieldErrors.birthLocation ? 'border-[var(--color-primary)]' : 'border-[var(--color-border)]'
-                }`}
-              />
-            </div>
-            <p className="mt-1.5 text-xs text-[var(--color-text-muted)]">
-              {localizedText('ui_774f9bb8e04989')}</p>
+              <BirthCity value={birthLocation} change={v => { draft.update('birthLocation', v); trackFieldStart('birth_location'); setFieldErrors(prev => ({...prev, birthLocation: undefined})); }} lunar={calendarType === '农历'}
+                options={birthOptions} update={setBirthOptions} />
             {fieldErrors.birthLocation && (
               <p id="birth-location-error" className="mt-1.5 text-xs text-[var(--color-primary)]" role="alert">
                 {displayLabel(fieldErrors.birthLocation)}

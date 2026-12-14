@@ -58,7 +58,7 @@ interface Profile {
   birth_date: string;
   birth_time: string;
   birth_location: string;
-  calendar?: string;
+  bazi_chart?: { mingpan?: import('@/app/lib/chat/types').Paipan };
 }
 
 interface FourPillarsData {
@@ -374,39 +374,15 @@ export default function PanelPage() {
     if (conversationId) saveConversation(conversationId, msgs);
   }, [conversationId, msgs]);
 
-  // Fetch four pillars after profile loads
+  // An existing conversation always takes precedence over the current profile.
   useEffect(() => {
-    if (!profile || savedChartRef.current) return;
-    let alive = true;
-    (async () => {
-      try {
-        const gender = profile.gender === 'male' || profile.gender === '男' ? '男' :
-                       profile.gender === 'female' || profile.gender === '女' ? '女' : profile.gender;
-        const birthTime = (profile.birth_time || '').slice(0, 5); // HH:MM
-        const res = await fetch(api('/bazi/calc_paipan'), {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          credentials: 'include',
-          body: JSON.stringify({
-            gender,
-            calendar: profile.calendar || 'gregorian',
-            birth_date: profile.birth_date,
-            birth_time: birthTime,
-            birthplace: profile.birth_location,
-            use_true_solar: true,
-          }),
-        });
-        if (!res.ok) return;
-        const data = await res.json();
-        const fp = data?.mingpan?.four_pillars;
-        if (alive && fp && !savedChartRef.current) {
-          setFourPillars(fp);
-          setTimeCorrection(data.mingpan);
-        }
-      } catch { /* ignore – header will keep showing skeleton */ }
-    })();
-    return () => { alive = false; };
-  }, [profile, conversationId]);
+    if (savedChartRef.current) return;
+    const chart = profile?.bazi_chart?.mingpan;
+    if (chart?.four_pillars) {
+      setFourPillars(chart.four_pillars);
+      setTimeCorrection(chart);
+    }
+  }, [profile, conversationId, savedChart]);
 
   const canSend = useMemo(
     () => !!conversationId && !!input.trim() && !loading && !booting && !turn.blocked && !turn.busy,

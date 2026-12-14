@@ -1,15 +1,16 @@
 'use client';
+import BirthCity, { type BirthOptions } from '@/app/components/BirthCity';
 import { displayLabel } from '@/app/lib/i18n/display';
 
 import { t as localizedText } from '@/app/lib/i18n';
 import { displayText } from '@/app/lib/i18n/display';
 
-import { Button as UiButton, ChoiceInput as UiChoiceInput, DialogSurface as UiDialogSurface, Input as UiInput } from '@/app/components/ui';
+import { Button as UiButton, ChoiceInput as UiChoiceInput, DialogSurface as UiDialogSurface } from '@/app/components/ui';
 
 
 import { Suspense, useEffect, useRef, useState } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
-import { ArrowLeft, MapPin, RefreshCw, ShieldAlert } from 'lucide-react';
+import { ArrowLeft, RefreshCw, ShieldAlert } from 'lucide-react';
 import { PrettyDateField } from '@/app/components/Calender';
 import { IOSWheelTime } from '@/app/components/TimePicker';
 import { api } from '@/app/lib/api';
@@ -63,6 +64,7 @@ function EditProfileContent() {
   const returnTo = searchParams.get('returnTo') || '/panel';
   const routeLoading = useRouteGuard(true, true);
   const [profile, setProfile] = useState<UserProfile | null>(null);
+  const [birthOptions, setBirthOptions] = useState<BirthOptions>({});
   const [fetching, setFetching] = useState(true);
   const [gender, setGender] = useState<'男' | '女'>('男');
   const [calendarType, setCalendarType] = useState<'公历' | '农历'>('公历');
@@ -102,6 +104,10 @@ function EditProfileContent() {
         if (!response.ok) throw new Error(localizedText('ui_b484215de250c9'));
         const data = await response.json();
         setProfile(data);
+        const chart = data.bazi_chart?.mingpan;
+        const ctx = chart?.birth_context;
+        if (ctx) setBirthOptions({city_id: ctx.city_id, fold: ctx.fold,
+          leap_month: ctx.leap_month, use_true_solar: chart.time_correction_method !== 'none'});
         setGender(data.gender === 'male' ? '男' : '女');
         setCalendarType(data.calendar_type === 'solar' ? '公历' : '农历');
         setBirthDate(data.birth_date);
@@ -143,6 +149,7 @@ function EditProfileContent() {
           calendar_type: calendarType === '公历' ? 'solar' : 'lunar',
           birth_date: birthDate,
           birth_time: birthTime,
+          ...birthOptions, leap_month: calendarType === '农历' && !!birthOptions.leap_month,
           birth_location: birthLocation,
         }),
       });
@@ -276,11 +283,8 @@ function EditProfileContent() {
               </div>
               <div className={styles.fieldGroup}>
                 <label htmlFor="birth-location" className={styles.fieldLabel}>{localizedText('ui_99df1814c8f0f5')}</label>
-                <div className={styles.locationField}>
-                  <MapPin aria-hidden />
-                  <UiInput id="birth-location" type="text" value={birthLocation} onChange={(event) => { setBirthLocation(event.target.value); if (event.target.value.trim()) setFieldErrors((current) => ({ ...current, birthLocation: undefined })); }} placeholder={localizedText('ui_ff1e30703a3931')} aria-invalid={Boolean(fieldErrors.birthLocation)} aria-describedby={fieldErrors.birthLocation ? 'birth-location-error' : 'birth-location-help'} />
-                </div>
-                <p id="birth-location-help" className={styles.fieldHelp}>{localizedText('ui_d3e204c9e7bc09')}</p>
+              <BirthCity value={birthLocation} change={v => { setBirthLocation(v); setFieldErrors(prev => ({...prev, birthLocation: undefined})); }} lunar={calendarType === '农历'}
+                options={birthOptions} update={setBirthOptions} />
                 {fieldErrors.birthLocation && <p id="birth-location-error" className={styles.fieldError} role="alert">{displayLabel(fieldErrors.birthLocation)}</p>}
               </div>
             </section>

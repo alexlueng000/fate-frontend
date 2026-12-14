@@ -1,4 +1,5 @@
 'use client';
+import BirthCity, { type BirthOptions } from '@/app/components/BirthCity';
 import { displayLabel } from '@/app/lib/i18n/display';
 
 import { t as localizedText } from '@/app/lib/i18n';
@@ -10,7 +11,7 @@ import Image from 'next/image';
 import styles from './BirthWelcome.module.css';
 import { FormEvent, useEffect, useMemo, useState } from 'react';
 import { useRouter } from 'next/navigation';
-import { ArrowRight, CalendarDays, Loader2, MapPin, ShieldCheck } from 'lucide-react';
+import { ArrowRight, CalendarDays, Loader2, ShieldCheck } from 'lucide-react';
 
 import { startGuestAnalysis } from '@/app/lib/api';
 import { trackEvent } from '@/app/lib/analytics/track';
@@ -23,6 +24,7 @@ type FieldErrors = Partial<Record<'birthDate' | 'birthTime' | 'birthLocation', s
 export default function GuestAnalysisStartPage() {
   const router = useRouter();
   const [displayName, setDisplayName] = useState('');
+  const [birthOptions, setBirthOptions] = useState<BirthOptions>({});
   const [gender, setGender] = useState<Gender>('female');
   const [calendarType, setCalendarType] = useState<CalendarType>('solar');
   const [birthDate, setBirthDate] = useState('');
@@ -71,8 +73,8 @@ export default function GuestAnalysisStartPage() {
         calendar_type: calendarType,
         birth_date: birthDate,
         birth_time: birthTime.length === 5 ? `${birthTime}:00` : birthTime,
+        ...birthOptions, leap_month: calendarType === 'lunar' && !!birthOptions.leap_month,
         birth_location: birthLocation.trim(),
-        timezone: 'Asia/Shanghai',
       });
 
       trackEvent('guest_analysis_created', {
@@ -235,21 +237,8 @@ export default function GuestAnalysisStartPage() {
             <div>
               <label htmlFor="birth-location" className="mb-2 block text-sm text-[var(--color-text-secondary)]">
                 {localizedText('ui_99df1814c8f0f5')}</label>
-              <div className="relative">
-                <MapPin className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[var(--color-text-hint)]" aria-hidden />
-                <UiInput
-                  id="birth-location"
-                  value={birthLocation}
-                  onChange={(event) => {
-                    setBirthLocation(event.target.value);
-                    setFieldErrors((prev) => ({ ...prev, birthLocation: undefined }));
-                  }}
-                  className="input pl-10"
-                  placeholder={localizedText('ui_6da5d3683ba75a')}
-                  maxLength={100}
-                  aria-invalid={Boolean(fieldErrors.birthLocation)}
-                />
-              </div>
+              <BirthCity value={birthLocation} change={v => { setBirthLocation(v); setFieldErrors(prev => ({...prev, birthLocation: undefined})); }} lunar={calendarType === 'lunar'}
+                options={birthOptions} update={setBirthOptions} />
               {fieldErrors.birthLocation && (
                 <p className="mt-2 text-sm text-[var(--color-primary)]" role="alert">
                   {displayLabel(fieldErrors.birthLocation)}
