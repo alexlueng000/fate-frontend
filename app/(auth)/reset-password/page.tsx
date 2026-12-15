@@ -34,7 +34,7 @@ function ResetPasswordContent() {
 
   const emailOk = useMemo(() => validateEmail(email), [email]);
   const codeOk = useMemo(() => /^\d{6}$/.test(code), [code]);
-  const pwOk = useMemo(() => password.length >= 8, [password]);
+  const pwOk = useMemo(() => Array.from(password).length >= 12 && Array.from(password).length <= 128, [password]);
   const confirmOk = useMemo(
     () => confirmPassword === password && confirmPassword.length > 0,
     [password, confirmPassword]
@@ -54,7 +54,7 @@ function ResetPasswordContent() {
       return;
     }
     if (!pwOk) {
-      setErr(localizedText('ui_a11a9358a81407'));
+      setErr(localizedText('auth_password_rule'));
       return;
     }
     if (!confirmOk) {
@@ -180,7 +180,7 @@ function ResetPasswordContent() {
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
                 type={showPw ? 'text' : 'password'}
-                placeholder={localizedText('ui_8d6b0ba8bd1da7')}
+                placeholder={localizedText('auth_password_rule')}
                 autoComplete="new-password"
               />
               <UiButton variant="icon"
@@ -193,7 +193,7 @@ function ResetPasswordContent() {
               </UiButton>
             </div>
             {password.length > 0 && !pwOk && (
-              <p className="mt-1 text-xs text-[var(--color-primary)]">{localizedText('ui_a11a9358a81407')}</p>
+              <p className="mt-1 text-xs text-[var(--color-primary)]">{localizedText('auth_password_rule')}</p>
             )}
           </div>
 

@@ -20,6 +20,7 @@ export type User = {
   nickname?: string | null;
   avatar_url?: string | null;
   email?: string | null;
+  phone?: string | null;
   is_admin?: boolean;
   has_profile?: boolean;
   profile_brief?: {
@@ -55,6 +56,11 @@ export function UserProvider({ children }: { children: ReactNode }): ReactElemen
 
   useEffect(() => {
     const onStorage = (e: StorageEvent) => {
+      if (e.key === 'auth_token' && !e.newValue) {
+        clearAllChatData();
+        setUserCache(null);
+        return;
+      }
       if (e.key === 'me' || e.key === 'auth_token') setUser(currentUser());
     };
     window.addEventListener('storage', onStorage);
@@ -81,37 +87,6 @@ export function setUserCache(u: User | null) {
     sessionStorage.removeItem('me');
   }
   setUserRef(u);
-}
-
-export async function loginWeb(payload: { email: string; password: string }) {
-  const resp = await fetch(api('/auth/web/login'), {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    credentials: 'include',
-    body: JSON.stringify(payload),
-  }).catch((err: unknown) => {
-    throw new Error(localizedFormat('ui_7b1b0438406c0e', { value0: (err as Error)?.message || localizedText('ui_35f58678fd6d6a') }));
-  });
-
-  if (!resp.ok) {
-    const text = await resp.text().catch(() => '');
-    // 尝试解析 JSON 格式的错误响应
-    let errorMsg = '服务器返回错误';
-    if (text) {
-      try {
-        const json = JSON.parse(text);
-        errorMsg = json.detail || json.message || errorMsg;
-      } catch {
-        errorMsg = text;
-      }
-    }
-    throw new Error(errorMsg);
-  }
-
-  const data = await resp.json().catch(() => null);
-  if (!data) throw new Error(localizedText('ui_10b489892d0a03'));
-
-  return data as LoginResp;
 }
 
 export async function sendPhoneCode(phone: string): Promise<void> {

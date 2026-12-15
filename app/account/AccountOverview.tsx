@@ -9,6 +9,7 @@ import { Button as UiButton } from '@/app/components/ui';
 import Link from 'next/link';
 import { ArrowLeft, ArrowUpRight, ChevronRight, FileText, History, Loader2, LogOut, MessageSquare, Settings } from 'lucide-react';
 import type { User } from '@/app/lib/auth';
+import { CloseAccount, UsernameEditor } from './AccountSettings';
 import styles from './account.module.css';
 
 export type AccountQuota = {
@@ -50,13 +51,13 @@ export default function AccountOverview({ user, quota, quotaLoading, quotaError,
       <section className={styles.overview} aria-label={localizedText('ui_522190d876d773')}>
         <div className={styles.profile}>
           <div className={styles.identity}>
-            <span className={styles.avatar} aria-hidden="true">{displayLabel(Array.from(name)[0].toUpperCase())}</span>
+            <span className={styles.avatar} aria-hidden="true">{Array.from(name)[0].toUpperCase()}</span>
             <div className={styles.identityText}>
-              <h2>{displayLabel(name)}</h2>
-              {user.nickname && user.nickname !== user.username && <p className={styles.username}>@{user.username}</p>}
+              <h2>{name}</h2>
               <p className={styles.role}>{displayLabel(user.is_admin ? localizedText('ui_aea56d3951f2f4') : localizedText('ui_38a396a53c7277'))}</p>
             </div>
           </div>
+          <UsernameEditor key={user.id} user={user} />
           <dl className={styles.details}>
             <div>
               <dt>{localizedText('ui_73075237fd0f05')}</dt>
@@ -131,6 +132,7 @@ export default function AccountOverview({ user, quota, quotaLoading, quotaError,
         </UiButton>
         {logoutError && <p className={styles.logoutError} role="alert">{displayLabel(logoutError)}</p>}
       </footer>
+      <CloseAccount key={user.id} user={user} />
     </div>
   );
 }
