@@ -34,7 +34,7 @@ function ResetPasswordContent() {
 
   const emailOk = useMemo(() => validateEmail(email), [email]);
   const codeOk = useMemo(() => /^\d{6}$/.test(code), [code]);
-  const pwOk = useMemo(() => Array.from(password).length >= 12 && Array.from(password).length <= 128, [password]);
+  const pwOk = useMemo(() => Array.from(password).length >= 8 && Array.from(password).length <= 128, [password]);
   const confirmOk = useMemo(
     () => confirmPassword === password && confirmPassword.length > 0,
     [password, confirmPassword]

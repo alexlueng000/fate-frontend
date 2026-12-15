@@ -1,12 +1,7 @@
 // next.config.ts
 import type { NextConfig } from 'next';
 
-// API 目标地址：
-// - 必须通过环境变量 NEXT_PUBLIC_API_BASE 配置
-// - 开发环境（前后端同机）: http://localhost:8000
-// - 开发环境（前后端分离）: http://<后端服务器IP>:8000
-// - 生产环境: https://api.fateinsight.site
-// 注意：localhost 指的是运行前端的服务器，不是用户的浏览器
+// Browser requests use /api. Set the internal FastAPI origin without /api at build time.
 const API_DESTINATION = process.env.INTERNAL_API_ORIGIN || 'http://localhost:8000';
 
 const localPreview = process.env.NODE_ENV === 'development' && process.env.NEXT_PUBLIC_LOCAL_PREVIEW === '1';

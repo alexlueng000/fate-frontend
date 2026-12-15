@@ -1,10 +1,10 @@
-import { t as localizedText } from '@/app/lib/i18n';
+import { SITE_URL, SITE_HOST } from '@/app/lib/site';
+import { formatMessage, t as localizedText } from '@/app/lib/i18n';
 import QRCode from 'qrcode';
 import type { Msg } from '@/app/lib/chat/types';
 import type { HexagramLine } from '@/app/lib/liuyao/api';
 import type { ShareImageSource, SharePrivacy } from './types';
 
-const SITE_URL = 'https://fateinsight.site';
 const CARD_WIDTH = 900;
 const H_PADDING = 64;
 const CONTENT_WIDTH = CARD_WIDTH - H_PADDING * 2;
@@ -241,7 +241,7 @@ export async function buildShareSvgDataUrl(source: ShareImageSource, privacy: Sh
       <line x1="${H_PADDING}" y1="${footerY}" x2="${CARD_WIDTH - H_PADDING}" y2="${footerY}" stroke="#E2D8CE"/>
       <image href="${qrDataUrl}" x="${CARD_WIDTH - H_PADDING - 124}" y="${footerY + 34}" width="124" height="124"/>
       ${textLine(H_PADDING, footerY + 74, '易凡文化', { size: 30, color: '#2A2522', weight: 600, family: 'Noto Serif SC, STSong, serif' })}
-      ${textLine(H_PADDING, footerY + 112, '扫码访问 fateinsight.site', { size: 22, color: '#7A7068' })}
+      ${textLine(H_PADDING, footerY + 112, formatMessage('share_scan_site', { domain: SITE_HOST }), { size: 22, color: '#7A7068' })}
       ${textLine(H_PADDING, footerY + 146, '内容仅作传统文化学习与个人思考参考', { size: 18, color: '#9B9087' })}
     </svg>
   `;

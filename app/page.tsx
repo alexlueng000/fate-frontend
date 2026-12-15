@@ -1,3 +1,4 @@
+import { SITE_URL } from '@/app/lib/site';
 import { displayLabel } from '@/app/lib/i18n/display';
 import { t, locale } from '@/app/lib/i18n';
 import type { Metadata } from 'next';
@@ -8,7 +9,6 @@ import AuthGate from '@/app/components/landing/AuthGate';
 import { PrimaryCta, SecondaryCta } from '@/app/components/landing/LandingCtas';
 import DailyReminderPreview from '@/app/components/landing/DailyReminderPreview';
 import styles from '@/app/components/landing/Homepage.module.css';
-const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL || "https://fateinsight.site";
 
 export const metadata: Metadata = {
   title: t('home_001'),

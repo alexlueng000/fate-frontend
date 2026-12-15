@@ -127,7 +127,6 @@ export default function PanelPage() {
   const [input, setInput] = useState('');
   const [reading, setReading] = useState<ReadingDraft | null>(null);
   const composer = useRef<HTMLDivElement>(null);
-  const fromReading = useRef(false);
   const [loading, setLoading] = useState(false);
   const [booting, setBooting] = useState(false);
   const [err, setErr] = useState<string | null>(null);
@@ -167,12 +166,8 @@ export default function PanelPage() {
     const params = new URLSearchParams(window.location.search);
     const context = readDailyContext(params);
     setDailyContext(context);
-    const draft = takeReadingDraft(params.get('reading'));
-    if (draft) {
-      fromReading.current = true;
-      setReading(draft);
-    }
-    const initialQuestion = draft?.text || params.get('q') || (context ? `今天的主题：${context.theme}。\n今日提醒：${context.reminder}\n想结合我的情况，聊聊这段提醒。` : '');
+    if (params.has('reading')) return;
+    const initialQuestion = params.get('q') || (context ? `今天的主题：${context.theme}。\n今日提醒：${context.reminder}\n想结合我的情况，聊聊这段提醒。` : '');
     if (initialQuestion) {
       setInput(initialQuestion);
       trackEvent('panel_prefill_question', {
@@ -301,6 +296,54 @@ export default function PanelPage() {
       const token = getAuthToken();
       if (!token) { router.replace(`/login?redirect=${encodeURIComponent(returnTo)}`); return; }
 
+      // Try restore existing session
+      const query = new URLSearchParams(window.location.search);
+      const requested = query.get('reading');
+      if (requested !== null && !/^bazi_conv_[1-9]\d*$/.test(requested)) {
+        setErr(localizedText('reading_unavailable'));
+        return;
+      }
+      const active = requested || getActiveConversationId() || sessionStorage.getItem('conversation_id');
+      const startingTask = !requested && query.get('auto') === '1';
+      if (active && !startingTask) {
+        try {
+          const detail = await historyApi.detail(Number(active.replace(/^(bazi_conv_|conv_)/, '')));
+          if (!alive) return;
+          if (requested && (detail.type !== 'bazi' || !detail.profile?.bazi_chart ||
+              requested !== 'bazi_conv_' + detail.id)) {
+            setErr(localizedText('reading_unavailable'));
+            return;
+          }
+          if (detail.type !== 'bazi') { clearActiveConversationId(); }
+          else {
+            applySavedContext(detail);
+            const introContent = await fetchBaziIntro();
+            if (!alive) return;
+            const rows = detail.messages.filter((message, index) => (message.role === 'user' || message.role === 'assistant')
+              && !(index === 0 && message.role === 'user' && message.content.startsWith('我的命盘信息如下')));
+            const restored: Msg[] = rows.length ? rows.map(restoreStoredMessage)
+              : [{ role: 'assistant', content: introContent, meta: { kind: 'intro' } }];
+            if (requested) {
+              const draft = takeReadingDraft(requested);
+              if (draft && !rows.length) {
+                setReading(draft);
+                setInput(draft.text);
+              }
+              sessionStorage.setItem('conversation_id', active);
+            }
+            setConversationId(active);
+            setMsgs(restored);
+            saveConversation(active, restored);
+            return;
+          }
+        } catch (failure) {
+          if (!alive) return;
+          if (requested) { setErr(localizedText('reading_unavailable')); return; }
+          if (failure instanceof ConversationUnavailableError && failure.status === 404) clearActiveConversationId();
+          else { setErr('暂时无法读取已保存的会话，请重新加载。'); return; }
+        }
+      }
+
       // Fetch profile
       try {
         const profileRes = await fetch(api('/profile/me'), {
@@ -313,35 +356,6 @@ export default function PanelPage() {
         if (alive) setProfile(profileData);
       } catch {
         // profile fetch failed, continue anyway
-      }
-
-      // Try restore existing session
-      const active = getActiveConversationId() || sessionStorage.getItem('conversation_id');
-      const query = new URLSearchParams(window.location.search);
-      const startingTask = query.get('auto') === '1' || fromReading.current;
-      if (active && !startingTask) {
-        try {
-          const detail = await historyApi.detail(Number(active.replace(/^(bazi_conv_|conv_)/, '')));
-          if (!alive) return;
-          if (detail.type !== 'bazi') { clearActiveConversationId(); }
-          else {
-            applySavedContext(detail);
-            const introContent = await fetchBaziIntro();
-            if (!alive) return;
-            const rows = detail.messages.filter((message, index) => (message.role === 'user' || message.role === 'assistant')
-              && !(index === 0 && message.role === 'user' && message.content.startsWith('我的命盘信息如下')));
-            const restored: Msg[] = rows.length ? rows.map(restoreStoredMessage)
-              : [{ role: 'assistant', content: introContent, meta: { kind: 'intro' } }];
-            setConversationId(active);
-            setMsgs(restored);
-            saveConversation(active, restored);
-            return;
-          }
-        } catch (failure) {
-          if (!alive) return;
-          if (failure instanceof ConversationUnavailableError && failure.status === 404) clearActiveConversationId();
-          else { setErr('暂时无法读取已保存的会话，请重新加载。'); return; }
-        }
       }
 
       // No session → call /chat/init to get conversation_id, show static intro
@@ -529,7 +543,7 @@ export default function PanelPage() {
       // Publish the new ID and its empty context together. While the intro is
       // loading, the persistence effect must not copy old messages to this ID.
       setConversationId(cid);
-      savedChartRef.current = null; setSavedChart(null); setProfileChanged(false);
+      // /chat/clear forks the same chart snapshot and only resets the messages.
       setTaskContext(null);
       setDailyContext(null);
       pendingAutoPromptRef.current = '';
@@ -538,7 +552,8 @@ export default function PanelPage() {
       setMsgs([introMsg]);
       saveConversation(cid, [introMsg]);
       sessionStorage.setItem('conversation_id', cid);
-      router.replace('/panel');
+      const isReading = new URLSearchParams(window.location.search).has('reading');
+      router.replace(isReading ? '/panel?reading=' + encodeURIComponent(cid) : '/panel');
     } catch (e: unknown) { setErr(e instanceof Error ? e.message : String(e)); }
     finally { streamingLockRef.current = false; setLoading(false); }
   };

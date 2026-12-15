@@ -103,6 +103,7 @@ export function QuotaBar({ type, refreshKey = 0, className = '', compact = false
   }
 
   const q = data[type];
+  if (!q) return null;
   const { label, symbol } = META[type];
   const unlimited = q.is_unlimited || q.total === -1;
   const empty = !unlimited && q.remaining <= 0;

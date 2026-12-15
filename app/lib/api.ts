@@ -157,7 +157,12 @@ export function startGuestAnalysis(payload: GuestAnalysisStartPayload): Promise<
 }
 
 export function getGuestAnalysis(publicId: string): Promise<GuestAnalysis> {
-  return getJSON<GuestAnalysis>(api(`/guest/analysis/${publicId}`));
+  return getJSON<GuestAnalysis>(api(`/guest/analysis/${publicId}`), { headers: authHeaders() });
+}
+
+export function initReadingChat(publicId: string) {
+  return postJSON<{ conversation_id: string }>(api('/chat/init/reading'),
+    { guest_analysis_public_id: publicId }, { headers: authHeaders() });
 }
 
 export function bindGuestAnalysis(publicId: string): Promise<{ ok: boolean; public_id: string; user_id: number }> {

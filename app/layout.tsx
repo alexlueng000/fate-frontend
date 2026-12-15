@@ -1,3 +1,4 @@
+import { SITE_URL } from '@/app/lib/site';
 import { t, locale, ogLocale } from '@/app/lib/i18n';
 import type { Metadata, Viewport } from 'next';
 import { Geist, Geist_Mono, Noto_Serif_TC } from 'next/font/google';
@@ -15,7 +16,6 @@ const notoSerifTC = Noto_Serif_TC({
   weight: ['400', '500', '600', '700'],
 });
 
-const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL || 'https://fateinsight.site';
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),

@@ -2,6 +2,7 @@ import { test, expect } from '@playwright/test';
 
 test.beforeEach(async ({ page }) => {
   await page.addInitScript(() => localStorage.setItem('disclaimer:accepted', 'true'));
+  await page.route('**/api/auth/web/config', route => route.fulfill({ json: { email_verification_required: true } }));
   await page.route('**/api/me', route => route.fulfill({ status: 401, json: {} }));
   await page.route('**/api/auth/web/google/config', route => route.fulfill({ json: { client_id: null } }));
 });
@@ -62,4 +63,23 @@ test('Google uses the server nonce and requests proof before linking', async ({ 
   await expect(page.locator('#email')).toHaveValue('person@example.com');
   await expect(page.locator('#verification')).toBeVisible();
   await expect(page.locator('#password')).toHaveCount(0);
+});
+
+test('local preview accepts eight characters and sends no verification request', async ({ page }) => {
+  await page.route('**/api/auth/web/config', route => route.fulfill({ json: { email_verification_required: false } }));
+  await page.route('**/api/auth/web/send-code', () => { throw new Error('unexpected email'); });
+  await page.route('**/api/auth/web/register', route => {
+    expect(route.request().postDataJSON()).toEqual({ email: 'preview@example.com', password: 'abc12345' });
+    return route.fulfill({ status: 409, json: { detail: 'account_conflict' } });
+  });
+  await page.goto('/register');
+  await page.locator('#email').fill('preview@example.com');
+  await page.locator('form input[type=checkbox]').check();
+  await expect(page.locator('#verification')).toHaveCount(0);
+  const submit = page.locator('form button[type=submit]');
+  await page.locator('#password').fill('abc1234');
+  await expect(submit).toBeDisabled();
+  await page.locator('#password').fill('abc12345');
+  await submit.click();
+  await expect(page.locator('form [role=alert]')).toBeVisible();
 });

@@ -16,10 +16,9 @@ import { ArrowRight, CheckCircle2, Loader2, RefreshCw } from 'lucide-react';
 
 import { ReadingSection, overviewSentence, readingText } from '../ReadingSection';
 import styles from '../ReadingResult.module.css';
-import { bindGuestAnalysis, getGuestAnalysis, type GuestAnalysis } from '@/app/lib/api';
+import { bindGuestAnalysis, getGuestAnalysis, initReadingChat, type GuestAnalysis } from '@/app/lib/api';
 import { trackEvent } from '@/app/lib/analytics/track';
 import { useUser } from '@/app/lib/auth';
-import { savePaipanLocal } from '@/app/lib/chat/storage';
 import type { Paipan } from '@/app/lib/chat/types';
 
 type AnalysisResult = {
@@ -137,13 +136,14 @@ export default function GuestAnalysisResultPage() {
       trackEvent('guest_analysis_bind_success', {
         payload: { public_id: analysis.public_id },
       });
-      const mingpan = getMingpan(analysis);
-      if (mingpan) savePaipanLocal(mingpan);
       const chapter = chapters.find(([key]) => key === section);
       const content = chapter && readingText(chapter[2]);
       if (chapter && content) {
         const intro = formatMessage('section_follow', { title: chapter[1] });
-        router.push(stageReadingDraft({ title: chapter[1], content, text: intro + '\n' + content + '\n' }));
+        const { conversation_id } = await initReadingChat(analysis.public_id);
+        const path = stageReadingDraft(conversation_id, { title: chapter[1], content, text: intro + '\n' + content + '\n' });
+        if (autoBindStartedRef.current) router.replace(path);
+        else router.push(path);
       } else {
         router.push('/dashboard');
       }

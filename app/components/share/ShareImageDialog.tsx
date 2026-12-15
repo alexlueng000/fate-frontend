@@ -1,7 +1,8 @@
 'use client';
 import { displayLabel } from '@/app/lib/i18n/display';
 
-import { t as localizedText } from '@/app/lib/i18n';
+import { SITE_HOST } from '@/app/lib/site';
+import { formatMessage, t as localizedText } from '@/app/lib/i18n';
 
 import { Button as UiButton, ChoiceInput as UiChoiceInput, Modal as UiModal } from '@/app/components/ui';
 
@@ -95,7 +96,7 @@ export function ShareImageDialog({ open, source, onClose }: ShareImageDialogProp
           <div>
             <h2 className="font-serif text-lg text-[color:var(--color-text-primary)]">{displayLabel(title)}</h2>
             <p className="mt-1 text-xs text-[color:var(--color-text-secondary)]">
-              {localizedText('ui_90d929f4b57cba')}</p>
+              {formatMessage('ui_90d929f4b57cba', { domain: SITE_HOST })}</p>
           </div>
           <UiButton variant="icon"
             type="button"

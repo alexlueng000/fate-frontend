@@ -45,9 +45,22 @@ export default function WebAuth({ register = false }: { register?: boolean }) {
   const action = register ? 'register' : 'login';
   const emailOk = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
   const length = Array.from(password).length;
-  const needsCode = register || verify;
+  const [requireCode, setRequireCode] = useState(true);
+  useEffect(() => {
+    if (!register) return;
+    const controller = new AbortController();
+    fetch(api('/auth/web/config'), { cache: 'no-store', signal: controller.signal })
+      .then(async response => {
+        if (!response.ok) return;
+        const config = await response.json();
+        if (!controller.signal.aborted) setRequireCode(config.email_verification_required !== false);
+      })
+      .catch(() => {}); // Keep verification enabled if the server cannot confirm preview mode.
+    return () => controller.abort();
+  }, [register]);
+  const needsCode = (register && requireCode) || verify;
   const valid = emailOk && (!needsCode || code.length === 6) &&
-    (google || (length >= (register ? 12 : 6) && length <= 128 && (!register || agreed)));
+    (google || (length >= (register ? 8 : 6) && length <= 128 && (!register || agreed)));
 
   useEffect(() => {
     if (!seconds) return;
@@ -139,6 +152,9 @@ export default function WebAuth({ register = false }: { register?: boolean }) {
       </button>
     </form>
     <div className={styles.footer}>
+      {!register && !verify && <Link className={styles.link}
+        href={{ pathname: '/login', query: { method: 'phone', ...(target ? { redirect: target } : {}) } }}>
+        {t('ui_352df91bd6570f')}</Link>}
       {verify ? <button className={styles.link} onClick={resetChallenge}>{t('auth_back')}</button>
         : <Link className={styles.link} href={(register ? '/login' : '/register') + suffix}>
           {t(register ? 'auth_to_login' : 'auth_to_register')}</Link>}

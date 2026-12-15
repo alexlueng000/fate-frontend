@@ -2,10 +2,9 @@
 export type ReadingDraft = { title: string; content: string; text: string };
 let pending: { key: string; draft: ReadingDraft; expires: number } | undefined;
 
-export function stageReadingDraft(draft: ReadingDraft) {
-  const key = crypto.randomUUID();
+export function stageReadingDraft(key: string, draft: ReadingDraft) {
   pending = { key, draft, expires: Date.now() + 60000 };
-  return '/panel?reading=' + key;
+  return '/panel?reading=' + encodeURIComponent(key);
 }
 
 export function takeReadingDraft(key: string | null) {
