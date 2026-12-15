@@ -1,4 +1,5 @@
 'use client';
+import { takeReadingDraft, type ReadingDraft } from '@/app/lib/chat/readingDraft';
 import { displayLabel } from '@/app/lib/i18n/display';
 
 import { t as localizedText, formatMessage as localizedFormat } from '@/app/lib/i18n';
@@ -124,6 +125,9 @@ export default function PanelPage() {
   const hasDiscussion = msgs.some(m => m.role === 'user' || (m.role === 'assistant' && m.meta?.kind !== 'intro'));
   const [dailyContext, setDailyContext] = useState<DailyChatContext | null>(null);
   const [input, setInput] = useState('');
+  const [reading, setReading] = useState<ReadingDraft | null>(null);
+  const composer = useRef<HTMLDivElement>(null);
+  const fromReading = useRef(false);
   const [loading, setLoading] = useState(false);
   const [booting, setBooting] = useState(false);
   const [err, setErr] = useState<string | null>(null);
@@ -163,7 +167,12 @@ export default function PanelPage() {
     const params = new URLSearchParams(window.location.search);
     const context = readDailyContext(params);
     setDailyContext(context);
-    const initialQuestion = params.get('q') || (context ? `今天的主题：${context.theme}。\n今日提醒：${context.reminder}\n想结合我的情况，聊聊这段提醒。` : '');
+    const draft = takeReadingDraft(params.get('reading'));
+    if (draft) {
+      fromReading.current = true;
+      setReading(draft);
+    }
+    const initialQuestion = draft?.text || params.get('q') || (context ? `今天的主题：${context.theme}。\n今日提醒：${context.reminder}\n想结合我的情况，聊聊这段提醒。` : '');
     if (initialQuestion) {
       setInput(initialQuestion);
       trackEvent('panel_prefill_question', {
@@ -308,7 +317,8 @@ export default function PanelPage() {
 
       // Try restore existing session
       const active = getActiveConversationId() || sessionStorage.getItem('conversation_id');
-      const startingTask = new URLSearchParams(window.location.search).get('auto') === '1';
+      const query = new URLSearchParams(window.location.search);
+      const startingTask = query.get('auto') === '1' || fromReading.current;
       if (active && !startingTask) {
         try {
           const detail = await historyApi.detail(Number(active.replace(/^(bazi_conv_|conv_)/, '')));
@@ -404,6 +414,7 @@ export default function PanelPage() {
     const content = input.trim();
     if (!content) return;
     setErr(null);
+    setReading(null);
     setInput('');
     setLoading(true);
     if (!firstMessageTrackedRef.current) {
@@ -452,7 +463,7 @@ export default function PanelPage() {
   }, [booting, conversationId, loading, taskContext, me?.id, turn.blocked, turn.busy]);
 
   const onKeyDown = (ev: React.KeyboardEvent<HTMLTextAreaElement>) => {
-    if (window.matchMedia('(max-width: 767px)').matches) return;
+    if (reading || ev.nativeEvent.isComposing || window.matchMedia('(max-width: 767px)').matches) return;
     if (ev.key === 'Enter' && !ev.shiftKey) { ev.preventDefault(); if (canSend) void send(); }
   };
 
@@ -523,6 +534,7 @@ export default function PanelPage() {
       setDailyContext(null);
       pendingAutoPromptRef.current = '';
       setInput('');
+      setReading(null);
       setMsgs([introMsg]);
       saveConversation(cid, [introMsg]);
       sessionStorage.setItem('conversation_id', cid);
@@ -663,13 +675,27 @@ export default function PanelPage() {
 
       {/* Messages — flex-1, MessageList owns the scroll */}
       <div className="relative flex min-h-0 flex-1">
-        {!hasDiscussion ? <div className="reading-welcome" ref={scrollRef}>
+        {reading && !hasDiscussion ? <div className="reading-welcome reading-return" ref={scrollRef}>
+          <article className="reading-welcome-inner">
+            <header>
+              <p>{localizedText('reading_origin')}</p>
+              <h2>{displayLabel(reading.title)}</h2>
+            </header>
+            <blockquote>{displayLabel(reading.content)}</blockquote>
+            <p>{localizedText('reading_hint')}</p>
+            <button type="button" disabled={booting || !conversationId} onClick={() => {
+              const field = composer.current?.querySelector('textarea');
+              field?.focus();
+              field?.setSelectionRange(field.value.length, field.value.length);
+            }}>{localizedText('reading_edit')} <span aria-hidden="true">↓</span></button>
+          </article>
+        </div> : !hasDiscussion ? <div className="reading-welcome" ref={scrollRef}>
           <div className="reading-welcome-inner">
             <p className="consult-eyebrow">{localizedText('ui_8df2fae8272393')}</p>
             <h2 className="font-serif text-3xl sm:text-4xl leading-snug">{localizedText('ui_d58a707d019bc3')}<br className="hidden md:block" />{localizedText('ui_4e284f5b95d7d5')}</h2>
             <p className="reading-welcome-copy">{localizedText('ui_717c6f9de3ffef')}</p>
             <Link href="/history" className="companion-history">{localizedText('ui_fb82ba44eee649')}<span aria-hidden="true">↗</span></Link>
-            <p className="mb-3 mt-7 text-xs text-[var(--color-text-muted)]">{localizedText('ui_40b23e6a528cab')}</p>
+            {quickButtons.length > 0 && <p className="mb-3 mt-7 text-xs text-[var(--color-text-muted)]">{localizedText('ui_40b23e6a528cab')}</p>}
             <div className="reading-topics">{quickButtons.slice(0, 3).map(button => <UiButton variant="plain" className="reading-pill" key={button.label} disabled={!canUseQuick} onClick={() => sendQuick(button.label, button.prompt)}>{displayLabel(/事业|工作|职业/.test(button.label) ? localizedText('ui_b7934aea923b2c') : /感情|婚|恋/.test(button.label) ? localizedText('ui_118fcd14e11a4b') : /财|钱/.test(button.label) ? localizedText('ui_721a989e754e48') : button.label)}</UiButton>)}</div>
           </div>
         </div> : <MessageList
@@ -711,14 +737,15 @@ export default function PanelPage() {
           <span>{displayLabel(dailyContext ? localizedText('ui_3354d56594c1fd') : localizedText('ui_ad4616a2267d1d'))}</span>
           <p>{displayLabel(dailyContext?.theme || [...msgs].reverse().find(message => message.role === 'user')?.content)}</p>
         </div>}
-        <div className="reading-composer">
+        {reading && input.trim() && <p className="reading-unsent">{localizedText('reading_unsent')}</p>}
+        <div ref={composer} className="reading-composer">
           <InputArea value={input} onChange={turn.onInputChange} onKeyDown={onKeyDown}
             canSend={canSend} sending={loading} disabled={booting || !conversationId || (turn.busy && !loading)}
             onSend={send} onRegenerate={regenerate}
             onStop={turn.stop}
             showRegenerate={false} showClear={false} allowEnterToSend={false} maxRows={4}
             placeholder={displayLabel(dailyContext ? localizedText('ui_c8700334020b07') : localizedText('ui_68b90a9814eeb0'))} />
-          <div className="reading-composer-meta"><span>{localizedText('ui_a566d1de95e107')}</span><span>{localizedText('ui_9223c3eef15ca9')}</span></div>
+          {!reading && <div className="reading-composer-meta"><span>{localizedText('ui_a566d1de95e107')}</span><span>{localizedText('ui_9223c3eef15ca9')}</span></div>}
         </div>
         <p className="companion-disclaimer mt-2 text-center text-[11px] text-[var(--color-text-muted)]">{localizedText('ui_884cf016e41a36')}</p>
       </footer>

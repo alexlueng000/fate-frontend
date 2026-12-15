@@ -1,0 +1,77 @@
+.page {
+  --color-primary:#a53825;
+  --color-primary-hover:#873322;
+  --color-bg:#fffaf1;
+  --color-bg-card:#fffdf8;
+  --color-text-secondary:#60574d;
+  --color-text-muted:#66594c;
+  --color-border:#ddcfb8;
+  --radius-md:4px;
+  --radius-lg:4px;
+  min-height:100%;
+  background:var(--color-bg);
+  color:var(--color-text-primary);
+}
+.content { max-width:996px; margin:auto; padding:32px 28px 56px; }
+.hero,.membershipHeader {
+  background:linear-gradient(90deg,#093e42fa,#124e50e8 50%,#18474636),url('/images/ink/lake-sun.webp') center 48% / cover;
+  padding:38px 36px;
+  margin-bottom:26px;
+  border-radius:4px;
+}
+.page .content header h1 { font:500 clamp(26px,4vw,36px)/1.45 var(--font-display); color:#fffaf0; }
+.page .content header p { margin-top:10px; font-size:15px; line-height:1.7; color:#ffe9b9; max-width:30em; text-wrap:balance; }
+.error { color:var(--color-primary); margin-bottom:20px; }
+.options { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:22px; }
+.plan { --accent:#115853; display:flex; flex-direction:column; background:#fffdf9; border:1px solid #c7d4c7; border-radius:4px; padding:24px; overflow-wrap:anywhere; }
+.plan:nth-child(even) { --accent:#9a3926; border-color:#dfc698; background:#fcf2dc; }
+.plan:only-child { grid-column:1/-1; }
+.plan h2 { color:var(--accent); font:500 24px/1.4 var(--font-display); }
+.price { margin-block:12px 18px; font-size:30px; line-height:1.4; font-variant-numeric:tabular-nums; }
+.price small { display:inline-block; margin-left:6px; font-size:13px; color:var(--color-text-secondary); }
+.plan dl { border-block:1px solid var(--color-border); padding-block:14px; margin-bottom:16px; }
+.plan dl > div { display:flex; justify-content:space-between; flex-wrap:wrap; gap:4px; font-size:15px; }
+.plan dl > div + div { margin-top:12px; }
+.plan dd { color:var(--accent); font-weight:600; }
+.description { text-wrap:balance; margin-bottom:18px; font-size:14px; line-height:1.7; color:var(--color-text-secondary); }
+.page .plan button { width:100%; min-height:46px; margin-top:auto; color:#fffaf0; background:var(--accent); border-radius:4px; }
+.page .plan button:hover { background:color-mix(in srgb,var(--accent) 85%,#182b2c); }
+.faq { margin-top:44px; border-top:1px solid var(--color-border); padding-top:28px; }
+.faq h2 { font:500 24px/1.5 var(--font-display); color:#105853; margin-bottom:22px; }
+.faq dd { font-family:inherit; color:var(--color-text-secondary); }
+.membershipHeader { display:flex; align-items:center; justify-content:space-between; gap:12px; margin-bottom:0; }
+.membershipHeader button { background:#fff9ec; color:#104f4b; flex-shrink:0; }
+.balances { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); background:#f8efda; margin-bottom:26px; }
+.balances > div { background:transparent; border:0; overflow-wrap:anywhere; }
+.balances > div + div { border-left:1px solid #dfcda8; }
+.balances > div p:nth-child(2),.content section h3 { color:#105853; }
+.content section article { display:flex; flex-direction:column; border-radius:4px; }
+.content section article > button { margin-top:auto; }
+.content section article > div > p { flex-shrink:0; }
+@media(max-width:700px) {
+  .content { padding:0 16px 36px; }
+  .hero,.membershipHeader { margin-inline:-16px; padding:26px 20px; border-radius:0; }
+  .hero { margin-bottom:18px; }
+  .page .content header p { font-size:14px; line-height:1.7; max-width:18em; }
+  .options { gap:10px; }
+  .plan { padding:16px 12px; }
+  .plan h2 { font-size:20px; }
+  .price { font-size:25px; }
+  .price small { margin-left:4px; }
+  .plan dl > div { font-size:14px; }
+  .faq { margin-top:28px; padding-top:18px; }
+  .faq dl { gap:20px; }
+  .membershipHeader { display:grid; grid-template-columns:1fr auto; padding:20px 16px; }
+  .membershipHeader > div { display:contents; }
+  .membershipHeader button { grid-column:2; grid-row:1; padding-inline:10px; font-size:13px; }
+  .page .membershipHeader > div p { grid-column:1/-1; margin:0; }
+  .balances { grid-template-columns:1fr 1fr; margin-inline:-16px; }
+  .balances > div:first-child { grid-column:1/-1; display:flex; gap:12px; align-items:center; flex-wrap:wrap; border-bottom:1px solid #dfcda8; }
+  .balances > div:first-child p { margin:0; }
+  .balances > div:nth-child(2) { border:0; }
+}
+@media(max-width:359px) {
+  .plan dl > div { display:block; }
+  .page .plan button { padding-inline:4px; }
+  .plan { padding:14px 10px; }
+}

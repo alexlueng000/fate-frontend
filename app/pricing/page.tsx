@@ -15,7 +15,7 @@ import { withPackageDisplay } from '@/app/lib/product-display';
 import { useEffect, useMemo, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import QRCode from 'qrcode';
-import { Check } from 'lucide-react';
+import styles from './Plans.module.css';
 import Footer from '@/app/components/Footer';
 import {
   getMembershipPlans,
@@ -114,29 +114,6 @@ export default function PricingPage() {
     return () => window.clearInterval(timer);
   }, [checkout]);
 
-  const plans = useMemo(
-    () =>
-      products.map((product, index) => {
-        const bazi = productGrant(product, 'chat');
-        const liuyao = productGrant(product, 'liuyao_chat');
-        return {
-          product,
-          name: product.name,
-          description:
-            product.description ||
-            (index === 0 ? localizedText('ui_f2e4f06fd2fcec') : localizedText('ui_ff3128a004e16f')),
-          popular: index === 1,
-          features: [
-            localizedFormat('ui_4bf9091f586cc0', { value0: bazi }),
-            localizedFormat('ui_68ab3a906ad296', { value0: liuyao }),
-            localizedText('ui_5cc8a8791db911'),
-            localizedText('ui_29536a06c44063'),
-          ],
-        };
-      }),
-    [products],
-  );
-
   async function buy(product: ProductDetail) {
     trackEvent('order_create_click', {
       payload: { product_id: product.id, product_code: product.code, amount_cents: product.price_cents },
@@ -169,113 +146,39 @@ export default function PricingPage() {
 
 
   return (
-    <div className="flex min-h-screen flex-col bg-[var(--color-bg)]">
-      <div className="mx-auto w-full max-w-6xl flex-1 px-5 pb-20 pt-24 sm:px-8 lg:px-10">
-        <header className="mx-auto mb-14 max-w-3xl text-center md:mb-20">
-          <p className="mb-5 font-sans text-xs uppercase tracking-[0.24em] text-[var(--color-text-muted)]">
-            {localizedText('ui_eebac734232c5e')}</p>
-          <h1 className="mb-5 font-serif text-[2rem] font-medium leading-[1.2] text-[var(--color-text-primary)] md:text-[2.75rem] md:leading-[1.15]">
-            {localizedText('ui_fb3e554cf41762')}</h1>
-          <p className="font-serif text-[1.0625rem] leading-[1.7] text-[var(--color-text-body)]">
-            {localizedText('ui_9e4779220d9d50')}</p>
-          <div className="mt-10 inline-flex items-center gap-8 text-sm text-[var(--color-text-secondary)]">
-            <span className="font-serif">{localizedText('ui_912da9f3862679')}</span>
-            <span className="h-4 w-px bg-[var(--color-border)]" aria-hidden />
-            <span className="font-serif">{localizedText('ui_58199a8d6bb069')}</span>
-          </div>
+    <div className={styles.page}>
+      <div className={styles.content}>
+        <header className={styles.hero}>
+          <h1>{localizedText('plans_title')}</h1>
+          <p>{localizedText('plans_hint')}</p>
         </header>
-
-        {error && (
-          <p className="mx-auto mb-6 max-w-5xl border border-[rgba(181,68,52,0.24)] bg-[var(--color-bg-card)] px-4 py-3 text-center text-sm text-[var(--color-primary)]">
-            {displayLabel(error)}
-          </p>
-        )}
-
-        <div className="mx-auto grid max-w-5xl grid-cols-1 gap-6 md:gap-8 lg:grid-cols-2">
-          {loading &&
-            [0, 1].map((item) => (
-              <div
-                key={item}
-                className="h-[460px] animate-pulse border border-[var(--color-border)] bg-[var(--color-bg-card)]"
-                style={{ borderRadius: 'var(--radius-lg)' }}
-              />
-            ))}
-
-          {plans.map(({ product, name, description, popular, features }) => (
-            <article
-              key={product.code}
-              className={`relative bg-[var(--color-bg-card)] p-8 transition-shadow duration-200 hover:shadow-[var(--shadow-md)] md:p-10 ${
-                popular
-                  ? 'border border-[var(--color-primary)]/40 shadow-[var(--shadow-sm)]'
-                  : 'border border-[var(--color-border)]'
-              }`}
-              style={{ borderRadius: 'var(--radius-lg)' }}
-            >
-              {popular && (
-                <div className="absolute -top-3 left-8">
-                  <span
-                    className="inline-flex bg-[var(--color-primary)] px-3 py-1 font-sans text-[11px] uppercase tracking-[0.16em] text-[var(--color-text-inverse)]"
-                    style={{ borderRadius: 'var(--radius-sm)' }}
-                  >
-                    {localizedText('ui_7c68acbe1c3633')}</span>
-                </div>
-              )}
-
-              <header className="mb-8 border-b border-[var(--color-border)] pb-6">
-                <h2 className="mb-2 font-serif text-2xl font-medium text-[var(--color-text-primary)]">
-                  {displayLabel(name)}
-                </h2>
-                <p className="font-serif text-[15px] leading-[1.6] text-[var(--color-text-secondary)]">
-                  {displayLabel(description)}
-                </p>
-              </header>
-
-              <div className="mb-8">
-                <div className="font-serif text-[2rem] font-medium leading-none text-[var(--color-text-primary)]">
-                  {displayLabel(formatPrice(product.price_cents))}
-                  <span className="ml-2 font-sans text-sm font-normal text-[var(--color-text-muted)]">{localizedText('ui_9d3815c744eb1a')}</span>
-                </div>
-                <p className="mt-3 font-sans text-[13px] text-[var(--color-text-muted)]">
-                  {localizedText('ui_b9117a39527445')}{displayLabel(product.name)}
-                </p>
-              </div>
-
-              <UiButton variant="plain"
-                type="button"
-                onClick={() => void buy(product)}
-                disabled={payingCode === product.code}
-                className={`mb-8 w-full px-6 py-[14px] font-sans text-[15px] font-medium transition-colors duration-200 ${
-                  popular
-                    ? 'bg-[var(--color-primary)] text-[var(--color-text-inverse)] hover:bg-[var(--color-primary-hover)]'
-                    : 'border border-[var(--color-border-strong)] text-[var(--color-text-primary)] hover:bg-[var(--color-bg-hover)]'
-                } disabled:cursor-wait disabled:opacity-60`}
-                style={{ borderRadius: 'var(--radius-md)' }}
-              >
-                {displayLabel(payingCode === product.code ? localizedText('ui_c4f6315badfc83') : localizedText('ui_3adfd6d5788892'))}
+        {error && <p role="alert" className={styles.error}>{displayLabel(error)}</p>}
+        {loading ? <p role="status">{localizedText('ui_54c6051ecc5107')}</p> :
+          !error && !products.length && <p role="status">{localizedText('plans_empty')}</p>}
+        <div className={styles.options}>
+          {products.map(product => (
+            <article key={product.code} className={styles.plan}>
+              <h2>{displayLabel(product.name)}</h2>
+              <p className={styles.price}>{formatPrice(product.price_cents)}
+                <small>{product.period === 'yearly' ? localizedText('plans_year') : localizedText('ui_9d3815c744eb1a')}</small>
+              </p>
+              <dl>
+                {(['chat','liuyao_chat'] as const).map(type =>
+                  <div key={type}>
+                    <dt>{localizedText(type === 'chat' ? 'plans_bazi' : 'plans_liuyao')}</dt>
+                    <dd>{productGrant(product, type)} {localizedText('ui_172fb7e67b9b09')}</dd>
+                  </div>)}
+              </dl>
+              {product.description && <p className={styles.description}>{displayLabel(product.description)}</p>}
+              <UiButton variant="plain" type="button" onClick={() => void buy(product)}
+                disabled={!!payingCode} aria-label={localizedFormat('ui_c483d3a63e11a6',{value0:product.name})}>
+                {localizedText(payingCode === product.code ? 'ui_c4f6315badfc83' : 'ui_3adfd6d5788892')}
               </UiButton>
-
-              <ul className="space-y-3">
-                {features.map((feature) => (
-                  <li
-                    key={feature}
-                    className="flex items-start font-serif text-[15px] leading-[1.6] text-[var(--color-text-body)]"
-                  >
-                    <Check
-                      className="mr-3 mt-[5px] h-4 w-4 flex-shrink-0 text-[var(--color-primary)]"
-                      strokeWidth={2}
-                      aria-hidden
-                    />
-                    <span>{displayLabel(feature)}</span>
-                  </li>
-                ))}
-              </ul>
             </article>
           ))}
         </div>
-
-        <section className="mx-auto mt-24 max-w-4xl border-t border-[var(--color-border)] pt-16 md:mt-28 md:pt-20">
-          <h2 className="mb-12 text-center font-serif text-[1.625rem] font-medium text-[var(--color-text-primary)] md:text-[1.875rem]">
-            {localizedText('ui_45a6d115fdfb29')}</h2>
+        <section className={styles.faq}>
+          <h2>{localizedText('ui_45a6d115fdfb29')}</h2>
           <dl className="grid gap-10 md:grid-cols-2 md:gap-x-12 md:gap-y-12">
             <div>
               <dt className="mb-3 font-serif text-[17px] font-medium text-[var(--color-text-primary)]">

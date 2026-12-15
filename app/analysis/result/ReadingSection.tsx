@@ -31,11 +31,11 @@ export function ReadingSection({ title, content, defaultOpen = false, children, 
   onDiscuss: () => void; busy: boolean;
 }) {
   return <details className={styles.section} open={defaultOpen}>
-    <summary><h2>{displayLabel(title)}</h2><span className={styles.toggle}><span>{localizedText('ui_266b6e66004c11')}</span><ChevronDown size={18} aria-hidden /></span></summary>
+    <summary><h2>{displayLabel(title)}</h2><span className={styles.toggle}><span className={styles.expand}>{localizedText('section_expand')}</span><span className={styles.collapse}>{localizedText('section_close')}</span><ChevronDown size={18} aria-hidden /></span></summary>
     <div className={styles.sectionBody}>
       {content ? <ReadingParagraphs content={content} /> : <p className={styles.muted}>{localizedText('ui_b90547017ada3a')}</p>}
       {children}
-      <button type="button" className={styles.discuss} onClick={onDiscuss} disabled={busy} aria-label={localizedFormat('ui_fcb558d5cd411f', { value0: title })}>{localizedText('ui_ad6990cf1a0feb')}<span aria-hidden>→</span></button>
+      {content && <button type="button" className={styles.discuss} onClick={onDiscuss} disabled={busy} aria-label={localizedFormat('ui_fcb558d5cd411f', { value0: title })}>{localizedText('ui_ad6990cf1a0feb')}<span aria-hidden>→</span></button>}
     </div>
   </details>;
 }

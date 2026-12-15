@@ -70,7 +70,42 @@
 }
 @media (prefers-reduced-motion: reduce) { .page *, .content * { animation: none !important; transition: none !important; } }
 
-.overview{border-radius:18px;box-shadow:var(--shadow-sm);background-color:var(--color-bg-elevated);background-image:var(--ink-card-art);background-position:right bottom;background-size:auto,360px auto;background-repeat:no-repeat}
-.heading{padding-bottom:24px;border-bottom:1px solid var(--color-border-subtle)}
-.avatar{background:#f6e5df;color:var(--color-primary);border:1px solid var(--color-border-accent)}
-.quota{background:rgba(246,237,225,.8)}
+.page {
+  --color-primary:#a53825;
+  --color-text-secondary:#61594e;
+  --color-border:#ddcfb8;
+  --radius-md:4px;
+  background:#fffaf1;
+}
+.heading { margin-bottom:20px; }
+.heading h1,.actions .sectionTitle { color:#124f4d; }
+.overview { border-radius:4px; }
+.profile { padding:0 24px 20px; }
+.identity {
+  margin:0 -24px 8px;
+  padding:24px;
+  color:#fffaf0;
+  background:linear-gradient(90deg,#093e42fa,#104c50ed 48%,#1648499c 78%),url('/images/ink/bamboo.webp') right 28% / cover;
+}
+.identity h2 { color:inherit; font:500 23px/1.45 var(--font-display); }
+.role { color:#ffe3a9; }
+.avatar { background:#f8efda; color:#94472a; border:1px solid #d6ae6d; }
+.details { margin-top:8px; }
+.quota { background:#f8efda; }
+.balance strong { color:#105b56; font-family:var(--font-display); }
+.lowQuota strong { color:var(--color-primary); }
+.meter { display:block; appearance:none; width:100%; height:5px; margin:12px 0; border:none; background:#e3d5b7; accent-color:#17665e; }
+.meter::-webkit-progress-bar { background:#e3d5b7; }
+.meter::-webkit-progress-value { background:#17665e; }
+.meter::-moz-progress-bar { background:#17665e; }
+.quotaFooter .purchase { border-radius:4px; background:var(--color-primary); color:#fffaf0; border:none; }
+.actions .sectionTitle { font:500 20px/1.5 var(--font-display); }
+.actionIcon { color:#166257; }
+.action:hover .actionTitle { color:var(--color-primary); }
+@media(max-width:639px) {
+  .content { padding:22px 18px 32px; }
+  .quota { padding:17px 20px; }
+  .quotaBody { margin-top:6px; }
+  .details > div { flex-direction:row; align-items:baseline; gap:14px; }
+  .details dt { flex-shrink:0; }
+}

@@ -12,11 +12,13 @@ export const DEFAULT_REMINDER: TodayReminder = {
 export function DailyCompanionCard({ reminder, loading }: { reminder: TodayReminder | null; loading: boolean }) {
   const data = reminder ?? DEFAULT_REMINDER;
   return <section aria-labelledby="daily-title" aria-busy={loading} className="rounded-3xl bg-[var(--color-bg-alt)] p-6 shadow-[0_12px_40px_#3D34290A] sm:p-10">
+    <header>
     <div className="flex flex-wrap items-center justify-between gap-3 text-sm text-[var(--color-text-secondary)]">
       <span>{displayLabel(loading ? localizedText('ui_6da73aeee38307') : reminder ? data.lunar_display || localizedText('ui_d2d43078a1d241') : localizedText('ui_3d0dd3940efc31'))}</span>
       <span>{localizedText('ui_1698b3a9701038')}</span>
     </div>
     <h2 id="daily-title" className="mt-7 font-serif text-2xl sm:text-3xl">{localizedText('ui_7016a102cceb5b')}</h2>
+    </header>
     <p className="mt-3 text-sm leading-7 text-[var(--color-text-secondary)]">{localizedText('ui_52d25a9e30ba94')}{displayLabel(data.title)}{localizedText('ui_c31e94700f264c')}</p>
     <div className="my-7 max-w-[65ch] whitespace-pre-line text-base leading-9 sm:text-lg">
       <p>{displayLabel(data.reminder)}</p><p className="mt-2">{displayLabel(data.closing_sentence)}</p>

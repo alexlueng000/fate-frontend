@@ -6,3 +6,40 @@
 .profile { flex-shrink:0; font-size:12px; line-height:1.8; color:var(--color-text-secondary); text-align:right; }
 .dashboard :is(a,button,input,summary):focus-visible { outline:2px solid var(--color-primary); outline-offset:4px; }
 @media(max-width:767px) { .dashboard { padding:28px 20px 40px; } .heading { flex-direction:column; gap:12px; margin-bottom:24px; } .profile { text-align:left; } }
+
+.dashboard {
+  --color-primary:#a53825;
+  --color-text-secondary:#62574b;
+  --color-border:#ddcfb8;
+  background:#fffaf1;
+}
+.heading { margin-bottom:20px; }
+.heading h1 { font-family:var(--font-display); color:#104f4b; }
+.eyebrow { color:var(--color-primary); }
+.profile summary { font-size:14px; color:#175953; }
+.content section[aria-labelledby="daily-title"] {
+  padding:0 clamp(18px,4vw,36px) 24px;
+  border:1px solid #d9c9ae;
+  background:#fffdf8;
+  border-radius:4px;
+  box-shadow:none;
+}
+.content section[aria-labelledby="daily-title"] > header {
+  margin-inline:calc(-1 * clamp(18px,4vw,36px));
+  padding:18px clamp(18px,4vw,36px) 24px;
+  --color-text-secondary:#ffebbd;
+  color:#ffebbd;
+  background:linear-gradient(90deg,#093e42f7,#104949b0),url('/images/ink/lake-sun.webp') center 52% / cover;
+}
+.content section[aria-labelledby="daily-title"] h2 { color:#fffaf1; margin:16px 0 0; font-family:var(--font-display); }
+.content section[aria-labelledby="daily-title"] > div:last-child span { background:#f8efda; color:#75481e; border-radius:3px; }
+.content section[aria-labelledby="next-steps-title"] { margin-top:26px; }
+.content section[aria-labelledby="next-steps-title"] h2 { color:#104f4b; font:500 21px/1.5 var(--font-display); }
+.content section[aria-labelledby="next-steps-title"] a:has(h3) { border-radius:4px; background:#f0f3e9; border-color:#d7dfcc; color:#164e49; }
+@media(max-width:767px) {
+  .dashboard { padding:22px 16px 36px; }
+  .heading { gap:4px; margin-bottom:10px; }
+  .heading h1 { font-size:26px; }
+  .eyebrow { margin-bottom:6px; }
+  .content section[aria-labelledby="daily-title"] > div:not(:last-child) { margin-block:16px; line-height:1.95; text-wrap:pretty; }
+}

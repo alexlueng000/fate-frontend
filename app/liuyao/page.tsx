@@ -534,10 +534,19 @@ export default function LiuyaoPage() {
     ? QUESTION_SCENARIOS.find((s) => s.id === selectedScenario)?.placeholder
     : localizedText('ui_aacbf8926e3a3b');
 
-  const handleScenarioClick = (scenarioId: string) => {
+  const [previewId, setPreviewId] = useState<string | null>(null);
+  const preview = QUESTION_SCENARIOS.find(item => item.id === previewId);
+  const emptyError = formError === localizedText('ui_3a7f5936ef0416');
+  const handleScenarioClick = (scenarioId: string, confirmed = false) => {
     const scenario = QUESTION_SCENARIOS.find((item) => item.id === scenarioId);
     if (!scenario) return;
+    if (!confirmed && question.trim() && question !== scenario.question) {
+      setPreviewId(scenarioId);
+      return;
+    }
+    setPreviewId(null);
     setSelectedScenario(scenarioId);
+    document.getElementById('liuyao-question')?.focus();
     setQuestion(scenario.question);
     setFormError(null);
     trackEvent('liuyao_scenario_select', {
@@ -548,12 +557,28 @@ export default function LiuyaoPage() {
     });
   };
 
+  const editQuestion = (event: React.ChangeEvent<HTMLTextAreaElement>) => {
+    setQuestion(event.target.value);
+    setSelectedScenario(null);
+    setPreviewId(null);
+    setFormError(null);
+  };
+  const questionFeedback = <>
+    {emptyError && <p role="alert" id="question-error" className={entryStyles.error}>{displayLabel(formError)}</p>}
+    {preview && <div className={entryStyles.preview}>
+      <p role="status">{displayLabel(preview.question)}</p>
+      <button type="button" onClick={() => setPreviewId(null)}>{localizedText('ask_keep')}</button>
+      <button type="button" onClick={() => handleScenarioClick(preview.id, true)}>{localizedText('ask_apply')}</button>
+    </div>}
+  </>;
+
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setFormError(null);
     const submitMethod = isLoggedIn ? method : 'time';
 
     if (!question.trim()) {
+      document.getElementById('liuyao-question')?.focus();
       setFormError(localizedText('ui_3a7f5936ef0416'));
       return;
     }
@@ -1132,7 +1157,7 @@ export default function LiuyaoPage() {
         )}
 
         {/* Header — quiet, one ornament line, no orbs/noise */}
-        <header className="liuyao-heading mb-8">
+        <header className={"liuyao-heading mb-8 " + (!isLoggedIn && !result ? entryStyles.heading : "")}>
           <h1
             className="font-serif text-[1.4rem] md:text-[2.25rem] leading-[1.25] tracking-[0.01em] text-[color:var(--color-text-primary)] font-medium"
           >
@@ -1143,7 +1168,7 @@ export default function LiuyaoPage() {
         </header>
 
         {/* Inline form error — accessible */}
-        {formError && (
+        {formError && !emptyError && (
           <div
             role="alert"
             aria-live="polite"
@@ -1164,64 +1189,23 @@ export default function LiuyaoPage() {
         {castingResult ? (
           <CastingCeremony question={castingResult.question} numbers={castingResult.numbers} />
         ) : !result ? (!isLoggedIn ? (
-          <div className="mx-auto max-w-4xl">
-            <section className="grid grid-cols-1 gap-8 md:grid-cols-[minmax(0,1fr)_360px] md:items-start">
-              <div className="pt-1 md:pt-8">
-                <p className="text-[12px] tracking-[0.24em] uppercase text-[color:var(--color-text-muted)]">
-                  {localizedText('ui_899ab5b68badf3')}</p>
-                <h2 className="mt-4 font-serif text-[1.75rem] md:text-[2.5rem] leading-[1.25] tracking-[0.01em] text-[color:var(--color-text-primary)] font-medium">
-                  {localizedText('ui_38ab87e647aa81')}</h2>
-                <p className="mt-5 max-w-[34rem] text-[16px] leading-[1.8] text-[color:var(--color-text-body)]">
-                  {localizedText('ui_5f88a02fe407f8')}</p>
-                <div className="mt-7 grid grid-cols-1 gap-3 sm:grid-cols-3">
-                  {[
-                    { title: localizedText('ui_dc47b7a1a30c77'), desc: localizedText('ui_99c631e2d10e3e') },
-                    { title: localizedText('ui_c29de649033cee'), desc: localizedText('ui_15caaa1004f813') },
-                    { title: localizedText('ui_7ac2870f38d8aa'), desc: localizedText('ui_dfd6c83f23405c') },
-                  ].map((item) => (
-                    <div
-                      key={item.title}
-                      className="border border-[color:var(--color-border)] bg-[color:var(--color-bg-elevated)] px-4 py-4 rounded-[24px]"
-                    >
-                      <h3 className="font-serif text-[15px] font-medium tracking-wide text-[color:var(--color-text-primary)]">
-                        {displayLabel(item.title)}
-                      </h3>
-                      <p className="mt-1 text-[12px] leading-5 text-[color:var(--color-text-secondary)]">
-                        {displayLabel(item.desc)}
-                      </p>
-                    </div>
-                  ))}
-                </div>
-              </div>
-
-              <form
-                onSubmit={handleSubmit}
-                className="border border-[color:var(--color-border)] bg-[color:var(--color-bg-elevated)] rounded-[24px] p-5 md:p-6 shadow-[var(--shadow-md)]"
-              >
-                <div>
-                  <label htmlFor="liuyao-question" className="block text-[13px] tracking-[0.08em] text-[color:var(--color-text-body)] font-semibold mb-2">
-                    {localizedText('ui_75756ecd5d5536')}</label>
-                  <p className="mb-3 text-sm text-[color:var(--color-text-secondary)]">{localizedText('ui_2e78c05fad3fad')}</p>
-                  <UiTextarea
-                    id="liuyao-question"
-                    value={question}
-                    onChange={(e) => setQuestion(e.target.value)}
-                    placeholder={displayLabel(currentPlaceholder)}
-                    className="w-full h-32 p-3 bg-[color:var(--color-bg)] border border-[color:var(--color-border)] rounded-2xl resize-none outline-none transition-[border-color,box-shadow] duration-200 focus:border-[color:var(--color-primary)] focus:shadow-[0_0_0_3px_var(--color-primary-glow)] text-[16px] leading-relaxed text-[color:var(--color-text-primary)] placeholder:text-[color:var(--color-text-hint)]"
-                  />
-                </div>
-
+          <div className={entryStyles.guest}>
+            <form onSubmit={handleSubmit}>
+              <label htmlFor="liuyao-question" className="sr-only">{localizedText('ui_75756ecd5d5536')}</label>
+              <UiTextarea id="liuyao-question" value={question} placeholder={displayLabel(currentPlaceholder)}
+                onChange={editQuestion} aria-invalid={emptyError} aria-describedby={emptyError ? 'question-error' : undefined} />
+              {questionFeedback}
                 <div className="mt-5">
                   <p className="block text-[13px] tracking-[0.08em] text-[color:var(--color-text-body)] font-semibold mb-3">
                     {localizedText('ui_b2806772c89856')}</p>
-                  <div className="flex flex-wrap gap-2">
+                  <div className={entryStyles.examples}>
                     {QUESTION_SCENARIOS.slice(0, 4).map((scenario) => (
                       <UiButton variant="plain"
                         key={scenario.id}
                         type="button"
-                        aria-pressed={selectedScenario === scenario.id}
+                        aria-pressed={(previewId ?? selectedScenario) === scenario.id}
                         onClick={() => handleScenarioClick(scenario.id)}
-                        className={toggleClass(selectedScenario === scenario.id, '!tracking-wider')}
+                        className={toggleClass((previewId ?? selectedScenario) === scenario.id, '!tracking-wider')}
                       >
                         {displayLabel(scenario.label)}
                       </UiButton>
@@ -1237,24 +1221,13 @@ export default function LiuyaoPage() {
                   <Send className="h-4 w-4" aria-hidden="true" />
                   {displayLabel(loading || booting ? localizedText('ui_927a9b2437ec8f') : localizedText('ui_a35bf3d0941627'))}
                 </UiButton>
-                <p className="mt-3 text-center text-xs leading-5 text-[color:var(--color-text-secondary)]">{localizedText('ui_630701872b2db1')}</p>
-
-                <a
-                  href={`/login?redirect=${encodeURIComponent('/liuyao')}`}
-                  className="btn btn-secondary mt-3 w-full"
-                  onClick={() => {
-                    trackEvent('liuyao_guest_login_click', {
-                      payload: liuyaoEventPayload({ target: '/login' }),
-                    });
-                  }}
-                >
-                  <LogIn className="h-4 w-4" aria-hidden="true" />
-                  {localizedText('ui_ecbcc5173bfa80')}</a>
-
-                <p className="mt-4 text-center text-[12px] leading-5 text-[color:var(--color-text-muted)]">
-                  {localizedText('ui_03019fbc412a20')}</p>
-              </form>
-            </section>
+              <p className={entryStyles.scope}>{localizedText('ui_03019fbc412a20')}</p>
+              <a href={`/login?redirect=${encodeURIComponent('/liuyao')}`} className={entryStyles.signIn}
+                onClick={() => trackEvent('liuyao_guest_login_click', { payload: liuyaoEventPayload({ target: '/login' }) })}>
+                <LogIn size={16} aria-hidden />{localizedText('ui_ecbcc5173bfa80')}
+              </a>
+              <p className={entryStyles.scope}>{localizedText('ui_630701872b2db1')}</p>
+            </form>
           </div>
         ) : (
           /* === Form === */
@@ -1273,10 +1246,11 @@ export default function LiuyaoPage() {
                   <UiTextarea
                     id="liuyao-question"
                     value={question}
-                    onChange={(e) => setQuestion(e.target.value)}
+                    onChange={editQuestion} aria-invalid={emptyError} aria-describedby={emptyError ? "question-error" : undefined}
                     placeholder={displayLabel(currentPlaceholder)}
                     className="w-full h-24 p-3 bg-[color:var(--color-bg-elevated)] border border-[color:var(--color-border)] rounded-2xl resize-none outline-none transition-[border-color,box-shadow] duration-200 focus:border-[color:var(--color-primary)] focus:shadow-[0_0_0_3px_var(--color-primary-glow)] text-[15px] leading-relaxed text-[color:var(--color-text-primary)] placeholder:text-[color:var(--color-text-hint)]"
                   />
+                  {questionFeedback}
                 </div>
 
                 {/* Scenario chips */}
@@ -1290,9 +1264,9 @@ export default function LiuyaoPage() {
                       <UiButton variant="plain"
                         key={scenario.id}
                         type="button"
-                        aria-pressed={selectedScenario === scenario.id}
+                        aria-pressed={(previewId ?? selectedScenario) === scenario.id}
                         onClick={() => handleScenarioClick(scenario.id)}
-                        className={toggleClass(selectedScenario === scenario.id, '!tracking-wider')}
+                        className={toggleClass((previewId ?? selectedScenario) === scenario.id, '!tracking-wider')}
                       >
                         {displayLabel(scenario.label)}
                       </UiButton>

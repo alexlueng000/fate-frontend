@@ -74,7 +74,7 @@ export default function HistoryList() {
       <div className={styles.container}>
         <Link href="/dashboard" className={styles.back}><ArrowLeft size={16} aria-hidden="true" />{localizedText('ui_b4ea48a4345d6f')}</Link>
         <header className={styles.heading}>
-          <div><p className={styles.eyebrow}>{localizedText('ui_daa1d2923828df')}</p><h1>{localizedText('ui_1bab1fbf3bb322')}</h1><p>{localizedText('ui_ccfdfe266fa1b1')}</p></div>
+          <div><h1>{localizedText('ui_1bab1fbf3bb322')}</h1></div>
           <Link className={styles.newLink} href={type === 'bazi' ? '/panel' : '/liuyao'}>{localizedText('ui_0080c17380e790')}<ArrowRight size={16} aria-hidden="true" /></Link>
         </header>
         <div className={styles.toolbar}>

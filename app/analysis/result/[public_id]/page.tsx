@@ -1,8 +1,10 @@
 'use client';
+import { getWuxing } from '@/app/components/WuXing';
 import TimeCorrectionNotice from '@/app/components/chat/TimeCorrectionNotice';
 import { displayLabel } from '@/app/lib/i18n/display';
 
-import { t as localizedText } from '@/app/lib/i18n';
+import { stageReadingDraft } from '@/app/lib/chat/readingDraft';
+import { formatMessage, t as localizedText } from '@/app/lib/i18n';
 
 import { Button as UiButton } from '@/app/components/ui';
 
@@ -99,10 +101,23 @@ export default function GuestAnalysisResultPage() {
   const fourPillars = analysis ? getFourPillars(analysis) : null;
   const suggestionItems = useMemo(() => suggestions(result.suggestions), [result.suggestions]);
   const continuePath = `/analysis/result/${publicId}?intent=bind_continue`;
-  const loginHref = `/login?redirect=${encodeURIComponent(continuePath)}`;
+
   const hasStructuredResult = analysis?.analysis_result && Object.keys(analysis.analysis_result).length > 0;
 
-  const bindAndContinue = useCallback(async () => {
+  const chapters = useMemo(() => {
+    const data = (analysis?.analysis_result ?? {}) as AnalysisResult;
+    return [
+      ['personality', localizedText('ui_718969463605cc'), data.personality],
+      ['current_phase', localizedText('ui_277fe4a6dab08f'), data.current_phase],
+      ['career', localizedText('ui_4ca0243969cb9c'), data.career],
+      ['relationship', localizedText('ui_ca1a90e6ada251'), data.relationship],
+      ['wealth', localizedText('ui_5f78f6b08b770b'), data.wealth],
+      ['overview', localizedText('ui_aba9b3b43773e8'), data.overview],
+      ['markdown', localizedText('ui_5eebf65c26ab07'), analysis?.analysis_markdown],
+    ] as const;
+  }, [analysis]);
+
+  const bindAndContinue = useCallback(async (section?: string) => {
     if (!analysis) return;
     setActionError(null);
     trackEvent('guest_analysis_continue_click', {
@@ -110,20 +125,28 @@ export default function GuestAnalysisResultPage() {
     });
 
     if (!user) {
-      router.push(loginHref);
+      const destination = section ? continuePath + '&section=' + encodeURIComponent(section) : continuePath;
+      router.push('/login?redirect=' + encodeURIComponent(destination));
       return;
     }
 
     setBinding(true);
     try {
-      await bindGuestAnalysis(analysis.public_id);
+      if (!bound) await bindGuestAnalysis(analysis.public_id);
       setBound(true);
       trackEvent('guest_analysis_bind_success', {
         payload: { public_id: analysis.public_id },
       });
       const mingpan = getMingpan(analysis);
       if (mingpan) savePaipanLocal(mingpan);
-      router.push('/dashboard');
+      const chapter = chapters.find(([key]) => key === section);
+      const content = chapter && readingText(chapter[2]);
+      if (chapter && content) {
+        const intro = formatMessage('section_follow', { title: chapter[1] });
+        router.push(stageReadingDraft({ title: chapter[1], content, text: intro + '\n' + content + '\n' }));
+      } else {
+        router.push('/dashboard');
+      }
     } catch (err) {
       const message = err instanceof Error ? err.message : localizedText('ui_386cb2011f6135');
       setActionError(message);
@@ -133,14 +156,14 @@ export default function GuestAnalysisResultPage() {
     } finally {
       setBinding(false);
     }
-  }, [analysis, loginHref, router, user]);
+  }, [analysis, bound, chapters, continuePath, router, user]);
 
   useEffect(() => {
-    if (!analysis || !user || bound || binding || autoBindStartedRef.current) return;
+    if (!analysis || !user || binding || autoBindStartedRef.current) return;
     const searchParams = new URLSearchParams(window.location.search);
     if (searchParams.get('intent') !== 'bind_continue') return;
     autoBindStartedRef.current = true;
-    void bindAndContinue();
+    void bindAndContinue(searchParams.get('section') || undefined);
   }, [analysis, bindAndContinue, binding, bound, user]);
 
   if (loading) {
@@ -170,11 +193,12 @@ export default function GuestAnalysisResultPage() {
   const overview = readingText(result.overview);
 
   return (
-    <main className={styles.page}>
+    <div className={styles.page}>
       <div className={styles.content}>
         <header className={styles.intro}>
           <p className={styles.eyebrow}>{localizedText('ui_bf16d91b0f614f')}</p>
-          <h1 className={styles.headline}>{displayLabel(summary)}</h1>
+          <h1 className={styles.headline}>{displayLabel(summary).split(/(?<=[，。！？；])/).map((phrase, i) =>
+            <span key={i} className="inline-block max-w-full">{phrase}</span>)}</h1>
           <div className={styles.info} aria-label={localizedText('ui_acd89936b08a3e')}>
             <span>{displayLabel(analysis.gender === 'male' ? localizedText('ui_4e79758a990062') : localizedText('ui_0ab4610b9257c2'))}</span>
             <span>{displayLabel(analysis.calendar_type === 'lunar' ? localizedText(getMingpan(analysis)?.birth_context?.leap_month ? 'city_leap' : 'ui_f74db49d3d4652') : localizedText('ui_a2f0d7d9b4e3cd'))} {displayLabel(analysis.birth_date)} {displayLabel(analysis.birth_time.slice(0, 5))}</span>
@@ -182,34 +206,37 @@ export default function GuestAnalysisResultPage() {
           </div>
         </header>
 
-        <TimeCorrectionNotice info={getMingpan(analysis)} />
         {fourPillars && <dl className={styles.pillars} aria-label={localizedText('ui_e96ea823dbd3ec')}>
           {[
             [localizedText('ui_a414cdfcb7ca1b'), fourPillars.year], [localizedText('ui_d52437338764c8'), fourPillars.month],
             [localizedText('ui_c8b5087177c36f'), fourPillars.day], [localizedText('ui_c46edd1dbd7f56'), fourPillars.hour],
           ].map(([label, pillar]) => <div key={label as string} className={styles.pillar}>
-            <dt>{displayLabel(label as string)}</dt><dd>{displayLabel((pillar as string[] | undefined)?.join('') || '-')}</dd>
+            <dt>{displayLabel(label as string)}</dt>
+            <dd>{Array.from((pillar as string[] | undefined)?.join('') || '—').map((char, index) =>
+              <span key={index} data-element={getWuxing(char)}>{displayLabel(char)}</span>)}</dd>
           </div>)}
         </dl>}
 
+        <TimeCorrectionNotice info={getMingpan(analysis)} />
         <div className={styles.sections}>
-          {hasStructuredResult ? <>
-            <ReadingSection title={localizedText('ui_718969463605cc')} content={readingText(result.personality)} defaultOpen onDiscuss={bindAndContinue} busy={binding} />
-            <ReadingSection title={localizedText('ui_277fe4a6dab08f')} content={readingText(result.current_phase)} defaultOpen onDiscuss={bindAndContinue} busy={binding}>
-              {suggestionItems.length > 0 && <ul className={styles.suggestions}>{suggestionItems.map((item, index) => <li key={index}>{displayLabel(item)}</li>)}</ul>}
-            </ReadingSection>
-            {[
-              [localizedText('ui_4ca0243969cb9c'), result.career], [localizedText('ui_ca1a90e6ada251'), result.relationship], [localizedText('ui_5f78f6b08b770b'), result.wealth],
-            ].map(([title, content]) => <ReadingSection key={title as string} title={displayLabel(title as string)} content={readingText(content)} onDiscuss={bindAndContinue} busy={binding} />)}
-            {overview && overview !== summary && <ReadingSection title={localizedText('ui_aba9b3b43773e8')} content={overview} onDiscuss={bindAndContinue} busy={binding} />}
-          </> : analysis.analysis_markdown ? <ReadingSection title={localizedText('ui_5eebf65c26ab07')} content={analysis.analysis_markdown} defaultOpen onDiscuss={bindAndContinue} busy={binding} /> : <p className={styles.muted}>{localizedText('ui_47ff94c6b3398d')}</p>}
+          {hasStructuredResult || analysis.analysis_markdown ? chapters.map(([key, title, value]) => {
+            if ((key === 'markdown') === Boolean(hasStructuredResult)) return null;
+            const content = readingText(value);
+            const showSuggestions = key === 'current_phase' && suggestionItems.length > 0;
+            if ((!content && !showSuggestions) || (key === 'overview' && overview === summary)) return null;
+            return <ReadingSection key={key} title={title} content={content}
+              defaultOpen={key === 'personality' || key === 'current_phase' || key === 'markdown'}
+              onDiscuss={() => void bindAndContinue(key)} busy={binding}>
+              {showSuggestions && <ul className={styles.suggestions}>{suggestionItems.map((item, index) => <li key={index}>{displayLabel(item)}</li>)}</ul>}
+            </ReadingSection>;
+          }) : <p className={styles.muted}>{localizedText('ui_47ff94c6b3398d')}</p>}
         </div>
 
         <section className={styles.action} aria-labelledby="continue-reading-title">
           <h2 id="continue-reading-title">{localizedText('ui_8aa137de943c63')}</h2>
           <p>{localizedText('ui_fe7868dc16d396')}</p>
           <div className={styles.buttons}>
-            <UiButton variant="primary" type="button" onClick={bindAndContinue} disabled={binding} className="btn btn-primary">
+            <UiButton variant="primary" type="button" onClick={() => void bindAndContinue()} disabled={binding} className="btn btn-primary">
               {binding ? <Loader2 className="h-4 w-4 animate-spin" aria-hidden /> : <ArrowRight className="h-4 w-4" aria-hidden />}
               {displayLabel(binding ? localizedText('ui_57cf30edbe255e') : user ? localizedText('ui_0f6c5c2bf930b0') : localizedText('ui_2a3b5cff5e29dc'))}
             </UiButton>
@@ -220,6 +247,6 @@ export default function GuestAnalysisResultPage() {
         </section>
         <p className={styles.limit}>{localizedText('ui_1de0395834b1ad')}</p>
       </div>
-    </main>
+    </div>
   );
 }

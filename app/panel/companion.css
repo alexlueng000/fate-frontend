@@ -67,3 +67,39 @@
   .companion-panel .reading-messages { padding:16px 12px!important; }
   .companion-shell[data-keyboard-open=true] .companion-context[open] p { max-height:15vh; }
 }
+
+/* Match the report palette without putting artwork behind the conversation. */
+.companion-panel.reading-workspace {
+  --color-primary:#a23825;
+  --color-primary-hover:#852d1e;
+  --color-text-secondary:#65584d;
+  --color-text-muted:#65584d;
+  --color-bg:#fffaf1;
+  --color-border:#d9ccb6;
+}
+.companion-panel .reading-header { background:#f8efda; border-bottom:1px solid #ddc596; }
+.companion-panel .reading-header h1,.companion-panel .reading-welcome h2 { color:#124f4d; font-family:var(--font-display); }
+.companion-panel .reading-tools .reading-pill,.companion-panel .reading-topics .reading-pill {
+  color:#145650; background:#edf3e9; border:1px solid #afc8bc; border-radius:4px;
+}
+.companion-panel .reading-topics { flex-wrap:wrap; }
+.companion-panel .reading-topics .reading-pill { white-space:normal; max-width:100%; }
+.companion-panel .reading-welcome { background:linear-gradient(#fffaf1 55%,#fffaf1ad),url('/images/ink/mountain-mist.webp') center bottom / cover; }
+.companion-panel .reading-welcome-inner { margin-inline:auto; }
+.companion-panel .reading-return { background:#fffaf1; }
+.companion-panel .reading-return article { padding:0 0 24px; }
+.reading-return article header {
+  padding:32px clamp(20px,5vw,40px);
+  background:linear-gradient(90deg,#093e42f7,#104e50da 42%,transparent 95%),url('/images/ink/lake-sun.webp') 76% 55% / cover;
+}
+.reading-return header p { font-size:13px; color:#ffdc9e; letter-spacing:.16em; }
+.companion-panel .reading-return header h2 { margin-top:8px; color:#fffaf0; max-width:70%; font-size:clamp(25px,4vw,34px); }
+.reading-return article > :is(blockquote,p,button) { margin-inline:clamp(20px,5vw,40px); }
+.reading-return blockquote { padding-block:24px; border-bottom:1px solid #d9c6a5; font-size:17px; line-height:1.95; white-space:pre-wrap; overflow-wrap:anywhere; }
+.reading-return article > p { margin-top:16px; color:var(--color-text-secondary); font-size:14px; line-height:1.8; }
+.reading-return article > button { min-height:44px; color:var(--color-primary); font-size:15px; }
+.reading-return article > button:disabled { opacity:.55; }
+.companion-panel .reading-composer { border-radius:4px; border-color:#b5aa99; box-shadow:none; }
+.companion-panel .reading-composer:focus-within { border-color:#146259; box-shadow:0 0 0 2px #14625922; }
+.reading-unsent { max-width:860px; margin:0 auto 6px; font-size:13px; color:#125550; }
+@media(max-height:540px) { .reading-unsent { display:none; } }

@@ -65,10 +65,21 @@
   .page *, .page *::before, .page *::after { animation: none !important; transition: none !important; }
 }
 
-/* Ink-paper sign-in panel shared by email, phone and recovery flows. */
-.panel { padding:32px;border:1px solid var(--color-border);border-radius:20px;background-color:var(--color-bg-elevated);background-image:linear-gradient(rgba(255,252,248,.94),rgba(255,252,248,.94)),url('/images/ink/plum-landscape.webp');background-position:right bottom;background-size:auto,320px auto;background-repeat:no-repeat;box-shadow:var(--shadow-md); }
-.heading { padding-bottom:20px;border-bottom:1px solid var(--color-border-subtle); }
-.brand { font-family:var(--font-display); }
-.primary,.sendButton,.input { border-radius:12px; }
-@media(min-width:640px){.panel{padding:40px;border-radius:20px}}
-@media(max-width:639px){.page{padding:28px 16px 40px}.panel{padding:28px 20px}.heading{margin-bottom:24px}.description{font-size:15px}}
+/* Keep the ink landscape outside the form's reading area. */
+:global(html[lang="zh-Hant"]) .page {
+  background:linear-gradient(180deg,var(--color-bg) 10%,transparent 95%),url('/images/companion/lake.png') center bottom / cover;
+}
+.panel { padding:36px 40px; background:var(--color-bg-elevated); border:1px solid var(--color-border); border-radius:4px; }
+.brand { font-family:var(--font-display); margin-bottom:12px; }
+.heading { margin-bottom:24px; }
+.form { gap:16px; }
+.primary,.sendButton,.input { border-radius:4px; }
+.footer { margin-top:20px; padding-top:8px; }
+.note input { accent-color:var(--color-primary); width:16px; height:16px; vertical-align:middle; }
+@media(max-width:639px){
+  :global(html[lang="zh-Hant"]) .page { background-size:auto,auto 240px; background-repeat:no-repeat; background-position:bottom; background-image:linear-gradient(var(--color-bg) calc(100% - 156px),transparent),url('/images/companion/lake.png'); }
+  .page { padding:32px clamp(20px,6vw,32px) 140px; }
+  .panel { padding:0; background:transparent; border:0; }
+  .description { font-size:15px; margin-top:8px; }
+  .input { height:48px; }
+}

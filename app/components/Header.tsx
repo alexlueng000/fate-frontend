@@ -35,10 +35,11 @@ type MobileNavLink = {
   icon?: LucideIcon;
 };
 
-export default function Header() {
+export default function Header({ clientReady }: { clientReady: boolean }) {
   const router = useRouter();
   const pathname = usePathname();
-  const { user: me } = useUser();
+  const { user } = useUser();
+  const me = clientReady ? user : null;
   const [menuOpen, setMenuOpen] = useState(false);
   const [mobileNavOpen, setMobileNavOpen] = useState(false);
   const menuRef = useRef<HTMLDivElement | null>(null);
@@ -128,6 +129,7 @@ export default function Header() {
                 height={48}
                 className="w-12 h-12 object-contain group-hover:scale-105 transition-transform duration-200 lg:hidden"
               />
+              <span aria-hidden="true" className="ink-wordmark lg:hidden">{t('shell_da69aa1b1d50')}</span>
               {/* Desktop logo */}
               <Image
                 src="/yifan_logo.png"
@@ -141,7 +143,7 @@ export default function Header() {
             {/* Desktop nav — only show on lg+ */}
             <nav className="hidden lg:flex items-center gap-6 xl:gap-8">
               {NAV_LINKS.map((l) => (
-                <Link key={l.href} href={l.href} className={navLinkClass}>
+                <Link key={l.href} href={l.href} aria-current={isActivePath(l.href) ? 'page' : undefined} className={navLinkClass}>
                   {displayLabel(l.label)}
                 </Link>
               ))}
@@ -278,10 +280,6 @@ export default function Header() {
           </div>
         </div>
 
-        {/* Bottom Accent Line */}
-        <div
-          className="absolute bottom-0 left-0 right-0 h-px bg-gradient-to-r from-transparent via-[var(--color-gold-dark)] to-transparent opacity-30"
-        />
       </header>
 
       {/* ── Mobile Nav Drawer ── */}

@@ -1,4 +1,5 @@
 'use client';
+import styles from '@/app/pricing/Plans.module.css';
 import { displayLabel } from '@/app/lib/i18n/display';
 
 import { t as localizedText, formatMessage as localizedFormat } from '@/app/lib/i18n';
@@ -202,17 +203,14 @@ export default function MembershipPage() {
 
 
   return (
-    <main className="min-h-screen bg-[var(--color-bg)] px-4 py-8 sm:px-6 lg:px-10">
-      <div className="mx-auto max-w-5xl">
-        <header className="mb-8 flex flex-col gap-5 border-b border-[var(--color-border)] pb-6 sm:flex-row sm:items-end sm:justify-between">
+    <div className={styles.page}>
+      <div className={styles.content}>
+        <header className={styles.membershipHeader}>
           <div>
-            <p className="mb-3 text-[13px] font-medium uppercase tracking-[0.16em] text-[var(--color-text-muted)]">
-              Packages
-            </p>
             <h1 className="font-serif text-[1.75rem] font-medium leading-tight text-[var(--color-text-primary)]">
               {localizedText('ui_36322ef47c0524')}</h1>
             <p className="mt-3 max-w-[62ch] text-[16px] leading-7 text-[var(--color-text-secondary)]">
-              {localizedText('ui_27907b6015a897')}</p>
+              {localizedText('plans_account')}</p>
           </div>
           <UiButton variant="plain"
             type="button"
@@ -235,29 +233,29 @@ export default function MembershipPage() {
           </p>
         )}
 
-        <section className="mb-8 grid gap-3 sm:grid-cols-3">
+        {isAuthed && <section className={styles.balances} aria-busy={loading}>
           <div className="border border-[var(--color-border)] bg-[var(--color-bg-card)] p-4">
             <p className="mb-2 text-[13px] text-[var(--color-text-muted)]">{localizedText('ui_a20045960db191')}</p>
             <p className="font-serif text-xl text-[var(--color-text-primary)]">
-              {displayLabel(membership?.active ? localizedFormat('ui_ad3e53803ca45d', { value0: currentPlan ? ` · ${currentPlan.name}` : '' }) : membership?.membership ? localizedText('ui_b9d8853e0ce7e6') : localizedText('ui_12ec1e1ee02e5f'))}
+              {displayLabel(loading && !membership ? localizedText('ui_54c6051ecc5107') : !membership && error ? '—' : membership?.active ? localizedFormat('ui_ad3e53803ca45d', { value0: currentPlan ? ` · ${currentPlan.name}` : '' }) : membership?.membership ? localizedText('ui_b9d8853e0ce7e6') : localizedText('ui_12ec1e1ee02e5f'))}
             </p>
-            <p className="mt-2 text-[13px] text-[var(--color-text-secondary)]">
+            {membership?.membership?.current_period_end && <p className="mt-2 text-[13px] text-[var(--color-text-secondary)]">
               {localizedText('ui_cd41276bc80fc7')}{displayLabel(formatDate(membership?.membership?.current_period_end))}
-            </p>
+            </p>}
           </div>
           <div className="border border-[var(--color-border)] bg-[var(--color-bg-card)] p-4">
             <p className="mb-2 text-[13px] text-[var(--color-text-muted)]">{localizedText('ui_716420630031ff')}</p>
             <p className="font-serif text-xl text-[var(--color-text-primary)]">{displayLabel(quotaText(quotas?.chat))}</p>
-            <p className="mt-2 text-[13px] text-[var(--color-text-secondary)]">{localizedText('ui_82a19372ffc01a')}</p>
+
           </div>
           <div className="border border-[var(--color-border)] bg-[var(--color-bg-card)] p-4">
             <p className="mb-2 text-[13px] text-[var(--color-text-muted)]">{localizedText('ui_8a2545a6ddd91c')}</p>
             <p className="font-serif text-xl text-[var(--color-text-primary)]">{displayLabel(quotaText(quotas?.liuyao_chat))}</p>
-            <p className="mt-2 text-[13px] text-[var(--color-text-secondary)]">{localizedText('ui_e1610587c55fe6')}</p>
-          </div>
-        </section>
 
-        {!isAuthed && (
+          </div>
+        </section>}
+
+        {!isAuthed && !loading && (
           <div className="mb-8 border border-[var(--color-border)] bg-[var(--color-bg-card)] p-5">
             <p className="text-[15px] leading-7 text-[var(--color-text-body)]">
               {localizedText('ui_b7770e3a1e55e7')}</p>
@@ -275,6 +273,7 @@ export default function MembershipPage() {
             <Crown size={20} className="text-[var(--color-primary)]" />
             <h2 className="font-serif text-xl font-medium text-[var(--color-text-primary)]">{localizedText('ui_c1cfa1340c62d3')}</h2>
           </div>
+          {!loading && !error && !plans.length && <p role="status">{localizedText('plans_empty')}</p>}
           <div className="grid gap-4 md:grid-cols-2">
             {loading && <div className="h-44 animate-pulse bg-[var(--color-bg-card)]" />}
             {plans.map((plan) => {
@@ -291,7 +290,7 @@ export default function MembershipPage() {
                   <ul className="mb-5 space-y-2 text-[14px] text-[var(--color-text-body)]">
                     <li className="flex gap-2"><Check size={16} className="mt-0.5 text-[var(--color-primary)]" />{grant.bazi} {localizedText('ui_c866ecde8e9c1e')}</li>
                     <li className="flex gap-2"><Check size={16} className="mt-0.5 text-[var(--color-primary)]" />{grant.liuyao} {localizedText('ui_19e35f86905bb1')}</li>
-                    <li className="flex gap-2"><Check size={16} className="mt-0.5 text-[var(--color-primary)]" />{localizedText('ui_e4b4d663ae1d71')}</li>
+                    <li className="flex gap-2"><Check size={16} className="mt-0.5 text-[var(--color-primary)]" />{localizedText(plan.period === 'yearly' ? 'plans_year' : 'ui_e4b4d663ae1d71')}</li>
                   </ul>
                   <UiButton variant="primary"
                     type="button"
@@ -314,10 +313,10 @@ export default function MembershipPage() {
           </div>
         </section>
 
-        <section>
+        {topups.length > 0 && <section>
           <div className="mb-4 flex items-center gap-2">
             <PackagePlus size={20} className="text-[var(--color-primary)]" />
-            <h2 className="font-serif text-xl font-medium text-[var(--color-text-primary)]">{localizedText('ui_a4a2b0ea9a1f47')}</h2>
+            <h2 className="font-serif text-xl font-medium text-[var(--color-text-primary)]">{localizedText('plans_more')}</h2>
           </div>
           <div className="grid gap-4 md:grid-cols-2">
             {topups.map((product) => {
@@ -348,7 +347,7 @@ export default function MembershipPage() {
               );
             })}
           </div>
-        </section>
+        </section>}
 
       </div>
 
@@ -367,6 +366,6 @@ export default function MembershipPage() {
             actionLabel: localizedText('ui_c0b3fbff51ccc4'),
           } : undefined} />
       )}
-    </main>
+    </div>
   );
 }

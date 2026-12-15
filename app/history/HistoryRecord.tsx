@@ -106,7 +106,7 @@ export default function HistoryRecord({ item, type, onContinue, onChange, onDele
           <UiButton variant="plain" type="button" className={styles.textButton} onClick={() => setEditing(false)} disabled={busy}>{localizedText('ui_2cd0f3be8738a8')}</UiButton>
         </form>
       ) : <h2>{displayLabel(item.title)}</h2>}
-      <p className={styles.preview}>{displayLabel(digest?.question || item.hexagram?.question || localizedText('ui_77fa361115a966'))}</p>
+      <p className={styles.preview}>{displayLabel(digest?.question || item.hexagram?.question || digest?.summary || item.last_assistant_preview || item.last_user_message || localizedText('ui_77fa361115a966'))}</p>
       <div className={styles.actions}>
         {item.report_source_message_id && <Link className={styles.continue} href={`/reports/${item.id}`}>{localizedText('ui_a08bfa0c50e289')}<ArrowRight size={16} aria-hidden="true" /></Link>}
         <ReadingLink conversationId={item.id} />

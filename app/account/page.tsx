@@ -12,6 +12,8 @@ import styles from './account.module.css';
 export default function AccountPage() {
   const router = useRouter();
   const { user: me, setUser } = useUser();
+  const [ready, setReady] = useState(false);
+  useEffect(() => { setReady(true); }, []);
   const [quota, setQuota] = useState<AccountQuota | null>(null);
   const [quotaLoading, setQuotaLoading] = useState(true);
   const [quotaError, setQuotaError] = useState('');
@@ -71,7 +73,7 @@ export default function AccountPage() {
 
   return (
     <div className={styles.page}>
-      {me ? (
+      {ready && me ? (
         <AccountOverview
           user={me} quota={quota} quotaLoading={quotaLoading} quotaError={quotaError}
           loggingOut={loggingOut} logoutError={logoutError}

@@ -65,9 +65,34 @@
 .dialog .danger { background: var(--color-primary); color: var(--color-text-inverse); border-color: var(--color-primary); }
 @media (max-width: 700px) { .container { padding: 16px 20px 32px; } .back { margin-bottom: 20px; } .heading { display: block; margin-bottom: 20px; } .heading h1 { font-size: 28px; } .newLink { margin-top: 12px; } .toolbar { flex-direction: column; gap: 12px; align-items: stretch; } .search { max-width: none; } .search input { font-size: 16px; } .tabs button { flex: 1; } .record { padding: 20px 16px; } .record h2 { font-size: 18px; } .actions { gap: 10px; } .stale { align-items: flex-start; flex-direction: column; gap: 0; } .meta { font-size: 12px; } .rename { flex-wrap: wrap; } .rename input { flex-basis: 100%; } .digest p { font-size: 16px; } }
 
-.record,.empty{border-radius:16px;background-color:var(--color-bg-elevated);background-image:var(--ink-card-art);background-position:right bottom;background-size:auto,320px auto;background-repeat:no-repeat;box-shadow:var(--shadow-sm)}
-.record h2{font-family:var(--font-display)}
-.heading{padding-bottom:24px;border-bottom:1px solid var(--color-border-subtle)}
-.tabs{padding:4px;border:1px solid var(--color-border);border-radius:999px;background:rgba(255,252,248,.9)}
-.tabs button{border:0;border-radius:999px}
-.tabs button[aria-pressed=true]{background:#f6e5df;color:var(--color-primary)}
+.page {
+  --color-primary:#a43825;
+  --color-text-secondary:#63574b;
+  --color-border:#daccb7;
+  --radius-md:4px;
+  background:linear-gradient(90deg,#fffaf1 12%,#fffaf177),url('/images/ink/cloud-landscape.webp') right top / auto 222px no-repeat,#fffaf1;
+}
+.back { margin:0 0 8px; }
+.heading { display:flex; align-items:center; flex-wrap:wrap; gap:4px 16px; margin-bottom:20px; }
+.heading h1 { margin:0; color:#104f4a; }
+.heading .newLink { margin:0; border:0; }
+.tabs { padding:3px; background:#ede6d6; border-radius:4px; }
+.tabs button { border:0; border-radius:3px; }
+.tabs button[aria-pressed=true] { background:#145953; color:#fffaf1; }
+.search { background:#fffdf9; }
+.search input::placeholder { color:#766c61; }
+.records { gap:0; border-top:1px solid var(--color-border); }
+.record { padding:22px 0 14px; background:transparent; border:0; border-bottom:1px solid var(--color-border); border-radius:0; }
+.record h2 { color:#124f4d; font:500 21px/1.5 var(--font-display); }
+.meta > span { color:#795116; }
+.meta { margin-bottom:6px; }
+.actions { margin-top:8px; flex-wrap:wrap; }
+.empty { border-radius:4px; background:linear-gradient(#fffaf1de,#fffaf1a6),url('/images/ink/mountain-mist.webp') center / cover; }
+@media(max-width:700px) {
+  .heading h1 { font-size:clamp(22px,6.5vw,28px); }
+  .heading { margin-bottom:14px; }
+  .container { padding:8px 16px 28px; }
+  .toolbar { gap:10px; padding-bottom:12px; }
+  .tabs button { min-height:44px; }
+  .listInfo { min-height:54px; }
+}

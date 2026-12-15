@@ -13,7 +13,8 @@ export type BirthOptions = {
   equation_of_time?: boolean;
 };
 
-export default function BirthCity({ value, change, options, update }: {
+export default function BirthCity({ value, change, options, update, compact = false }: {
+  compact?: boolean;
   value: string;
   change: (value: string) => void;
   options: BirthOptions;
@@ -27,6 +28,7 @@ export default function BirthCity({ value, change, options, update }: {
   const [status, setStatus] = useState<'loading' | 'ready' | 'failed'>('loading');
   const [retry, setRetry] = useState(0);
   const [active, setActive] = useState(-1);
+  const [selectedCity, setSelectedCity] = useState<City>();
   const query = options.city_id ? '' : value.trim();
   const mode = options.use_true_solar === false ? 'clock' : options.equation_of_time ? 'true' : 'mean';
 
@@ -73,6 +75,7 @@ export default function BirthCity({ value, change, options, update }: {
   }
 
   function select(city: City) {
+    setSelectedCity(city);
     change(city.label);
     update({...options, city_id: city.city_id, fold: null});
     setOpen(false); setActive(-1); setResults([]); setStatus('loading');
@@ -80,6 +83,27 @@ export default function BirthCity({ value, change, options, update }: {
   }
 
   const field = 'block min-h-11 w-full rounded-xl border border-[var(--color-border)] bg-[var(--color-bg-elevated)] px-3 py-2 text-base';
+  const timeSettings = <div className="space-y-3">
+    <p className="text-xs leading-5">{t('city_help')} <a className="underline" href="https://www.geonames.org/" target="_blank" rel="noreferrer">GeoNames</a></p>
+    <label className="block">{t('city_mode')}
+      <select className={field} value={mode} onChange={e => update({...options,
+        use_true_solar: e.target.value !== 'clock', equation_of_time: e.target.value === 'true'})}>
+        <option value="mean">{t('city_mean')}</option>
+        <option value="clock">{t('city_clock')}</option>
+        <option value="true">{t('city_true')}</option>
+      </select>
+    </label>
+    {mode === 'true' && <p className="text-xs leading-5">{t('city_true_note')}</p>}
+    <details open={options.fold != null}>
+      <summary className="cursor-pointer py-2 text-xs">{t('city_repeat')}</summary>
+      <select className={field} aria-label={t('city_repeat')} value={options.fold ?? ''}
+        onChange={e => update({...options, fold: e.target.value === '' ? null : e.target.value === '0' ? 0 : 1})}>
+        <option value="">{t('city_auto')}</option>
+        <option value="0">{t('city_first')}</option>
+        <option value="1">{t('city_second')}</option>
+      </select>
+    </details>
+  </div>;
   return <div className="min-w-0 space-y-3 text-sm text-[var(--color-text-secondary)]">
     <div ref={picker}
       onKeyDown={e => { if (e.key === 'Escape') setOpen(false); }}>
@@ -122,24 +146,11 @@ export default function BirthCity({ value, change, options, update }: {
         </div>
       </div>}
     </div>
-    <p className="text-xs leading-5">{t('city_help')} <a className="underline" href="https://www.geonames.org/" target="_blank" rel="noreferrer">GeoNames</a></p>
-    <label className="block">{t('city_mode')}
-      <select className={field} value={mode} onChange={e => update({...options,
-        use_true_solar: e.target.value !== 'clock', equation_of_time: e.target.value === 'true'})}>
-        <option value="mean">{t('city_mean')}</option>
-        <option value="clock">{t('city_clock')}</option>
-        <option value="true">{t('city_true')}</option>
-      </select>
-    </label>
-    {mode === 'true' && <p className="text-xs leading-5">{t('city_true_note')}</p>}
-    <details open={options.fold != null}>
-      <summary className="cursor-pointer py-2 text-xs">{t('city_repeat')}</summary>
-      <select className={field} aria-label={t('city_repeat')} value={options.fold ?? ''}
-        onChange={e => update({...options, fold: e.target.value === '' ? null : e.target.value === '0' ? 0 : 1})}>
-        <option value="">{t('city_auto')}</option>
-        <option value="0">{t('city_first')}</option>
-        <option value="1">{t('city_second')}</option>
-      </select>
-    </details>
+    {compact && selectedCity && selectedCity.city_id === options.city_id &&
+      <p role="status">{t('city_zone')} · {selectedCity.timezone.replaceAll('_', ' ')}</p>}
+    {compact ? <details open={options.fold != null}>
+      <summary className="cursor-pointer py-2">{t('birth_mode')} · {t(mode === 'clock' ? 'city_clock' : mode === 'true' ? 'birth_true' : 'birth_mean')}</summary>
+      {timeSettings}
+    </details> : timeSettings}
   </div>;
 }

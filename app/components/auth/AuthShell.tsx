@@ -9,7 +9,7 @@ export default function AuthShell({ title, description, children }: {
   children: ReactNode;
 }) {
   return (
-    <section className={styles.page} aria-labelledby="auth-title">
+    <section className={styles.page + ' ink-auth'} aria-labelledby="auth-title">
       <div className={styles.panel}>
         <header className={styles.heading}>
           <p className={styles.brand}>{localizedText('ui_da69aa1b1d500e')}</p>

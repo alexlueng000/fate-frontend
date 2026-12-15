@@ -52,13 +52,14 @@ function StructuredData() {
 }
 
 export default function LandingPage() {
-  return <main className={styles.home}>
+  return <div className={styles.home + ' ink-landing'}>
     <StructuredData /><AuthGate />
-    <section className={styles.hero}><Image src="/images/companion/lake.png" alt="" fill priority sizes="100vw" className={styles.heroArt} /><div className={styles.heroInner}>
+    <section className={styles.hero}><div className={styles.heroInner}>
       <div>
         <p className={styles.eyebrow}>{t('home_005')}</p>
         <h1 className={styles.title}><span>{t('home_006')}</span><span>{t('home_007')}</span></h1>
-        <p className={styles.lead}>{t('home_008')}<br />{t('home_009')}</p>
+        <p className={styles.lead}><span>{t('home_008')}</span><span>{t('home_009')}</span></p>
+        <div className={styles.landscape}><Image src="/images/companion/lake.png" alt="" fill priority sizes="100vw" className={styles.heroArt} /></div>
         <div className={styles.actions}><PrimaryCta entry="hero">{t('home_010')}</PrimaryCta><SecondaryCta entry="hero" event="home_liuyao_cta_click" href="/liuyao" className={styles.secondary}>{t('home_011')}</SecondaryCta></div>
         <p className={styles.note}>{t('home_012')}</p>
       </div>
@@ -118,5 +119,5 @@ export default function LandingPage() {
     </section>
     <section className={styles.final}><Image src="/images/companion/landscape.png" alt="" fill sizes="100vw" className={styles.finalArt} /><div className={styles.finalInner}><h2>{t('home_062')}</h2><div className={styles.actions}><PrimaryCta entry="final_cta">{t('home_010')}</PrimaryCta><SecondaryCta entry="final_cta" event="home_liuyao_cta_click" href="/liuyao" className={styles.secondary}>{t('home_063')}</SecondaryCta></div><p className={styles.note}>{t('home_064')}</p></div></section>
     <Footer />
-  </main>;
+  </div>;
 }

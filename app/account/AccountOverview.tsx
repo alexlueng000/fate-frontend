@@ -60,7 +60,7 @@ export default function AccountOverview({ user, quota, quotaLoading, quotaError,
           <UsernameEditor key={user.id} user={user} />
           <dl className={styles.details}>
             <div>
-              <dt>{localizedText('ui_73075237fd0f05')}</dt>
+              <dt>{localizedText('auth_email')}</dt>
               <dd>{user.email || <span className={styles.secondary}>{localizedText('ui_a623287aeaefb3')}</span>}</dd>
             </div>
           </dl>
@@ -91,12 +91,14 @@ export default function AccountOverview({ user, quota, quotaLoading, quotaError,
                   <strong>{displayLabel(remaining.toLocaleString('zh-CN'))}</strong>
                   <span className={styles.balanceLabel}>{localizedText('ui_172fb7e67b9b09')}</span>
                 </p>
+                {quota.total > 0 && <progress className={styles.meter} aria-label={localizedText('ui_b1081ea6eff8b1')}
+                  value={Math.max(0, Math.min(remaining, quota.total))} max={quota.total} />}
                 <p className={styles.quotaDetail}>{localizedText('ui_2428420e407fe2')}{displayLabel(quota.total.toLocaleString('zh-CN'))} {localizedText('ui_f81526efce1907')}<span aria-hidden="true"> · </span>{localizedText('ui_c97be8ceefbffc')}{displayLabel(quota.used.toLocaleString('zh-CN'))} {localizedText('ui_f81526efce1907')}</p>
               </>
             )}
           </div>
           <div className={styles.quotaFooter}>
-            <Link href="/pricing" className={styles.purchase}>
+            <Link href="/membership" className={styles.purchase}>
               {displayLabel(quota?.is_unlimited ? localizedText('ui_f31f3b660dbce4') : localizedText('ui_f9c01d1df243a8'))}<ArrowUpRight size={16} aria-hidden="true" />
             </Link>
             {lowQuota && !quotaLoading && !quotaError && <span className={styles.quotaHint}>{displayLabel(remaining === 0 ? localizedText('ui_38712a568d113b') : localizedText('ui_f568fea9319715'))}</span>}
