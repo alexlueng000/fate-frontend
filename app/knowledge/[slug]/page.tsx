@@ -1,3 +1,4 @@
+import { publicMetadata } from '@/app/lib/publicMetadata';
 
 import { Card as UiCard } from '@/app/components/ui';
 import { notFound } from 'next/navigation';
@@ -19,10 +20,7 @@ export async function generateMetadata({ params }: Props) {
   const { slug } = await params;
   const article = getArticleBySlug(slug);
   if (!article) return {};
-  return {
-    title: `${article.title} — 传统文化学堂`,
-    description: article.summary,
-  };
+  return publicMetadata(`/knowledge/${slug}`, `${article.title} — 传统文化学堂`, article.summary);
 }
 
 export default async function ArticlePage({ params }: Props) {

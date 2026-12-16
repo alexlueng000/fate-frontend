@@ -4,8 +4,6 @@ import { articles } from './knowledge/data';
 const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL || 'https://fateinsight.site';
 
 export default function sitemap(): MetadataRoute.Sitemap {
-  const lastModified = new Date();
-
   const staticRoutes: MetadataRoute.Sitemap = [
     { path: '', priority: 1.0, changeFrequency: 'weekly' as const },
     { path: '/knowledge', priority: 0.9, changeFrequency: 'weekly' as const },
@@ -17,11 +15,9 @@ export default function sitemap(): MetadataRoute.Sitemap {
     { path: '/contact', priority: 0.5, changeFrequency: 'yearly' as const },
     { path: '/terms', priority: 0.3, changeFrequency: 'yearly' as const },
     { path: '/privacy', priority: 0.3, changeFrequency: 'yearly' as const },
-    { path: '/register', priority: 0.7, changeFrequency: 'monthly' as const },
-    { path: '/login', priority: 0.5, changeFrequency: 'monthly' as const },
+    { path: '/analysis/start', priority: 0.9, changeFrequency: 'monthly' as const },
   ].map(({ path, priority, changeFrequency }) => ({
     url: `${SITE_URL}${path}`,
-    lastModified,
     changeFrequency,
     priority,
   }));

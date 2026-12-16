@@ -500,7 +500,7 @@ export default function PanelPage() {
 
   const onKeyDown = (ev: React.KeyboardEvent<HTMLTextAreaElement>) => {
     if (window.matchMedia('(max-width: 767px)').matches) return;
-    if (reading || ev.nativeEvent.isComposing) return;
+    if (reading || ev.nativeEvent.isComposing || window.matchMedia('(pointer: coarse)').matches) return;
     if (ev.key === 'Enter' && !ev.shiftKey) { ev.preventDefault(); if (canSend) void send(); }
   };
 
@@ -782,7 +782,7 @@ export default function PanelPage() {
             onStop={turn.stop}
             showRegenerate={false} showClear={false} allowEnterToSend={false} maxRows={4}
             placeholder={dailyContext ? '这段提醒让你想到了什么？' : '说说你想聊的事…'} />
-          <div className="reading-composer-meta"><span>可以接着聊，也可以换个话题</span><span>{reading ? '点击发送按钮确认发送' : 'Enter 发送 · Shift+Enter 换行'}</span></div>
+          <div className="reading-composer-meta"><span>可以接着聊，也可以换个话题</span><span>{reading ? '点击发送按钮确认发送' : <span className="[@media(pointer:coarse)]:hidden">Enter 发送 · Shift+Enter 换行</span>}</span></div>
         </div>
         <p className="companion-disclaimer mt-2 text-center text-[11px] text-[var(--color-text-muted)]">传统文化视角与现实思考参考，决定由你做出。</p>
       </footer>

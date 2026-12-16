@@ -1,18 +1,9 @@
 import type { Metadata, Viewport } from 'next';
-import { Geist, Geist_Mono, Noto_Serif_SC } from 'next/font/google';
 import './globals.css';
 import './consultation.css';
 import './ink-theme.css';
 import './companion-theme.css';
 import ClientLayout from './ClientLayout';
-
-const geistSans = Geist({ variable: '--font-geist-sans', subsets: ['latin'] });
-const geistMono = Geist_Mono({ variable: '--font-geist-mono', subsets: ['latin'] });
-const notoSerifSC = Noto_Serif_SC({
-  variable: '--font-noto-serif-sc',
-  subsets: ['latin'],
-  weight: ['400', '500', '600', '700'],
-});
 
 const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL || 'https://fateinsight.site';
 
@@ -39,35 +30,7 @@ export const metadata: Metadata = {
     '传统文化',
     '易凡文化',
   ],
-  alternates: {
-    canonical: '/',
-  },
-  openGraph: {
-    type: 'website',
-    locale: 'zh_CN',
-    url: SITE_URL,
-    siteName: '易凡文化',
-    title: '易凡文化 - AI八字排盘与性格分析',
-    description:
-      '输入出生信息，免费生成首次八字分析。融合传统命理与AI，帮你把性格、情绪和选择整理得更清楚。',
-  },
-  twitter: {
-    card: 'summary_large_image',
-    title: '易凡文化 - AI八字排盘与性格分析',
-    description:
-      '输入出生信息，免费生成首次八字分析。融合传统命理与AI，帮你把性格、情绪和选择整理得更清楚。',
-  },
-  robots: {
-    index: true,
-    follow: true,
-    googleBot: {
-      index: true,
-      follow: true,
-      'max-video-preview': -1,
-      'max-image-preview': 'large',
-      'max-snippet': -1,
-    },
-  },
+  robots: { index: false, follow: false },
 };
 
 export const viewport: Viewport = {
@@ -80,7 +43,7 @@ export const viewport: Viewport = {
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
     <html lang="zh-CN">
-      <body className={`${geistSans.variable} ${geistMono.variable} ${notoSerifSC.variable} antialiased`}>
+      <body className="antialiased">
         <ClientLayout>{children}</ClientLayout>
       </body>
     </html>

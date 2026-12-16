@@ -51,6 +51,7 @@ function LayoutBody({ children }: { children: ReactNode }) {
 
   return (
     <div ref={chatShellRef} className={`ink-app flex flex-col h-dvh ${pathname === '/panel' ? 'companion-shell' : ''}`}>
+      <a href="#main-content" className="skip-content">跳到正文</a>
       <DisclaimerModal
         open={showDisclaimer}
         onAccept={handleAcceptDisclaimer}
@@ -65,7 +66,7 @@ function LayoutBody({ children }: { children: ReactNode }) {
         {showFunctionNav && <SideNav />}
 
         {/* 主内容区 */}
-        <main data-area={pathname.startsWith('/admin') ? 'admin' : 'public'} className={`ink-main min-w-0 flex-1 overflow-auto ${showFunctionNav ? 'mb-16 sm:mb-0' : ''} ${pathname === '/panel' ? 'flex flex-col' : ''}`}>
+        <main id="main-content" tabIndex={-1} data-area={pathname.startsWith('/admin') ? 'admin' : 'public'} className={`ink-main min-w-0 flex-1 overflow-auto ${showFunctionNav ? 'mb-[calc(4rem+env(safe-area-inset-bottom))] sm:mb-0' : ''} ${pathname === '/panel' ? 'flex flex-col' : ''}`}>
           {LOCAL_PREVIEW && <div className="ink-preview shrink-0"><PreviewBanner /></div>}
           {children}
         </main>

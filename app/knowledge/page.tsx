@@ -1,3 +1,4 @@
+import { publicMetadata } from '@/app/lib/publicMetadata';
 
 import { Card as UiCard } from '@/app/components/ui';
 import Link from 'next/link';
@@ -5,10 +6,11 @@ import { ArrowLeft, Clock, BookOpen, ChevronRight } from 'lucide-react';
 import Footer from '@/app/components/Footer';
 import { articles, categoryColors } from './data';
 
-export const metadata = {
-  title: '传统文化学堂 — 易凡文化',
-  description: '系统学习八字命理基础知识，探索名人八字案例，理解五行与大运流年。',
-};
+export const metadata = publicMetadata(
+  '/knowledge',
+  '传统文化学堂',
+  '系统学习八字命理基础知识，探索名人八字案例，理解五行与大运流年。',
+);
 
 export default function KnowledgePage() {
   const featured = articles[0];

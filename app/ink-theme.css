@@ -5,7 +5,7 @@
   --radius-lg: 16px;
   --radius-xl: 20px;
   --radius-2xl: 24px;
-  --font-display: var(--font-noto-serif-sc, "Noto Serif SC"), "Noto Serif SC", "Songti SC", "STSong", serif;
+  --font-display: "Songti SC", "STSong", "Noto Serif SC", "SimSun", serif;
   --shadow-sm: 0 2px 8px rgba(83,59,36,.04);
   --shadow-md: 0 6px 24px rgba(83,59,36,.06);
   --shadow-lg: 0 12px 40px rgba(83,59,36,.1);
@@ -13,7 +13,7 @@
   --ink-card-size: auto, 360px auto;
 }
 
-body { --font-display: var(--font-noto-serif-sc, "Noto Serif SC"), "Noto Serif SC", "Songti SC", "STSong", serif; }
+body { --font-display: "Songti SC", "STSong", "Noto Serif SC", "SimSun", serif; }
 
 .ink-app { background: var(--color-bg); }
 .ink-main {

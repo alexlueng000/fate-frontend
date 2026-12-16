@@ -1,4 +1,4 @@
-import type { Metadata } from 'next';
+import { publicMetadata } from '@/app/lib/publicMetadata';
 import Link from 'next/link';
 import Image from 'next/image';
 import Footer from '@/app/components/Footer';
@@ -8,14 +8,11 @@ import DailyReminderPreview from '@/app/components/landing/DailyReminderPreview'
 import styles from '@/app/components/landing/Homepage.module.css';
 const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL || "https://fateinsight.site";
 
-export const metadata: Metadata = {
-  title: "八字与六爻，陪你慢慢认识自己 | 易凡文化",
-  description:
-    "用八字理解自己的底色，用六爻看一件具体的事。每天一句轻提醒，想说话时随时可以聊。",
-  alternates: {
-    canonical: '/',
-  },
-};
+export const metadata = publicMetadata(
+  '/',
+  "八字与六爻，陪你慢慢认识自己 | 易凡文化",
+  "用八字理解自己的底色，用六爻看一件具体的事。每天一句轻提醒，想说话时随时可以聊。",
+);
 
 /** Structured data: Organization + WebSite. */
 function StructuredData() {

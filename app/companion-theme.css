@@ -60,3 +60,56 @@
 .ink-bottom-nav nav :is([aria-current=page],[data-active=true]) { color:#104f4b; background:#e3ede3; }
 .ink-bottom-nav nav [aria-current=page] svg { stroke-width:2; }
 .ink-more-nav nav a[aria-current=page] { color:#104f4b; background:#e3ede3; }
+
+.ink-main[data-area=public] {
+  --color-primary: #a53825;
+  --color-primary-hover: #852d20;
+  --color-text-secondary: #65584d;
+  --color-text-muted: #65584d;
+  --color-bg: #fffaf1;
+  --color-bg-elevated: #fffdf8;
+  --color-border: #e0d4bf;
+  --font-body: system-ui, "PingFang SC", "Microsoft YaHei", sans-serif;
+  font-family: var(--font-body);
+}
+.skip-content {
+  position: fixed;
+  top: 8px;
+  left: 12px;
+  z-index: 100;
+  transform: translateY(-150%);
+  padding: 12px 18px;
+  border-radius: 4px;
+  color: white;
+  background: #104f4b;
+}
+.skip-content:focus { transform: none; }
+.ink-main[data-area=public] :is(button, a):focus-visible {
+  outline: 2px solid #104f4b;
+  outline-offset: 3px;
+}
+@media (pointer: coarse) {
+  .ink-main[data-area=public] :is(input, textarea, select):not([type=radio],[type=checkbox]) { font-size: max(16px, 1rem); }
+}
+
+.route-state {
+  display: grid;
+  align-content: center;
+  justify-items: center;
+  gap: 16px;
+  min-height: 55dvh;
+  padding: 40px 20px;
+  text-align: center;
+}
+.route-state h1 { font: 600 clamp(24px, 5vw, 32px)/1.4 var(--font-display); color: #104f4b; }
+.route-state p { line-height: 1.8; color: var(--color-text-secondary); }
+.route-state div { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; }
+.route-state :is(a,button) {
+  padding: 10px 16px;
+  min-height: 44px;
+  color: #104f4b;
+  border: 1px solid var(--color-border);
+  border-radius: 4px;
+  cursor: pointer;
+}
+.route-state button { background: var(--color-primary); color: white; }
