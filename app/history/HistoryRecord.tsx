@@ -6,6 +6,7 @@ import { useEffect, useRef, useState } from 'react';
 import { ArrowRight, ChevronDown, Pencil, Trash2, RefreshCw } from 'lucide-react';
 import { digestRequest, type ConversationListItem } from '@/app/lib/history/api';
 import { trackEvent } from '@/app/lib/analytics/track';
+import { recordDate } from './recordDate';
 import styles from './history.module.css';
 import { ReadingLink } from '@/app/components/consultation/ReadingLink';
 import Link from 'next/link';
@@ -87,12 +88,12 @@ export default function HistoryRecord({ item, type, onContinue, onChange, onDele
 
   const digest = item.digest;
   const pending = busy || digest?.status === 'pending';
-  const date = new Date(/Z$|[+-]\d\d:\d\d$/.test(item.updated_at) ? item.updated_at : `${item.updated_at}Z`);
+  const date = recordDate(item.updated_at);
   return (
     <article className={styles.record}>
       <div className={styles.meta}>
         <span>{type === 'bazi' ? '八字' : '六爻'}{digest?.topic ? ` · ${TOPICS[digest.topic] || '其他'}` : ''}</span>
-        <time dateTime={item.updated_at}>{Number.isNaN(date.getTime()) ? '' : date.toLocaleDateString('zh-CN')}</time>
+        <time dateTime={item.updated_at}>{date.time}</time>
       </div>
       {editing ? (
         <form onSubmit={saveTitle} className={styles.rename}>
@@ -101,7 +102,7 @@ export default function HistoryRecord({ item, type, onContinue, onChange, onDele
           <UiButton variant="plain" type="submit" className={styles.textButton} disabled={busy || !title.trim()}>保存</UiButton>
           <UiButton variant="plain" type="button" className={styles.textButton} onClick={() => setEditing(false)} disabled={busy}>取消</UiButton>
         </form>
-      ) : <h2>{item.title}</h2>}
+      ) : <h3 className={styles.recordTitle}>{item.title}</h3>}
       <p className={styles.preview}>{digest?.question || item.hexagram?.question || '展开查看当时的问题与解读，或直接接着聊。'}</p>
       <div className={styles.actions}>
         {item.report_source_message_id && <Link className={styles.continue} href={`/reports/${item.id}`}>查看报告<ArrowRight size={16} aria-hidden="true" /></Link>}

@@ -6,9 +6,11 @@ import { useUser, fetchMe, getAuthToken, logout } from '@/app/lib/auth';
 import Footer from '@/app/components/Footer';
 import AccountOverview, { type AccountQuota } from './AccountOverview';
 import styles from './account.module.css';
+import { useHydrated } from '@/app/lib/useHydrated';
 
 export default function AccountPage() {
   const router = useRouter();
+  const hydrated = useHydrated();
   const { user: me, setUser } = useUser();
   const [quota, setQuota] = useState<AccountQuota | null>(null);
   const [quotaLoading, setQuotaLoading] = useState(true);
@@ -69,7 +71,7 @@ export default function AccountPage() {
 
   return (
     <div className={styles.page}>
-      {me ? (
+      {hydrated && me ? (
         <AccountOverview
           user={me} quota={quota} quotaLoading={quotaLoading} quotaError={quotaError}
           loggingOut={loggingOut} logoutError={logoutError}

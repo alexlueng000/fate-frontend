@@ -7,6 +7,7 @@ import { useRouter } from 'next/navigation';
 import entryStyles from './entry.module.css';
 import { ImageDown, LogIn, Send } from 'lucide-react';
 import { getAuthToken, useUser } from '@/app/lib/auth';
+import { useHydrated } from '@/app/lib/useHydrated';
 import { liuyaoApi, PaipanRequest, HexagramDetail } from '@/app/lib/liuyao/api';
 import { historyApi } from '@/app/lib/history/api';
 import { getHexagramByName } from '@/app/lib/hexagram';
@@ -132,7 +133,7 @@ function CastingCeremony({ question, numbers }: { question: string; numbers: str
         <div className="h-full w-full origin-left animate-[scaleIn_3.8s_ease-out_both] bg-[color:var(--color-primary)]" />
       </div>
       <p className="mt-4 text-[12px] text-[color:var(--color-text-muted)]">
-        正在结合起卦时间与天地人三才排定六爻
+        正在根据所选方式排定六爻，请稍候
       </p>
     </div>
   );
@@ -162,7 +163,7 @@ function DetailRow({ label, value, sub }: { label: string; value: string; sub?: 
 export default function LiuyaoPage() {
   const router = useRouter();
   const { user } = useUser();
-  const isLoggedIn = Boolean(user) || Boolean(getAuthToken());
+  const isLoggedIn = useHydrated() && (Boolean(user) || Boolean(getAuthToken()));
 
   const [restoringFromHistory, setRestoringFromHistory] = useState(false);
   const [method, setMethod] = useState<'number' | 'coin' | 'time'>('number');
@@ -532,11 +533,21 @@ export default function LiuyaoPage() {
     ? QUESTION_SCENARIOS.find((s) => s.id === selectedScenario)?.placeholder
     : '例如：我是否应该接受这个工作机会？';
 
+  const example = QUESTION_SCENARIOS.find(item => item.id === selectedScenario);
+  const examplePreview = example && question.trim() && question !== example.question && (
+    <p className={entryStyles.preview}>
+      示例：{example.question}
+      <button type="button" onClick={() => setQuestion(example.question)}>使用示例替换问题</button>
+    </p>
+  );
+
   const handleScenarioClick = (scenarioId: string) => {
     const scenario = QUESTION_SCENARIOS.find((item) => item.id === scenarioId);
     if (!scenario) return;
     setSelectedScenario(scenarioId);
-    setQuestion(scenario.question);
+    if (!question.trim() || QUESTION_SCENARIOS.some(item => item.question === question)) {
+      setQuestion(scenario.question);
+    }
     setFormError(null);
     trackEvent('liuyao_scenario_select', {
       payload: {
@@ -565,6 +576,10 @@ export default function LiuyaoPage() {
     }
 
     setLoading(true);
+    setCastingResult({
+      question: question.trim(),
+      numbers: submitMethod === 'number' ? numbers : submitMethod === 'coin' ? ['铜', '钱', '卦'] : ['时', '间', '卦'],
+    });
     try {
       const data: PaipanRequest = {
         question: question.trim(),
@@ -592,12 +607,6 @@ export default function LiuyaoPage() {
         const hexagram = await liuyaoApi.guestPaipan(
           { ...data, guest_session_id: getGuestSessionId() },
         );
-        setCastingResult({
-          question: question.trim(),
-          numbers: ['一', '念', '成'],
-        });
-
-
         setResult(hexagram);
         setCastingResult(null);
         setConversationId(null);
@@ -631,12 +640,6 @@ export default function LiuyaoPage() {
         return;
       }
       const hexagram = await liuyaoApi.paipan(data);
-      setCastingResult({
-        question: question.trim(),
-        numbers: method === 'number' ? numbers : ['一', '念', '成'],
-      });
-
-
       setResult(hexagram);
       // Persist the owned hexagram's URL before starting AI. Reload can locate
       // its durable request even when the stream never delivered a chat ID.
@@ -1078,7 +1081,8 @@ export default function LiuyaoPage() {
         : 'bg-[color:var(--color-text-primary)]';
 
     return (
-      <div key={index} className="flex items-center gap-3 py-2.5">
+      <div key={index} className={entryStyles.yao} data-moving={isDong}>
+        <span className="sr-only">{index + 1}爻，{isYang ? '阳' : '阴'}</span>
         <div className="flex items-center gap-2 w-16 md:w-20 justify-end">
           <span className="text-[11px] tracking-wider text-[color:var(--color-text-secondary)] font-medium">
             {line.liuqin || ''}
@@ -1088,7 +1092,8 @@ export default function LiuyaoPage() {
           </span>
         </div>
 
-        <div className="flex-1 flex items-center">
+        <div className="relative flex-1 flex items-center">
+          {isDong && <span className={entryStyles.moving}>动</span>}
           {isYang ? (
             <div className={`h-[3px] flex-1 ${lineColor}`} />
           ) : (
@@ -1121,24 +1126,24 @@ export default function LiuyaoPage() {
 
   return (
     <div className={`${entryStyles.page} reading-workspace liuyao-workspace min-h-full bg-[color:var(--color-bg)]`}>
-      <div className="relative max-w-5xl mx-auto px-4 py-8 md:px-8 md:py-10">
+      <div className="relative max-w-5xl mx-auto px-4 py-4 md:px-8 md:py-8">
         {/* Quota chip */}
         {isLoggedIn && (
-        <div className="flex justify-end mb-6">
+        <div className="mx-auto flex max-w-3xl justify-end mb-3">
           <QuotaChip type="liuyao_chat" refreshKey={quotaRefreshKey} />
         </div>
         )}
 
         {/* Header — quiet, one ornament line, no orbs/noise */}
-        <header className="liuyao-heading mb-8">
+        <header className={entryStyles.heading}>
           <h1
             className="font-serif text-[1.4rem] md:text-[2.25rem] leading-[1.25] tracking-[0.01em] text-[color:var(--color-text-primary)] font-medium"
           >
-            问一件具体的事
+            {result ? '六爻解读' : '六爻问事'}
           </h1>
           <div className="mt-3 mx-auto h-px w-12 bg-[color:var(--color-primary)]/40" />
           <p className="mt-4 text-base leading-7 text-[color:var(--color-text-secondary)]">
-            把一件正在纠结的事，理清楚再决定。
+            {result ? '先看卦象，再结合你的问题阅读解读。' : '写下你的选择，给出一个时间范围。'}
           </p>
         </header>
 
@@ -1164,48 +1169,16 @@ export default function LiuyaoPage() {
         {castingResult ? (
           <CastingCeremony question={castingResult.question} numbers={castingResult.numbers} />
         ) : !result ? (!isLoggedIn ? (
-          <div className="mx-auto max-w-4xl">
-            <section className="grid grid-cols-1 gap-8 md:grid-cols-[minmax(0,1fr)_360px] md:items-start">
-              <div className="pt-1 md:pt-8">
-                <p className="text-[12px] tracking-[0.24em] uppercase text-[color:var(--color-text-muted)]">
-                  六爻轻问
-                </p>
-                <h2 className="mt-4 font-serif text-[1.75rem] md:text-[2.5rem] leading-[1.25] tracking-[0.01em] text-[color:var(--color-text-primary)] font-medium">
-                  先问一件具体的事。
-                </h2>
-                <p className="mt-5 max-w-[34rem] text-[16px] leading-[1.8] text-[color:var(--color-text-body)]">
-                  写下你现在最想确认的一件事。问题越具体，解读越有帮助。
-                </p>
-                <div className="mt-7 grid grid-cols-1 gap-3 sm:grid-cols-3">
-                  {[
-                    { title: '一次聊一件事', desc: '先从眼前最在意的事说起' },
-                    { title: '换个角度看看', desc: '一起梳理机会与需要留意的地方' },
-                    { title: '决定留给你', desc: '带着参考，按自己的节奏往前走' },
-                  ].map((item) => (
-                    <div
-                      key={item.title}
-                      className="border border-[color:var(--color-border)] bg-[color:var(--color-bg-elevated)] px-4 py-4 rounded-[24px]"
-                    >
-                      <h3 className="font-serif text-[15px] font-medium tracking-wide text-[color:var(--color-text-primary)]">
-                        {item.title}
-                      </h3>
-                      <p className="mt-1 text-[12px] leading-5 text-[color:var(--color-text-secondary)]">
-                        {item.desc}
-                      </p>
-                    </div>
-                  ))}
-                </div>
-              </div>
-
-              <form
+          <div className={entryStyles.guest}>
+            <form
                 onSubmit={handleSubmit}
-                className="border border-[color:var(--color-border)] bg-[color:var(--color-bg-elevated)] rounded-[24px] p-5 md:p-6 shadow-[var(--shadow-md)]"
+                className={entryStyles.questionForm}
               >
                 <div>
                   <label htmlFor="liuyao-question" className="block text-[13px] tracking-[0.08em] text-[color:var(--color-text-body)] font-semibold mb-2">
                     所问之事
                   </label>
-                  <p className="mb-3 text-sm text-[color:var(--color-text-secondary)]">请只问一件具体的事。</p>
+                  <p className="mb-3 text-sm text-[color:var(--color-text-secondary)]">一次只问一件事。</p>
                   <UiTextarea
                     id="liuyao-question"
                     value={question}
@@ -1219,7 +1192,7 @@ export default function LiuyaoPage() {
                   <p className="block text-[13px] tracking-[0.08em] text-[color:var(--color-text-body)] font-semibold mb-3">
                     不知道怎么问？可以参考这些
                   </p>
-                  <div className="flex flex-wrap gap-2">
+                  <div className={entryStyles.examples}>
                     {QUESTION_SCENARIOS.slice(0, 4).map((scenario) => (
                       <UiButton variant="plain"
                         key={scenario.id}
@@ -1232,6 +1205,7 @@ export default function LiuyaoPage() {
                       </UiButton>
                     ))}
                   </div>
+                  {examplePreview}
                 </div>
 
                 <UiButton variant="primary"
@@ -1254,22 +1228,18 @@ export default function LiuyaoPage() {
                   }}
                 >
                   <LogIn className="h-4 w-4" aria-hidden="true" />
-                  登录后，保存这次解读
+                  登录后使用更多起卦方式
                 </a>
 
                 <p className="mt-4 text-center text-[12px] leading-5 text-[color:var(--color-text-muted)]">
                   免登录可先起卦，并获得一次 AI 解卦；保存结果、继续追问和数字起卦需登录。
                 </p>
               </form>
-            </section>
           </div>
         ) : (
           /* === Form === */
           <div className="liuyao-entry max-w-3xl mx-auto">
-            <div className="bg-[color:var(--color-bg-elevated)] border border-[color:var(--color-border)] rounded-[24px] p-6 md:p-9 shadow-[var(--shadow-md)]">
-              <p className="text-[14px] text-[color:var(--color-text-secondary)] mb-7 leading-relaxed">
-                写下你现在最想确认的一件事。问题越具体，解读越有帮助。
-              </p>
+            <div className={entryStyles.questionForm}>
 
               <form onSubmit={handleSubmit} className="liuyao-form space-y-7">
                 {/* Question */}
@@ -1295,9 +1265,9 @@ export default function LiuyaoPage() {
                     不知道怎么问？可以参考这些
                   </legend>
                   <p className="-mt-1 mb-3 text-[12px] leading-5 text-[color:var(--color-text-muted)]">
-                    点一个试试，再改成更贴近你自己的说法。
+                    选择主题查看示例，你可以按自己的情况修改。
                   </p>
-                  <div className="flex flex-wrap gap-2">
+                  <div className={entryStyles.examples}>
                     {QUESTION_SCENARIOS.map((scenario) => (
                       <UiButton variant="plain"
                         key={scenario.id}
@@ -1310,6 +1280,7 @@ export default function LiuyaoPage() {
                       </UiButton>
                     ))}
                   </div>
+                  {examplePreview}
                 </fieldset>
 
                 {/* Method */}
@@ -1317,7 +1288,7 @@ export default function LiuyaoPage() {
                   <legend className="block text-[13px] tracking-[0.08em] text-[color:var(--color-text-body)] font-semibold mb-3">
                     起卦方式
                   </legend>
-                  <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
+                  <div className={entryStyles.methods}>
                     {[
                       { id: 'number' as const, name: '数字起卦', hint: '凭第一感觉输入三个数字', recommended: true },
                       { id: 'time'   as const, name: '一键起卦', hint: '根据当前时间自动起卦' },
@@ -1329,7 +1300,7 @@ export default function LiuyaoPage() {
                           key={m.id}
                           type="button"
                           aria-pressed={active}
-                          onClick={() => setMethod(m.id)}
+                          onClick={() => { setMethod(m.id); setFormError(null); }}
                           className={`relative p-4 text-left border rounded-2xl transition-colors duration-200 outline-none focus-visible:ring-2 focus-visible:ring-[color:var(--color-primary)]/24 min-h-[88px] ${
                             active
                               ? 'border-[color:var(--color-primary)] bg-[color:var(--color-bg-alt)] text-[color:var(--color-text-primary)]'
@@ -1353,6 +1324,10 @@ export default function LiuyaoPage() {
                   </div>
                 </fieldset>
 
+                {method === 'coin' && <div className={entryStyles.coins}>
+                  <div aria-hidden="true"><i /><i /><i /></div>
+                  <p>默想所问之事，点击下方按钮模拟掷钱起卦。六爻从下往上读。</p>
+                </div>}
                 {/* Numbers */}
                 {method === 'number' && (
                   <div className="bg-[color:var(--color-bg-alt)] p-5 rounded-2xl border border-[color:var(--color-border)]">
@@ -1411,7 +1386,7 @@ export default function LiuyaoPage() {
                   >
                     {loading || booting
                       ? '起卦中…'
-                      : '开始解读'}
+                      : method === 'coin' ? '掷钱起卦' : '起卦并解读'}
                   </UiButton>
                 </div>
                 <p className="-mt-3 text-center text-[12px] leading-5 text-[color:var(--color-text-muted)]">
@@ -1501,7 +1476,7 @@ export default function LiuyaoPage() {
               <div className={entryStyles.hexagrams}>
                 <div className="mb-9 text-center">
                   <p className="text-[10px] font-medium tracking-[0.3em] text-[color:var(--color-text-muted)]">卦象结构</p>
-                  <p className="mt-2 text-[12px] text-[color:var(--color-text-secondary)]">本卦为事情当下，变卦为动爻变化后的趋势</p>
+                  <p className="mt-2 text-[12px] text-[color:var(--color-text-secondary)]">本卦看当下，变卦看变化。由下往上读，初爻在最下方。</p>
                 </div>
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-10 md:gap-12 relative">
                   {/* Main gua */}
@@ -1540,11 +1515,11 @@ export default function LiuyaoPage() {
                         <div className="mt-4 flex flex-wrap justify-center gap-x-5 gap-y-2 text-[12px]">
                           <span className="flex items-center gap-2 text-[color:var(--color-text-secondary)]">
                             <span className="w-1 h-1 rounded-full bg-[color:var(--color-primary)]" />
-                            世爻：第 {result.shi_yao} 爻
+                            世爻：{result.shi_yao ? `第 ${result.shi_yao} 爻` : '未记录'}
                           </span>
                           <span className="flex items-center gap-2 text-[color:var(--color-text-secondary)]">
                             <span className="w-1 h-1 rounded-full bg-[color:var(--color-text-muted)]" />
-                            应爻：第 {result.ying_yao} 爻
+                            应爻：{result.ying_yao ? `第 ${result.ying_yao} 爻` : '未记录'}
                           </span>
                         </div>
                       </>
@@ -1554,7 +1529,7 @@ export default function LiuyaoPage() {
                   {/* Change gua or placeholder */}
                   {result.change_gua &&
                   result.lines?.lines && Array.isArray(result.lines.lines) &&
-                  result.change_lines?.lines && Array.isArray(result.change_lines.lines) ? (
+                  Array.isArray(result.change_lines?.lines) && result.change_lines.lines.length === 6 ? (
                     <div className="relative">
                       {/* Desktop center connector — single 1px line + 变 label */}
                       <div className="hidden md:flex absolute left-0 top-1/2 -translate-x-1/2 -translate-y-1/2 flex-col items-center gap-1.5 z-10">
@@ -1603,7 +1578,9 @@ export default function LiuyaoPage() {
                   ) : (
                     <div className="flex items-center justify-center py-16">
                       <p className="text-[13px] text-[color:var(--color-text-muted)]">
-                        此卦无动爻，无变卦
+                        {result.change_gua ? `变卦 · ${result.change_gua}（未记录完整爻象）`
+                          : result.lines?.lines?.length === 6 && result.lines.lines.every(line => line.is_dong === false)
+                            ? '此卦无动爻，无变卦' : '暂无变卦资料'}
                       </p>
                     </div>
                   )}
@@ -1758,27 +1735,7 @@ export default function LiuyaoPage() {
         )}
 
         {/* Value cards — quiet, no emoji, no glassmorphism */}
-        {!result && !castingResult && isLoggedIn && (
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mt-12 max-w-3xl mx-auto">
-            {[
-              { title: '一次聊一件事', desc: '先从眼前最在意的事说起，不必一下把所有困惑都想清楚。' },
-              { title: '换个角度看看', desc: '一起梳理机会、阻力和需要核实的条件，让思路更清楚一点。' },
-              { title: '决定留给你', desc: '解读提供参考，选择由你来做。按自己的节奏，慢慢往前走。' },
-            ].map((item) => (
-              <div
-                key={item.title}
-                className="bg-[color:var(--color-bg-elevated)] border border-[color:var(--color-border)] rounded-[24px] p-5"
-              >
-                <h3 className="font-serif text-[15px] text-[color:var(--color-text-primary)] mb-2 tracking-wide font-medium">
-                  {item.title}
-                </h3>
-                <p className="text-[13px] text-[color:var(--color-text-secondary)] leading-relaxed">
-                  {item.desc}
-                </p>
-              </div>
-            ))}
-          </div>
-        )}
+
       </div>
 
       <QuotaExhaustedDialog

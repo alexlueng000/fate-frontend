@@ -202,7 +202,7 @@ function EditProfileContent() {
     return (
       <main className={styles.page}>
         <div className={styles.loadError}>
-          <p className={styles.eyebrow}>Profile unavailable</p>
+          <p className={styles.eyebrow}>个人档案</p>
           <h1>暂时无法打开档案</h1>
           <p>{error}</p>
           <UiButton variant="primary" type="button" onClick={() => router.push('/account')} className={styles.primaryButton}>返回账户中心</UiButton>
@@ -219,7 +219,7 @@ function EditProfileContent() {
             <ArrowLeft aria-hidden />返回
           </UiButton>
           <div className={styles.introCopy}>
-            <p className={styles.eyebrow}>Birth profile</p>
+            <p className={styles.eyebrow}>出生资料</p>
             <h1>修改个人档案</h1>
             <p className={styles.lead}>请仔细核对出生信息。保存后，系统会依据新资料重新计算命盘。</p>
           </div>
@@ -274,7 +274,7 @@ function EditProfileContent() {
                 <label htmlFor="birth-location" className={styles.fieldLabel}>出生地点</label>
                 <div className={styles.locationField}>
                   <MapPin aria-hidden />
-                  <UiInput id="birth-location" type="text" value={birthLocation} onChange={(event) => { setBirthLocation(event.target.value); if (event.target.value.trim()) setFieldErrors((current) => ({ ...current, birthLocation: undefined })); }} placeholder="例如：北京市朝阳区" aria-invalid={Boolean(fieldErrors.birthLocation)} aria-describedby={fieldErrors.birthLocation ? 'birth-location-error' : 'birth-location-help'} />
+                  <UiInput id="birth-location" autoComplete="address-level2" type="text" value={birthLocation} onChange={(event) => { setBirthLocation(event.target.value); if (event.target.value.trim()) setFieldErrors((current) => ({ ...current, birthLocation: undefined })); }} placeholder="例如：北京市朝阳区" aria-invalid={Boolean(fieldErrors.birthLocation)} aria-describedby={fieldErrors.birthLocation ? 'birth-location-error' : 'birth-location-help'} />
                 </div>
                 <p id="birth-location-help" className={styles.fieldHelp}>出生地用于经度时差修正，目前不含均时差。</p>
                 {fieldErrors.birthLocation && <p id="birth-location-error" className={styles.fieldError} role="alert">{fieldErrors.birthLocation}</p>}
@@ -283,6 +283,7 @@ function EditProfileContent() {
 
             {error && <div className={styles.formError} role="alert" aria-live="assertive"><ShieldAlert aria-hidden /><span>{error}</span></div>}
             <div className={styles.submitArea}>
+              <p className={styles.review} aria-live="polite">保存前核对 · {gender} · {calendarType} {birthDate || '未选日期'} {birthTime.slice(0, 5) || '未选时间'} · {birthLocation.trim() || '未填地点'}</p>
               <UiButton variant="primary" type="submit" disabled={submitting} className={styles.primaryButton}>{submitting ? '正在保存…' : '保存修改'}</UiButton>
               <p>保存后将重新生成命盘与报告</p>
             </div>
@@ -297,7 +298,7 @@ function EditProfileContent() {
 
       <UiDialogSurface ref={dialogRef} className={styles.dialog} aria-labelledby="delete-dialog-title" aria-describedby="delete-dialog-description" onCancel={(event) => { event.preventDefault(); closeDialog(); }} onClose={() => setShowDeleteConfirm(false)} onClick={(event) => { if (event.target === event.currentTarget) closeDialog(); }}>
         <div className={styles.dialogPanel}>
-          <p className={styles.eyebrow}>Permanent action</p>
+          <p className={styles.eyebrow}>删除后无法恢复</p>
           <h2 id="delete-dialog-title">确认删除个人档案？</h2>
           <p id="delete-dialog-description">出生资料、命盘与已有报告都会被永久删除。此操作无法撤销。</p>
           <div className={styles.dialogActions}>

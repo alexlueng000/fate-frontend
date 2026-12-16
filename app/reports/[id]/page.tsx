@@ -82,12 +82,12 @@ export default function SavedReportPage() {
         {report.profile_changed && <p>出生档案后来有过修改，这里使用解读时保存的命盘。</p>}
         {report.hexagram && <><h2>本次起卦记录</h2><p>{report.hexagram.main_gua} → {report.hexagram.change_gua || '无变卦'} · {report.hexagram.timestamp}</p><p>世爻：{report.hexagram.shi_yao ?? '未记录'} · 应爻：{report.hexagram.ying_yao ?? '未记录'}</p><ul>{report.hexagram.lines?.lines.map(line => <li key={line.position}>{line.position} 爻 · {line.is_yang ? '阳' : '阴'}{line.is_dong ? ' · 动爻' : ''}{line.dizhi ? ` · ${line.dizhi}` : ''}{line.liushou ? ` · ${line.liushou}` : ''}</li>)}</ul></>}
       </details>
-      <nav className={styles.navigation} aria-label="报告章节目录">{report.sections.map((section, i) => <UiButton variant="plain" key={i} onClick={() => openSection(i)}>{String(i + 1).padStart(2, '0')}<span>{section.title}</span></UiButton>)}</nav>
+      <nav className={styles.navigation} id="report-directory" aria-label="报告章节目录" tabIndex={-1}>{report.sections.map((section, i) => <UiButton variant="plain" key={i} onClick={() => openSection(i)}>{String(i + 1).padStart(2, '0')}<span>{section.title}</span></UiButton>)}</nav>
       {full ? <article className={styles.section}><Markdown content={original} /></article> : <>
         {parsed.preamble.trim() && <div className={styles.preamble}><Markdown content={`${parsed.preamble}\n\n${parsed.definitions}`} /></div>}
         {report.sections.map((section, i) => <details className={`${styles.section} ${i === 0 ? styles.core : ''}`} key={i} id={`saved-section-${i}`} tabIndex={-1} open={section.title !== '分析依据'}>
-          <summary><span className={styles.number}>{String(i + 1).padStart(2, '0')}</span><h2>{section.title}</h2><span className={styles.toggle} aria-hidden>展开 / 收起</span></summary>
-          <div className={styles.body}><Markdown content={`${section.body}\n\n${parsed.definitions}`} />{section.title !== '免责声明' && <Link className={styles.ask} href={`${continueUrl}&question=${encodeURIComponent(chapterQuestion(section.title, `### ${section.title}\n\n${section.body}`, 350))}`}>针对这一节提问<ArrowUpRight size={15} aria-hidden /></Link>}</div>
+          <summary><span className={styles.number}>{String(i + 1).padStart(2, '0')}</span><h2>{section.title}</h2><span className={styles.toggle} aria-hidden><span>展开</span><span>收起</span></span></summary>
+          <div className={styles.body}><Markdown content={`${section.body}\n\n${parsed.definitions}`} />{section.title !== '免责声明' && <Link className={styles.ask} href={`${continueUrl}&question=${encodeURIComponent(chapterQuestion(section.title, `### ${section.title}\n\n${section.body}`, 350))}`}>针对这一节提问<ArrowUpRight size={15} aria-hidden /></Link>}<a href="#report-directory" className={styles.returnLink}>返回目录 ↑</a></div>
         </details>)}
       </>}
       {suggestions.length > 0 && <section className={styles.followups}><p className={styles.eyebrow}>接下来，可以继续探索</p>{suggestions.map(question => <Link key={question} href={`${continueUrl}&question=${encodeURIComponent(question)}`}>{question}<ArrowUpRight size={16} aria-hidden /></Link>)}</section>}

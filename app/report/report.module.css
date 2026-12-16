@@ -1,0 +1,24 @@
+.report { --color-primary:#a53825; --color-text-secondary:#65584d; --color-border:#dacfb9; background:#fffaf1; overflow-wrap:anywhere; }
+.cover {
+  padding:clamp(22px,5vw,44px); margin-bottom:26px;
+  background:linear-gradient(90deg,#093e42fa,#104c50d9 52%,#154d5045),url('/images/ink/mountain-mist.webp') center / cover;
+}
+.cover h1 { color:#fffaf1; font:500 clamp(25px,4vw,36px)/1.5 var(--font-display); }
+.cover p { color:#ffe5b2; line-height:1.9; }
+.report :global(.report-directory) { background:#f8efda; border-radius:4px; box-shadow:none; }
+.report :global(.report-directory) button { min-height:44px; white-space:normal; color:#115650; border-radius:4px; }
+.report :global(.report-chapter) { border:0; border-radius:0; border-top:1px solid var(--color-border); background:transparent; box-shadow:none; margin-bottom:0; }
+.report :global(.report-chapter) button[aria-expanded] { color:#104f4b; padding-inline:0; text-align:left; white-space:normal; }
+.report :global(.report-chapter-body) { padding:12px 0 24px; background:transparent; border:none; font-size:clamp(16px,1.6vw,18px); line-height:1.95; }
+.report :global(.report-chapter-body) button { border-radius:4px; }
+.report :global(.report-chapter-body) p { line-height:1.95; margin-bottom:1em; }
+.report :global(.report-chapter-body) details { border:0; padding:0; }
+.report :global(.report-chapter-body) summary { color:#125953; min-height:44px; }
+
+.report { --color-wuxing-wood:#087055; --color-wuxing-fire:#af3021; --color-wuxing-earth:#864433; --color-wuxing-metal:#885706; --color-wuxing-water:#205790; }
+.report section[aria-label="四柱摘要"] > div:nth-child(2) > div { border-radius:4px; box-shadow:none; }
+.report h2 { color:#105b56; }
+@media(max-width:360px) {
+  .report section[aria-label="四柱摘要"] span { font-size:12px; }
+  .report section[aria-label="四柱摘要"] span:first-child { font-size:22px; }
+}

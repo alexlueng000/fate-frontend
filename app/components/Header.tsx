@@ -7,6 +7,7 @@ import { usePathname, useRouter } from 'next/navigation';
 import Link from 'next/link';
 import Image from 'next/image';
 import { useUser, logout } from '@/app/lib/auth';
+import { useHydrated } from '@/app/lib/useHydrated';
 import {
   ChevronDown,
   LogOut,
@@ -34,7 +35,8 @@ type MobileNavLink = {
 export default function Header() {
   const router = useRouter();
   const pathname = usePathname();
-  const { user: me } = useUser();
+  const { user } = useUser();
+  const me = useHydrated() ? user : null;
   const [menuOpen, setMenuOpen] = useState(false);
   const [mobileNavOpen, setMobileNavOpen] = useState(false);
   const menuRef = useRef<HTMLDivElement | null>(null);

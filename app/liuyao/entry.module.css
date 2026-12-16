@@ -1,14 +1,14 @@
 .page {
   --color-bg: #FBF7F2;
-  --color-primary: #C17B5A;
+  --color-primary: #983e2b;
   --color-primary-hover: #A66547;
   --color-primary-active: #93583F;
   --color-primary-glow: rgba(193, 123, 90, 0.15);
   --color-text-primary: #3D3429;
   --color-text-body: #3D3429;
-  --color-text-secondary: #7A6E63;
-  --color-text-muted: #7A6E63;
-  --color-text-hint: #7A6E63;
+  --color-text-secondary: #65584d;
+  --color-text-muted: #65584d;
+  --color-text-hint: #65584d;
   --color-bg-elevated: #FFFFFF;
   --color-bg-card: #FFFFFF;
   --color-bg-alt: #F6F1E9;
@@ -42,7 +42,7 @@
 .skeleton span { display:block; height:12px; background:#E8DDD0; border-radius:6px; margin:14px 0; animation:reading-breathe 1.8s ease-in-out infinite; }
 .skeleton span:nth-of-type(2) { width:88%; animation-delay:150ms; }
 .skeleton span:nth-of-type(3) { width:66%; animation-delay:300ms; }
-.skeleton small { display:block; margin-top:24px; color:#7A6E63; line-height:1.8; }
+.skeleton small { display:block; margin-top:24px; color:#65584d; line-height:1.8; }
 @keyframes reading-breathe { 50% { opacity:.4; } }
 @media(prefers-reduced-motion:reduce) { .skeleton span { animation:none; } }
 @media(max-width:767px) {
@@ -76,7 +76,7 @@
   min-height: 50px;
   min-width: 200px;
   letter-spacing: 0.04em;
-  color: #3D3429;
+  color: #FBF7F2;
 }
 
 .page form button[type='submit']:hover:not(:disabled) {
@@ -112,4 +112,66 @@
     font-size: 28px;
     line-height: 1.45;
   }
+}
+
+.page:has(.guest) { background:linear-gradient(var(--color-bg) 55%,#fbf7f2aa 76%,transparent),url('/images/liuyao/blossom.webp') center bottom / 100% auto no-repeat; }
+.heading,.guest { margin-inline:auto; }
+.page .heading { margin-bottom:22px; text-align:left; }
+.page .heading h1 { color:#105b56; font-family:var(--font-display); }
+.heading > div { display:none; }
+.heading p { margin-top:8px; font-size:15px; }
+.page .guest textarea { width:100%; min-height:152px; border:1px solid #b7a697; border-radius:4px; background:#fffdf9; }
+.page .guest textarea:focus { outline:2px solid var(--color-primary); outline-offset:2px; }
+.page .guest form button { border-radius:4px; box-shadow:none; }
+.scope { margin:14px auto 0; color:var(--color-text-secondary); font-size:14px; line-height:1.8; text-wrap:balance; text-align:center; }
+.signIn { display:flex; justify-content:center; gap:8px; align-items:center; color:var(--color-primary); font-size:14px; margin-top:8px; }
+.error { font-size:14px; margin-top:8px; color:var(--color-primary); }
+.preview { padding:14px 0 0; font-size:15px; line-height:1.8; border-bottom:1px solid var(--color-border); }
+.preview button { color:var(--color-primary); margin-right:24px; text-decoration:underline; text-underline-offset:4px; }
+
+.examples { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:6px; }
+.guest .examples button { padding:6px 2px; font-size:14px; color:#185952; background:#e8f0e8; border-color:#adc6bd; }
+.guest .examples button[aria-pressed=true] { background:#155b55; color:#fffaf0; }
+@media(max-width:359px) { .examples { grid-template-columns:1fr 1fr; } }
+
+.page .heading { max-width:768px; padding:30px clamp(18px,4vw,36px); margin-bottom:0; background:linear-gradient(95deg,#0b4044fa,#154d50d9 58%,#1e535350),url('/images/liuyao/blossom.webp') center 46% / cover; }
+.page .heading h1 { color:#fffaf1; font-size:clamp(26px,4vw,36px); }
+.page .heading p { max-width:30em; color:#ffebc4; line-height:1.8; }
+.page .guest { max-width:768px; }
+.page .questionForm { background:#fffdf8; border:1px solid var(--color-border); padding:clamp(18px,4vw,32px); border-radius:0 0 4px 4px; box-shadow:none; }
+.page .questionForm :is(button,textarea,input,a) { border-radius:4px; box-shadow:none; }
+.page .questionForm textarea { background:#fffaf1; min-height:120px; }
+.page .questionForm textarea:focus-visible { outline:2px solid #145953; outline-offset:2px; }
+.page .examples button { padding:6px 2px; font-size:14px; color:#185952; background:#e8f0e8; border-color:#adc6bd; }
+.page .examples button[aria-pressed=true] { background:#155b55; color:#fffaf0; }
+.page .questionForm fieldset button[aria-pressed=true]:has(p) { background:#edf3ea; color:#105b56; border-color:#155953; }
+.coins { display:grid; justify-items:center; text-align:center; gap:14px; font-size:14px; line-height:1.8; color:#625448; }
+.coins div { display:flex; gap:16px; }
+.coins i { display:grid; place-items:center; width:52px; height:52px; border:4px double #875f32; background:#e7c581; border-radius:50%; }
+.coins i::after { content:''; width:15px; height:15px; border:2px solid #875f32; background:#fffdf8; }
+.page .result > div,.page .hexagrams > div:nth-child(2) > div { border-radius:4px; box-shadow:none; }
+.page .hexagrams h3 { color:#105b56; }
+.result :global(.msg-md) p { font-size:16px; line-height:1.95; margin-bottom:1em; }
+.result :global(.msg-md) :is(h3,h4) { color:#105b56; font-family:var(--font-display); margin:1.4em 0 .6em; }
+@media(max-width:600px) {
+  .page .heading { padding-block:20px; }
+  .page .questionForm fieldset button:has(p) { display:block; min-height:44px; padding:10px; }
+  .page .questionForm fieldset button:has(p) p { font-size:13px; }
+  .page .hexagrams { padding:20px 10px; }
+}
+
+.yao { display:flex; align-items:center; gap:10px; padding:10px 0; }
+.yao[data-moving=true] { background:#faecda; }
+.moving { position:absolute; left:100%; margin-left:2px; color:#983e2b; font-size:12px; }
+.yao > div:last-child { padding-left:8px; }
+.page .hexagrams [class*='shadow-'] { border-radius:4px; padding-inline:12px; }
+.methods { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:12px; }
+.page .methods button { display:block; white-space:normal; }
+@media(max-width:640px) {
+  .page .examples { grid-template-columns:repeat(3,minmax(0,1fr)); }
+  .page .guest .examples { grid-template-columns:repeat(2,minmax(0,1fr)); }
+  .methods { grid-template-columns:1fr; gap:8px; }
+  .page .methods button > div { margin-bottom:0; }
+  .page .methods button p { margin-top:2px; }
+  .page .heading p { font-size:14px; }
 }

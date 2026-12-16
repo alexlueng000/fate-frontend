@@ -11,6 +11,7 @@ import BottomNav from './components/Navigation/BottomNav';
 import { UserProvider, useUser, fetchMe, getAuthToken } from './lib/auth';
 import { DisclaimerModal } from './components/DisclaimerModal';
 import { hasAcceptedDisclaimer, setDisclaimerAccepted } from './lib/disclaimer';
+import { useHydrated } from '@/app/lib/useHydrated';
 
 function LayoutBody({ children }: { children: ReactNode }) {
   const { user, setUser } = useUser();
@@ -18,7 +19,7 @@ function LayoutBody({ children }: { children: ReactNode }) {
   const fetchAttempted = useRef(false);
   const pathname = usePathname();
   const chatShellRef = useChatViewport(pathname === '/panel');
-  const isLoggedIn = Boolean(user) || Boolean(getAuthToken());
+  const isLoggedIn = useHydrated() && (Boolean(user) || Boolean(getAuthToken()));
 
   // 检查用户认证（只执行一次）
   useEffect(() => {

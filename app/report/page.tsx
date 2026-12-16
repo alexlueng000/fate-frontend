@@ -12,6 +12,7 @@ import { api } from '@/app/lib/api';
 import { trackEvent } from '@/app/lib/analytics/track';
 import ReportReader from '@/app/components/report/ReportReader';
 import SectionQuestion from '@/app/components/report/SectionQuestion';
+import styles from './report.module.css';
 import type { ReportSection } from '@/app/lib/report/sections';
 import { getWuxing, wuxingColor, type Wuxing } from '@/app/components/WuXing';
 import { Paipan } from '@/app/lib/chat/types';
@@ -268,10 +269,10 @@ export default function ReportPage() {
   const questions = parsedReport.questions.slice(0, 3);
 
   return (
-    <div className="reading-workspace report-workspace min-h-full bg-[var(--color-bg)]" ref={scrollRef}>
+    <div className={styles.report + " reading-workspace report-workspace min-h-full"} ref={scrollRef}>
       <div className="max-w-4xl mx-auto px-4 sm:px-8 py-8 sm:py-10">
         {/* Header */}
-        <header className="mb-8 sm:mb-10">
+        <header className={styles.cover}>
           <h1 className="font-serif text-3xl sm:text-4xl text-[var(--color-text-primary)] mb-3 tracking-wide">
             命理分析报告
           </h1>

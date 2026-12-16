@@ -19,3 +19,26 @@
 .navigation button{border:1px solid var(--color-border);border-radius:10px;background:var(--color-bg-elevated);text-align:left}
 @media(max-width:700px){.navigation{grid-template-columns:repeat(2,minmax(0,1fr));padding:16px}.section{border-radius:16px}}
 @media(max-width:440px){.navigation{grid-template-columns:minmax(0,1fr)}}
+
+.page { --color-primary:#a53825; --color-text-secondary:#65584d; --color-border:#dacfb9; background:#fffaf1; }
+.page .header {
+  padding:clamp(20px,4vw,40px); color:#fffaf0;
+  background:linear-gradient(90deg,#073c40fa,#104c50df 55%,#154d5080),url('/images/ink/mountain-mist.webp') center / cover;
+}
+.page .header h1 { color:inherit; text-wrap:balance; }
+.header .eyebrow { color:#ffe2a7; font-size:14px; }
+.header .caption { color:#fff3df; font-size:13px; }
+.page .links :is(a,button) { border-radius:4px; color:#144d49; background:#fffaf1; }
+.page .links button { color:#fffaf1; background:#093e42aa; }
+.page .context { border-radius:0; background:#f8efda; padding:10px 18px; }
+.context summary { line-height:1.8; padding-block:10px; }
+.page .navigation { border:0; border-radius:0; background:none; padding:0; scroll-margin-top:24px; }
+.page .navigation button { min-width:0; min-height:46px; border-radius:4px; color:#125550; background:#eaf0e6; border-color:#cbdacb; white-space:normal; }
+.page .section { background:none; border:0; border-top:1px solid var(--color-border); border-radius:0; box-shadow:none; padding:16px 0; scroll-margin-top:16px; }
+.section h2 { color:#124f4d; font-family:var(--font-display); }
+.section .toggle { flex:none; color:#72543b; font-size:13px; }
+.section[open] .toggle span:first-child,.section:not([open]) .toggle span:last-child { display:none; }
+.page .body,.page article.section { font-size:clamp(16px,1.6vw,18px); line-height:1.95; }
+.body p { margin-bottom:1em; }
+.page .ask,.returnLink { display:inline-flex; align-items:center; min-height:44px; font-size:14px; margin-right:20px; }
+.returnLink { color:#145953; }

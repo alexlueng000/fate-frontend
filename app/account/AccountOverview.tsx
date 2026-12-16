@@ -3,7 +3,7 @@ import { Button as UiButton } from '@/app/components/ui';
 
 
 import Link from 'next/link';
-import { ArrowLeft, ArrowUpRight, ChevronRight, FileText, History, Loader2, LogOut, MessageSquare, Settings } from 'lucide-react';
+import { BookOpen, CalendarDays, ArrowLeft, ArrowUpRight, ChevronRight, FileText, History, Loader2, LogOut, MessageSquare, Settings } from 'lucide-react';
 import type { User } from '@/app/lib/auth';
 import styles from './account.module.css';
 
@@ -26,7 +26,9 @@ type Props = {
 };
 
 const actions = [
-  { href: '/profile/edit', title: '个人档案', description: '管理出生信息与个人资料', icon: FileText },
+  { href: '/profile/edit?returnTo=/account', title: '个人档案', description: '管理出生信息与个人资料', icon: FileText },
+  { href: '/profile/view', title: '我的命盘', description: '查看四柱、五行和大运流年', icon: CalendarDays },
+  { href: '/report', title: '命理报告', description: '按章节阅读个人解读', icon: BookOpen },
   { href: '/history', title: '我的解读记录', description: '回顾过往解读与对话', icon: History },
   { href: '/feedback', title: '意见反馈', description: '告诉我们你的建议与遇到的问题', icon: MessageSquare },
 ];
@@ -86,6 +88,7 @@ export default function AccountOverview({ user, quota, quotaLoading, quotaError,
                   <strong>{remaining.toLocaleString('zh-CN')}</strong>
                   <span className={styles.balanceLabel}>次</span>
                 </p>
+                {quota.total > 0 && <progress className={styles.meter} aria-label="剩余解读次数" value={Math.min(remaining, quota.total)} max={quota.total} />}
                 <p className={styles.quotaDetail}>共 {quota.total.toLocaleString('zh-CN')} 次<span aria-hidden="true"> · </span>已用 {quota.used.toLocaleString('zh-CN')} 次</p>
               </>
             )}

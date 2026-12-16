@@ -434,3 +434,23 @@
 
 .form,.skeletonForm{border-radius:18px;box-shadow:var(--shadow-md);background-color:var(--color-bg-elevated);background-image:linear-gradient(rgba(255,252,248,.97),rgba(255,252,248,.97)),url('/images/ink/bamboo.webp');background-position:right bottom;background-size:auto,220px auto;background-repeat:no-repeat}
 .sectionIndex{display:grid;place-items:center;width:28px;height:28px;padding:0;border-radius:50%;background:#f6e5df}
+
+.page { --color-primary:#a53825; --color-text-secondary:#64594f; --color-text-muted:#685c50; --color-border:#d8cbb8; --radius-md:4px; background:#fffaf1; }
+.page .introCopy { padding:26px 22px; background:linear-gradient(95deg,#0c4044fa,#104c50d9 60%,#174c508c),url('/images/ink/bamboo.webp') right center / cover; }
+.introCopy .eyebrow { color:#ffe1a5; font-size:13px; }
+.page .introCopy :is(h1,p.lead) { color:#fffaf1; }
+.page .impactNote { margin-top:0; border-radius:0; background:#f8efda; padding:16px; }
+.page .sectionHeading h2 { color:#145650; font-family:var(--font-display); }
+.page :is(.segmentButton,.radioLabel,.primaryButton,.deleteButton,.form,.locationField input) { border-radius:4px; }
+.page .segmentSelected { color:#fffaf1; background:#155953; border-color:#155953; }
+.page .radioLabel:has(input:checked) { color:#155953; background:#e8efe6; border-color:#155953; }
+.page .submitArea { display:grid; gap:14px; }
+.review { color:#175650; font-size:14px; line-height:1.85; overflow-wrap:anywhere; }
+@media(max-width:640px) {
+  .page .layout { padding:14px 16px 32px; gap:22px; }
+  .page .backButton { margin-bottom:6px; }
+  .page .introCopy { padding:18px; }
+  .page .introCopy h1 { font-size:24px; margin-top:6px; }
+  .page .lead { margin-top:8px; font-size:14px; }
+  .page .locationField input { font-size:16px; }
+}
