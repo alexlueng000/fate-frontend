@@ -29,11 +29,11 @@ export function ReadingSection({ title, content, defaultOpen = false, children, 
   onDiscuss: () => void; busy: boolean;
 }) {
   return <details className={styles.section} open={defaultOpen}>
-    <summary><h2>{title}</h2><span className={styles.toggle}><span>展开 / 收起</span><ChevronDown size={18} aria-hidden /></span></summary>
+    <summary><h2>{title}</h2><span className={styles.toggle}><span className={styles.expand}>展开</span><span className={styles.collapse}>收起</span><ChevronDown size={18} aria-hidden /></span></summary>
     <div className={styles.sectionBody}>
       {content ? <ReadingParagraphs content={content} /> : <p className={styles.muted}>这一部分暂时还没有内容，可以先看看其他提醒。</p>}
       {children}
-      <button type="button" className={styles.discuss} onClick={onDiscuss} disabled={busy} aria-label={`想就${title}聊聊`}>想就这部分聊聊 <span aria-hidden>→</span></button>
+      {content && <button type="button" className={styles.discuss} onClick={onDiscuss} disabled={busy} aria-label={`想就${title}聊聊`}>想就这部分聊聊 <span aria-hidden>→</span></button>}
     </div>
   </details>;
 }

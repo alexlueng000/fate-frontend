@@ -1,12 +1,12 @@
 'use client';
-import { Button as UiButton, Input as UiInput, Select as UiSelect } from '@/app/components/ui';
+import { Button as UiButton, Input as UiInput } from '@/app/components/ui';
 
 
 import Image from 'next/image';
 import styles from './BirthWelcome.module.css';
 import { FormEvent, useEffect, useMemo, useState } from 'react';
 import { useRouter } from 'next/navigation';
-import { ArrowRight, CalendarDays, Loader2, MapPin, ShieldCheck } from 'lucide-react';
+import { ArrowRight, Loader2, MapPin } from 'lucide-react';
 
 import { startGuestAnalysis } from '@/app/lib/api';
 import { trackEvent } from '@/app/lib/analytics/track';
@@ -91,49 +91,12 @@ export default function GuestAnalysisStartPage() {
       <Image src="/images/companion/watercolor.png" alt="" fill priority sizes="100vw" className={styles.backdrop} />
       <div className={styles.layout}>
         <section className={styles.invitation}>
-          <p className="text-sm text-[var(--color-text-muted)]">第一次见面</p>
-          <h1
-            className={styles.title}
-            style={{ fontFamily: 'var(--font-display)' }}
-          >
-            先告诉我你的出生信息，<br />我来认识你。
-          </h1>
-          <p className={styles.description}>
-            不用注册。填完后，会先给你一份白话解读。内容只作为自我观察的参考，不替代现实判断。
-          </p>
-
-          <div className={styles.notes}>
-            <div className="flex gap-3">
-              <CalendarDays className="mt-1 h-4 w-4 shrink-0 text-[var(--color-primary)]" aria-hidden />
-              <p className="text-sm leading-6 text-[var(--color-text-secondary)]">
-                首次结果会先给白话总结，命盘细节放在后面。
-              </p>
-            </div>
-            <div className="flex gap-3">
-              <ShieldCheck className="mt-1 h-4 w-4 shrink-0 text-[var(--color-primary)]" aria-hidden />
-              <p className="text-sm leading-6 text-[var(--color-text-secondary)]">
-                游客每天可看一次，登录后可保存，并继续聊。
-              </p>
-            </div>
-          </div>
+          <h1>先从你的出生信息开始</h1>
+          <p>无需注册，填写后即可查看命盘和白话解读。</p>
+          <p className={styles.notes}>请按出生时使用的历法填写日期，时间按北京时间填写。出生时间会影响时柱，不确定时建议先核实。</p>
         </section>
 
-        <form
-          onSubmit={handleSubmit}
-          className={styles.form}
-        >
-          <div className={styles.formHeader}>
-            <h2
-              className="text-xl font-medium text-[var(--color-text-primary)]"
-              style={{ fontFamily: 'var(--font-display)' }}
-            >
-              你的出生信息
-            </h2>
-            <p className="mt-2 text-sm leading-6 text-[var(--color-text-secondary)]">
-              时间和地点越准确，解读越稳。不确定也没关系。
-            </p>
-          </div>
-
+        <form onSubmit={handleSubmit} className={styles.form}>
           <div className={styles.fields}>
             <div>
               <label htmlFor="display-name" className="mb-2 block text-sm text-[var(--color-text-secondary)]">
@@ -177,25 +140,23 @@ export default function GuestAnalysisStartPage() {
               </div>
             </div>
 
-            <div>
-              <label htmlFor="calendar-type" className="mb-2 block text-sm text-[var(--color-text-secondary)]">
-                历法
-              </label>
-              <UiSelect
-                id="calendar-type"
-                value={calendarType}
-                onChange={(event) => setCalendarType(event.target.value as CalendarType)}
-                className="input"
-              >
-                <option value="solar">公历</option>
-                <option value="lunar">农历</option>
-              </UiSelect>
-            </div>
+            <fieldset>
+              <legend className="mb-2 text-sm">出生历法</legend>
+              <div className={styles.calendar}>
+                {(['solar', 'lunar'] as const).map(type => (
+                  <label key={type}>
+                    <input type="radio" className="sr-only" name="calendar" value={type}
+                      checked={calendarType === type} onChange={() => { setCalendarType(type); setBirthDate(''); }} />
+                    {type === 'solar' ? '公历' : '农历'}
+                  </label>
+                ))}
+              </div>
+            </fieldset>
 
             <div className={styles.dateTime}>
               <div>
                 <label htmlFor="birth-date" className="mb-2 block text-sm text-[var(--color-text-secondary)]">
-                  出生日期
+                  {calendarType === 'lunar' ? '农历出生日期' : '出生日期'}
                 </label>
                 <UiInput
                   id="birth-date"
@@ -243,20 +204,30 @@ export default function GuestAnalysisStartPage() {
                 出生地点
               </label>
               <div className="relative">
-                <MapPin className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[var(--color-text-hint)]" aria-hidden />
+                <MapPin className="pointer-events-none absolute right-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[var(--color-text-hint)]" aria-hidden />
                 <UiInput
                   id="birth-location"
+                  autoComplete="address-level2"
+                  list="birth-cities"
                   value={birthLocation}
                   onChange={(event) => {
                     setBirthLocation(event.target.value);
                     setFieldErrors((prev) => ({ ...prev, birthLocation: undefined }));
                   }}
-                  className="input pl-10"
-                  placeholder="例如：广东深圳"
+                  className="input"
+                  placeholder="省市或区县，如广东深圳南山"
                   maxLength={100}
                   aria-invalid={Boolean(fieldErrors.birthLocation)}
                 />
               </div>
+              <datalist id="birth-cities">
+                {['北京', '上海', '天津', '重庆', '广东广州', '广东深圳', '江苏南京', '江苏苏州',
+                  '浙江杭州', '四川成都', '湖北武汉', '陕西西安', '湖南长沙', '福建福州',
+                  '山东济南', '山东青岛', '河南郑州', '安徽合肥', '辽宁沈阳', '云南昆明',
+                  '广西南宁', '河北石家庄', '山西太原', '江西南昌', '吉林长春', '黑龙江哈尔滨',
+                  '贵州贵阳', '甘肃兰州', '海南海口', '青海西宁', '内蒙古呼和浩特', '宁夏银川',
+                  '新疆乌鲁木齐', '西藏拉萨'].map(city => <option key={city} value={city} />)}
+              </datalist>
               {fieldErrors.birthLocation && (
                 <p className="mt-2 text-sm text-[var(--color-primary)]" role="alert">
                   {fieldErrors.birthLocation}
@@ -292,7 +263,7 @@ export default function GuestAnalysisStartPage() {
             </UiButton>
 
             <p className="text-center text-xs leading-5 text-[var(--color-text-muted)]">
-              登录后可保存，并继续追问。
+              游客每天可看一次 · 登录后可保存并追问
             </p>
           </div>
         </form>

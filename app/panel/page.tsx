@@ -1,4 +1,5 @@
 'use client';
+import { takeReadingDraft, type ReadingDraft } from '@/app/lib/chat/readingDraft';
 import { Button as UiButton } from '@/app/components/ui';
 
 
@@ -122,6 +123,7 @@ export default function PanelPage() {
   const [msgs, setMsgs] = useState<Msg[]>([]);
   const hasDiscussion = msgs.some(m => m.role === 'user' || (m.role === 'assistant' && m.meta?.kind !== 'intro'));
   const [dailyContext, setDailyContext] = useState<DailyChatContext | null>(null);
+  const [reading, setReading] = useState<ReadingDraft | null>(null);
   const [input, setInput] = useState('');
   const [loading, setLoading] = useState(false);
   const [booting, setBooting] = useState(false);
@@ -160,6 +162,7 @@ export default function PanelPage() {
 
   useEffect(() => {
     const params = new URLSearchParams(window.location.search);
+    if (params.has('reading')) return;
     const context = readDailyContext(params);
     setDailyContext(context);
     const initialQuestion = params.get('q') || (context ? `今天的主题：${context.theme}。\n今日提醒：${context.reminder}\n想结合我的情况，聊聊这段提醒。` : '');
@@ -291,6 +294,54 @@ export default function PanelPage() {
       const token = getAuthToken();
       if (!token) { router.replace(`/login?redirect=${encodeURIComponent(returnTo)}`); return; }
 
+      // Try restore existing session
+      const query = new URLSearchParams(window.location.search);
+      const requested = query.get('reading');
+      if (requested !== null && !/^bazi_conv_[1-9]\d*$/.test(requested)) {
+        setErr("无法读取这次解读的命盘，请返回解读页重新追问。");
+        return;
+      }
+      const active = requested || getActiveConversationId() || sessionStorage.getItem('conversation_id');
+      const startingTask = !requested && query.get('auto') === '1';
+      if (active && !startingTask) {
+        try {
+          const detail = await historyApi.detail(Number(active.replace(/^(bazi_conv_|conv_)/, '')));
+          if (!alive) return;
+          if (requested && (detail.type !== 'bazi' || !detail.profile?.bazi_chart ||
+              requested !== 'bazi_conv_' + detail.id)) {
+            setErr("无法读取这次解读的命盘，请返回解读页重新追问。");
+            return;
+          }
+          if (detail.type !== 'bazi') { clearActiveConversationId(); }
+          else {
+            applySavedContext(detail);
+            const introContent = await fetchBaziIntro();
+            if (!alive) return;
+            const rows = detail.messages.filter((message, index) => (message.role === 'user' || message.role === 'assistant')
+              && !(index === 0 && message.role === 'user' && message.content.startsWith('我的命盘信息如下')));
+            const restored: Msg[] = rows.length ? rows.map(restoreStoredMessage)
+              : [{ role: 'assistant', content: introContent, meta: { kind: 'intro' } }];
+            if (requested) {
+              const draft = takeReadingDraft(requested);
+              if (draft && !rows.length) {
+                setReading(draft);
+                setInput(draft.text);
+              }
+              sessionStorage.setItem('conversation_id', active);
+            }
+            setConversationId(active);
+            setMsgs(restored);
+            saveConversation(active, restored);
+            return;
+          }
+        } catch (failure) {
+          if (!alive) return;
+          if (requested) { setErr("无法读取这次解读的命盘，请返回解读页重新追问。"); return; }
+          if (failure instanceof ConversationUnavailableError && failure.status === 404) clearActiveConversationId();
+          else { setErr('暂时无法读取已保存的会话，请重新加载。'); return; }
+        }
+      }
+
       // Fetch profile
       try {
         const profileRes = await fetch(api('/profile/me'), {
@@ -303,34 +354,6 @@ export default function PanelPage() {
         if (alive) setProfile(profileData);
       } catch {
         // profile fetch failed, continue anyway
-      }
-
-      // Try restore existing session
-      const active = getActiveConversationId() || sessionStorage.getItem('conversation_id');
-      const startingTask = new URLSearchParams(window.location.search).get('auto') === '1';
-      if (active && !startingTask) {
-        try {
-          const detail = await historyApi.detail(Number(active.replace(/^(bazi_conv_|conv_)/, '')));
-          if (!alive) return;
-          if (detail.type !== 'bazi') { clearActiveConversationId(); }
-          else {
-            applySavedContext(detail);
-            const introContent = await fetchBaziIntro();
-            if (!alive) return;
-            const rows = detail.messages.filter((message, index) => (message.role === 'user' || message.role === 'assistant')
-              && !(index === 0 && message.role === 'user' && message.content.startsWith('我的命盘信息如下')));
-            const restored: Msg[] = rows.length ? rows.map(restoreStoredMessage)
-              : [{ role: 'assistant', content: introContent, meta: { kind: 'intro' } }];
-            setConversationId(active);
-            setMsgs(restored);
-            saveConversation(active, restored);
-            return;
-          }
-        } catch (failure) {
-          if (!alive) return;
-          if (failure instanceof ConversationUnavailableError && failure.status === 404) clearActiveConversationId();
-          else { setErr('暂时无法读取已保存的会话，请重新加载。'); return; }
-        }
       }
 
       // No session → call /chat/init to get conversation_id, show static intro
@@ -427,6 +450,7 @@ export default function PanelPage() {
     const content = input.trim();
     if (!content) return;
     setErr(null);
+    setReading(null);
     setInput('');
     setLoading(true);
     if (!firstMessageTrackedRef.current) {
@@ -476,6 +500,7 @@ export default function PanelPage() {
 
   const onKeyDown = (ev: React.KeyboardEvent<HTMLTextAreaElement>) => {
     if (window.matchMedia('(max-width: 767px)').matches) return;
+    if (reading || ev.nativeEvent.isComposing) return;
     if (ev.key === 'Enter' && !ev.shiftKey) { ev.preventDefault(); if (canSend) void send(); }
   };
 
@@ -545,6 +570,7 @@ export default function PanelPage() {
       setTaskContext(null);
       setDailyContext(null);
       pendingAutoPromptRef.current = '';
+      setReading(null);
       setInput('');
       setMsgs([introMsg]);
       saveConversation(cid, [introMsg]);
@@ -687,7 +713,14 @@ export default function PanelPage() {
 
       {/* Messages — flex-1, MessageList owns the scroll */}
       <div className="relative flex min-h-0 flex-1">
-        {!hasDiscussion ? <div className="reading-welcome" ref={scrollRef}>
+        {reading && !hasDiscussion ? <div className="reading-welcome" ref={scrollRef}>
+          <article className="reading-welcome-inner">
+            <p>来自你的八字解读</p>
+            <h2>{reading.title}</h2>
+            <blockquote className="my-5 whitespace-pre-wrap text-left leading-8 break-words">{reading.content}</blockquote>
+            <p>下方已填入原文，可以修改或补充问题后再发送。</p>
+          </article>
+        </div> : !hasDiscussion ? <div className="reading-welcome" ref={scrollRef}>
           <div className="reading-welcome-inner">
             <p className="consult-eyebrow">不用组织好语言，一两句话也可以</p>
             <h2 className="font-serif text-3xl sm:text-4xl leading-snug">想继续聊上次的事，<br className="hidden md:block" />还是有新的情况想说？</h2>
@@ -742,7 +775,7 @@ export default function PanelPage() {
             onStop={turn.stop}
             showRegenerate={false} showClear={false} allowEnterToSend={false} maxRows={4}
             placeholder={dailyContext ? '这段提醒，让你想到了什么？' : '说说现在的情况，一两句话也可以…'} />
-          <div className="reading-composer-meta"><span>可以接着聊，也可以换个话题</span><span>Enter 发送 · Shift+Enter 换行</span></div>
+          <div className="reading-composer-meta"><span>可以接着聊，也可以换个话题</span><span>{reading ? '点击发送按钮确认发送' : 'Enter 发送 · Shift+Enter 换行'}</span></div>
         </div>
         <p className="companion-disclaimer mt-2 text-center text-[11px] text-[var(--color-text-muted)]">传统文化视角与现实思考参考，决定由你做出。</p>
       </footer>

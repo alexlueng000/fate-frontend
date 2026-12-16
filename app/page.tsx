@@ -52,12 +52,13 @@ function StructuredData() {
 export default function LandingPage() {
   return <main className={styles.home}>
     <StructuredData /><AuthGate />
-    <section className={styles.hero}><Image src="/images/companion/lake.png" alt="" fill priority sizes="100vw" className={styles.heroArt} /><div className={styles.heroInner}>
+    <section className={styles.hero}><div className={styles.heroInner}>
       <div>
         <p className={styles.eyebrow}>易凡文化 · 每天一点陪伴</p>
         <h1 className={styles.title}><span>有人记得你是谁，</span><span>也记得你最近在经历什么。</span></h1>
-        <p className={styles.lead}>用八字理解自己的底色，用六爻看一件具体的事。<br />每天一句轻提醒，想说话时随时可以聊。</p>
-        <div className={styles.actions}><PrimaryCta entry="hero">开始认识自己</PrimaryCta><SecondaryCta entry="hero" event="home_liuyao_cta_click" href="/liuyao" className={styles.secondary}>问一件当下的事</SecondaryCta></div>
+        <p className={styles.lead}><span>用八字理解自己的底色，用六爻看一件具体的事。</span><span>每天一句轻提醒，想说话时随时可以聊。</span></p>
+        <div className={styles.landscape}><Image src="/images/companion/lake.png" alt="" fill priority sizes="100vw" className={styles.heroArt} /></div>
+        <div className={styles.actions}><PrimaryCta entry="hero">开始认识自己</PrimaryCta><SecondaryCta entry="hero" event="home_liuyao_cta_click" href="/liuyao" className={styles.secondary}>问一件具体的事</SecondaryCta></div>
         <p className={styles.note}>免费建立命盘 · 不强制每日打开 · 仅供参考</p>
       </div>
     </div></section>

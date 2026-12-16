@@ -1,4 +1,6 @@
 'use client';
+import { getWuxing } from '@/app/components/WuXing';
+import { stageReadingDraft } from '@/app/lib/chat/readingDraft';
 import { Button as UiButton } from '@/app/components/ui';
 
 
@@ -9,7 +11,7 @@ import { ArrowRight, CheckCircle2, Loader2, RefreshCw } from 'lucide-react';
 
 import { ReadingSection, overviewSentence, readingText } from '../ReadingSection';
 import styles from '../ReadingResult.module.css';
-import { bindGuestAnalysis, getGuestAnalysis, type GuestAnalysis } from '@/app/lib/api';
+import { bindGuestAnalysis, getGuestAnalysis, initReadingChat, type GuestAnalysis } from '@/app/lib/api';
 import { trackEvent } from '@/app/lib/analytics/track';
 import { useUser } from '@/app/lib/auth';
 import { savePaipanLocal } from '@/app/lib/chat/storage';
@@ -94,10 +96,22 @@ export default function GuestAnalysisResultPage() {
   const fourPillars = analysis ? getFourPillars(analysis) : null;
   const suggestionItems = useMemo(() => suggestions(result.suggestions), [result.suggestions]);
   const continuePath = `/analysis/result/${publicId}?intent=bind_continue`;
-  const loginHref = `/login?redirect=${encodeURIComponent(continuePath)}`;
   const hasStructuredResult = analysis?.analysis_result && Object.keys(analysis.analysis_result).length > 0;
 
-  const bindAndContinue = useCallback(async () => {
+  const chapters = useMemo(() => {
+    const data = (analysis?.analysis_result ?? {}) as AnalysisResult;
+    return [
+      ['personality', "性格底色", data.personality],
+      ['current_phase', "当前阶段提醒", data.current_phase],
+      ['career', "事业方向", data.career],
+      ['relationship', "感情关系", data.relationship],
+      ['wealth', "财富节奏", data.wealth],
+      ['overview', "关于你的整体印象", data.overview],
+      ['markdown', "写给你的解读", analysis?.analysis_markdown],
+    ] as const;
+  }, [analysis]);
+
+  const bindAndContinue = useCallback(async (section?: string) => {
     if (!analysis) return;
     setActionError(null);
     trackEvent('guest_analysis_continue_click', {
@@ -105,22 +119,33 @@ export default function GuestAnalysisResultPage() {
     });
 
     if (!user) {
-      router.push(loginHref);
+      const destination = section ? continuePath + '&section=' + encodeURIComponent(section) : continuePath;
+      router.push('/login?redirect=' + encodeURIComponent(destination));
       return;
     }
 
     setBinding(true);
     try {
-      await bindGuestAnalysis(analysis.public_id);
+      if (!bound) await bindGuestAnalysis(analysis.public_id);
       setBound(true);
       trackEvent('guest_analysis_bind_success', {
         payload: { public_id: analysis.public_id },
       });
-      const mingpan = getMingpan(analysis);
-      if (mingpan) savePaipanLocal(mingpan);
-      router.push('/dashboard');
+      const chapter = chapters.find(([key]) => key === section);
+      const content = chapter && readingText(chapter[2]);
+      if (chapter && content) {
+        const intro = '我想进一步了解「' + chapter[1] + '」这段解读：';
+        const { conversation_id } = await initReadingChat(analysis.public_id);
+        const path = stageReadingDraft(conversation_id, { title: chapter[1], content, text: intro + '\n' + content + '\n' });
+        if (autoBindStartedRef.current) router.replace(path);
+        else router.push(path);
+      } else {
+        const mingpan = getMingpan(analysis);
+        if (mingpan) savePaipanLocal(mingpan);
+        router.push('/dashboard');
+      }
     } catch (err) {
-      const message = err instanceof Error ? err.message : '保存失败，请稍后重试';
+      const message = err instanceof Error ? err.message : "保存失败，请稍后重试";
       setActionError(message);
       trackEvent('guest_analysis_bind_failed', {
         payload: { public_id: analysis.public_id, error: message.slice(0, 120) },
@@ -128,14 +153,14 @@ export default function GuestAnalysisResultPage() {
     } finally {
       setBinding(false);
     }
-  }, [analysis, loginHref, router, user]);
+  }, [analysis, bound, chapters, continuePath, router, user]);
 
   useEffect(() => {
-    if (!analysis || !user || bound || binding || autoBindStartedRef.current) return;
+    if (!analysis || !user || binding || autoBindStartedRef.current) return;
     const searchParams = new URLSearchParams(window.location.search);
     if (searchParams.get('intent') !== 'bind_continue') return;
     autoBindStartedRef.current = true;
-    void bindAndContinue();
+    void bindAndContinue(searchParams.get('section') || undefined);
   }, [analysis, bindAndContinue, binding, bound, user]);
 
   if (loading) {
@@ -171,7 +196,10 @@ export default function GuestAnalysisResultPage() {
       <div className={styles.content}>
         <header className={styles.intro}>
           <p className={styles.eyebrow}>写给你的一份解读</p>
-          <h1 className={styles.headline}>{summary}</h1>
+          <h1 className={styles.headline}>
+            {summary.split(/(?<=[，。！？；])/).map((phrase, index) =>
+              <span key={index} className="inline-block max-w-full">{phrase}</span>)}
+          </h1>
           <div className={styles.info} aria-label="本次解读使用的出生信息">
             <span>{analysis.gender === 'male' ? '男' : '女'}</span>
             <span>{analysis.calendar_type === 'lunar' ? '农历' : '公历'} {analysis.birth_date} {analysis.birth_time.slice(0, 5)}</span>
@@ -184,28 +212,30 @@ export default function GuestAnalysisResultPage() {
             ['年柱', fourPillars.year], ['月柱', fourPillars.month],
             ['日柱', fourPillars.day], ['时柱', fourPillars.hour],
           ].map(([label, pillar]) => <div key={label as string} className={styles.pillar}>
-            <dt>{label as string}</dt><dd>{(pillar as string[] | undefined)?.join('') || '-'}</dd>
+            <dt>{label as string}</dt><dd>{Array.from((pillar as string[] | undefined)?.join('') || '—').map((char, index) =>
+              <span key={index} data-element={getWuxing(char)}>{char}</span>)}</dd>
           </div>)}
         </dl>}
 
         <div className={styles.sections}>
-          {hasStructuredResult ? <>
-            <ReadingSection title="性格底色" content={readingText(result.personality)} defaultOpen onDiscuss={bindAndContinue} busy={binding} />
-            <ReadingSection title="当前阶段提醒" content={readingText(result.current_phase)} defaultOpen onDiscuss={bindAndContinue} busy={binding}>
-              {suggestionItems.length > 0 && <ul className={styles.suggestions}>{suggestionItems.map((item, index) => <li key={index}>{item}</li>)}</ul>}
-            </ReadingSection>
-            {[
-              ['事业方向', result.career], ['感情关系', result.relationship], ['财富节奏', result.wealth],
-            ].map(([title, content]) => <ReadingSection key={title as string} title={title as string} content={readingText(content)} onDiscuss={bindAndContinue} busy={binding} />)}
-            {overview && overview !== summary && <ReadingSection title="关于你的整体印象" content={overview} onDiscuss={bindAndContinue} busy={binding} />}
-          </> : analysis.analysis_markdown ? <ReadingSection title="写给你的解读" content={analysis.analysis_markdown} defaultOpen onDiscuss={bindAndContinue} busy={binding} /> : <p className={styles.muted}>这份解读暂时还没有内容，请稍后再回来看看。</p>}
+          {hasStructuredResult || analysis.analysis_markdown ? chapters.map(([key, title, value]) => {
+            if ((key === 'markdown') === Boolean(hasStructuredResult)) return null;
+            const content = readingText(value);
+            const showSuggestions = key === 'current_phase' && suggestionItems.length > 0;
+            if ((!content && !showSuggestions) || (key === 'overview' && overview === summary)) return null;
+            return <ReadingSection key={key} title={title} content={content}
+              defaultOpen={key === 'personality' || key === 'current_phase' || key === 'markdown'}
+              onDiscuss={() => void bindAndContinue(key)} busy={binding}>
+              {showSuggestions && <ul className={styles.suggestions}>{suggestionItems.map((item, index) => <li key={index}>{item}</li>)}</ul>}
+            </ReadingSection>;
+          }) : <p className={styles.muted}>{"这份解读暂时还没有内容，请稍后再回来看看。"}</p>}
         </div>
 
         <section className={styles.action} aria-labelledby="continue-reading-title">
           <h2 id="continue-reading-title">不用从头说，我们可以接着聊。</h2>
           <p>登录后，这份分析会被保存。之后每天的提醒和后续对话，都会基于这张命盘展开。它也会记得你关注过的事。</p>
           <div className={styles.buttons}>
-            <UiButton variant="primary" type="button" onClick={bindAndContinue} disabled={binding} className="btn btn-primary">
+            <UiButton variant="primary" type="button" onClick={() => void bindAndContinue()} disabled={binding} className="btn btn-primary">
               {binding ? <Loader2 className="h-4 w-4 animate-spin" aria-hidden /> : <ArrowRight className="h-4 w-4" aria-hidden />}
               {binding ? '正在保存这份解读…' : user ? '保存这份解读，继续聊' : '登录后继续聊'}
             </UiButton>
