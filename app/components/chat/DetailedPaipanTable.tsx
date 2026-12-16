@@ -3,6 +3,7 @@
 import { calculateDetailedPaipan } from '@/app/lib/bazi/calculator';
 import { getWuxing, wuxingColor } from '@/app/components/WuXing';
 import type { Paipan } from '@/app/lib/chat/types';
+import styles from './DetailedPaipanTable.module.css';
 
 interface DetailedPaipanTableProps {
   paipan: Paipan;
@@ -86,18 +87,10 @@ export function DetailedPaipanTable({ paipan }: DetailedPaipanTableProps) {
   ];
 
   return (
-    <div className="rounded-[var(--radius-lg)] border border-[var(--color-border)] bg-[var(--color-bg-card)] shadow-[var(--shadow-sm)] overflow-hidden">
-      {/* Hairline gold accent */}
-      <div className="h-px bg-gradient-to-r from-transparent via-[var(--color-gold)] to-transparent opacity-50" />
-
-      <div className="px-4 pt-3 pb-2">
-        <h3 className="font-serif text-sm font-semibold text-[var(--color-text-primary)] tracking-wide">
-          详细排盘
-        </h3>
-      </div>
-
+    <div className={styles.chart}>
       <div className="overflow-x-auto">
         <table className="w-full text-sm">
+          <caption>详细排盘</caption>
           <thead>
             <tr className="border-b border-[var(--color-border)]">
               <th className="px-3 py-2 text-left text-xs font-medium text-[var(--color-text-muted)] bg-[var(--color-bg)]">
@@ -156,8 +149,8 @@ export function DetailedPaipanTable({ paipan }: DetailedPaipanTableProps) {
                   {cg.map((gan, i) => {
                     const el = getWuxing(gan);
                     return (
-                      <span key={i} style={{ color: wuxingColor(el) }}>
-                        {gan}{el && `(${el})`}{i < cg.length - 1 ? ' ' : ''}
+                      <span key={i} className={styles.hiddenStem} style={{ color: wuxingColor(el) }}>
+                        {gan}<small>{el}</small>
                       </span>
                     );
                   })}
@@ -167,7 +160,7 @@ export function DetailedPaipanTable({ paipan }: DetailedPaipanTableProps) {
 
             {/* 十神（天干）*/}
             <tr className="border-b border-[var(--color-border-subtle)]">
-              <td className="px-3 py-2 text-xs font-medium text-[var(--color-text-secondary)]">十神（天干）</td>
+              <td>天干十神</td>
               <td className="px-3 py-2 text-center text-xs">{shi_shen_gan.year}</td>
               <td className="px-3 py-2 text-center text-xs">{shi_shen_gan.month}</td>
               <td className={`px-3 py-2 text-center text-xs ${DAY_HIGHLIGHT}`}>{shi_shen_gan.day}</td>
@@ -176,7 +169,7 @@ export function DetailedPaipanTable({ paipan }: DetailedPaipanTableProps) {
 
             {/* 十神（地支）*/}
             <tr className="border-b border-[var(--color-border-subtle)]">
-              <td className="px-3 py-2 text-xs font-medium text-[var(--color-text-secondary)]">十神（地支）</td>
+              <td>地支十神</td>
               <td className="px-3 py-2 text-center text-xs">{shi_shen_zhi.year}</td>
               <td className="px-3 py-2 text-center text-xs">{shi_shen_zhi.month}</td>
               <td className={`px-3 py-2 text-center text-xs ${DAY_HIGHLIGHT}`}>{shi_shen_zhi.day}</td>

@@ -713,12 +713,19 @@ export default function PanelPage() {
 
       {/* Messages — flex-1, MessageList owns the scroll */}
       <div className="relative flex min-h-0 flex-1">
-        {reading && !hasDiscussion ? <div className="reading-welcome" ref={scrollRef}>
+        {reading && !hasDiscussion ? <div className="reading-welcome reading-return" ref={scrollRef}>
           <article className="reading-welcome-inner">
-            <p>来自你的八字解读</p>
-            <h2>{reading.title}</h2>
-            <blockquote className="my-5 whitespace-pre-wrap text-left leading-8 break-words">{reading.content}</blockquote>
+            <header>
+              <p>来自你的八字解读</p>
+              <h2>{reading.title}</h2>
+            </header>
+            <blockquote>{reading.content}</blockquote>
             <p>下方已填入原文，可以修改或补充问题后再发送。</p>
+            <button type="button" onClick={() => {
+              const input = document.querySelector<HTMLTextAreaElement>('.companion-panel .reading-composer textarea');
+              input?.focus();
+              input?.setSelectionRange(input.value.length, input.value.length);
+            }}>补充我的问题 ↓</button>
           </article>
         </div> : !hasDiscussion ? <div className="reading-welcome" ref={scrollRef}>
           <div className="reading-welcome-inner">
@@ -774,7 +781,7 @@ export default function PanelPage() {
             onSend={send} onRegenerate={regenerate}
             onStop={turn.stop}
             showRegenerate={false} showClear={false} allowEnterToSend={false} maxRows={4}
-            placeholder={dailyContext ? '这段提醒，让你想到了什么？' : '说说现在的情况，一两句话也可以…'} />
+            placeholder={dailyContext ? '这段提醒让你想到了什么？' : '说说你想聊的事…'} />
           <div className="reading-composer-meta"><span>可以接着聊，也可以换个话题</span><span>{reading ? '点击发送按钮确认发送' : 'Enter 发送 · Shift+Enter 换行'}</span></div>
         </div>
         <p className="companion-disclaimer mt-2 text-center text-[11px] text-[var(--color-text-muted)]">传统文化视角与现实思考参考，决定由你做出。</p>

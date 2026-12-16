@@ -1,4 +1,5 @@
 'use client';
+import { getWuxing, wuxingColor } from '@/app/components/WuXing';
 
 interface FourPillars {
   year?: string[];
@@ -13,10 +14,10 @@ interface MiniPillarsProps {
 }
 
 const PILLARS = [
-  { key: 'year',  label: '年柱', latin: 'YEAR' },
-  { key: 'month', label: '月柱', latin: 'MONTH' },
-  { key: 'day',   label: '日主', latin: 'DAY' },
-  { key: 'hour',  label: '时柱', latin: 'HOUR' },
+  { key: 'year',  label: '年柱' },
+  { key: 'month', label: '月柱' },
+  { key: 'day',   label: '日柱' },
+  { key: 'hour',  label: '时柱' },
 ] as const;
 
 export function MiniPillars({ fourPillars, loading }: MiniPillarsProps) {
@@ -33,7 +34,7 @@ export function MiniPillars({ fourPillars, loading }: MiniPillarsProps) {
       role="group"
       aria-label="四柱命盘"
     >
-      {PILLARS.map(({ key, label, latin }, i) => {
+      {PILLARS.map(({ key, label }, i) => {
         const { gan, zhi } = data[i];
         const isDay = key === 'day';
         const showSkeleton = loading && !gan && !zhi;
@@ -41,14 +42,14 @@ export function MiniPillars({ fourPillars, loading }: MiniPillarsProps) {
         return (
           <div
             key={key}
-            className="flex flex-col items-center pt-1 pb-1.5"
+            className={`flex flex-col items-center py-3 ${isDay ? 'bg-[#f8efda]' : 'bg-[#fffaf1]'}`}
             aria-label={`${label} ${gan ?? ''}${zhi ?? ''}`.trim()}
           >
             <span
-              className="font-sans text-[10px] font-medium tracking-[0.14em] text-[var(--color-text-muted)] mb-1"
+              className="font-sans text-xs font-medium tracking-[0.14em] text-[#65584d] mb-2"
               aria-hidden
             >
-              {latin}
+              {label}
             </span>
             {showSkeleton ? (
               <div className="flex flex-col items-center gap-1 py-0.5">
@@ -58,15 +59,12 @@ export function MiniPillars({ fourPillars, loading }: MiniPillarsProps) {
             ) : (
               <div className="flex flex-col items-center leading-[1.05] font-serif">
                 <span
-                  className={`text-[1.5rem] sm:text-[1.75rem] font-medium ${
-                    isDay
-                      ? 'text-[var(--color-primary)]'
-                      : 'text-[var(--color-text-primary)]'
-                  }`}
+                  className="text-2xl font-medium"
+                  style={{ color: wuxingColor(getWuxing(gan ?? '')) }}
                 >
                   {gan || '—'}
                 </span>
-                <span className="mt-0.5 text-[1.0625rem] sm:text-[1.1875rem] font-normal text-[var(--color-text-body)]">
+                <span className="mt-1 text-2xl" style={{ color: wuxingColor(getWuxing(zhi ?? '')) }}>
                   {zhi || '—'}
                 </span>
               </div>

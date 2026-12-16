@@ -5,8 +5,8 @@ import { conversationHref, displayTitle } from './helpers';
 export function NextSteps({ latest, loading, hasProfile }: { latest: { item: ConversationListItem; type: HistoryType } | null; loading: boolean; hasProfile: boolean }) {
   const entries = [
     { title: '继续上次解读', text: loading ? '正在找回上次的话题…' : latest ? displayTitle(latest.item, latest.type) : '从第一段对话开始，慢慢了解自己', href: latest ? conversationHref(latest.item, latest.type) : '/panel' },
-    { title: '新开分析 · 八字', text: '看看自己的节奏与长期方向', href: hasProfile ? '/panel' : '/profile/create' },
-    { title: '新开分析 · 六爻', text: '为眼前在意的一件事，理理思路', href: '/liuyao' },
+    { title: '八字命盘', text: '查看四柱、五行和大运流年', href: hasProfile ? '/profile/view' : '/profile/create' },
+    { title: '六爻问事', text: '围绕眼前的一件事，理清思路', href: '/liuyao' },
   ];
   return <section className="mt-12 border-t border-[var(--color-border)]/50 pt-7" aria-labelledby="next-steps-title">
     <h2 id="next-steps-title" className="mb-4 text-sm text-[var(--color-text-secondary)]">接下来你可以</h2>

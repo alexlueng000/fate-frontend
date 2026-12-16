@@ -3,6 +3,7 @@
 import { Msg, Paipan } from '@/app/lib/chat/types';
 import { ComponentType, ReactNode, useState } from 'react';
 import Image from 'next/image';
+import './reading-messages.css';
 import { UserRound } from 'lucide-react';
 import { useUser } from '@/app/lib/auth';
 import { MessageRating } from './MessageRating';
@@ -116,7 +117,7 @@ export function MessageList({
           : parsed.questions;
 
         return (
-          <div key={i} className={`flex gap-2 sm:gap-3 ${isAssistant ? '' : 'flex-row-reverse'}`}>
+          <div key={i} data-speaker={m.role} aria-label={isAssistant ? '易凡解读' : '我的问题'} role="group" className={`flex gap-2 sm:gap-3 ${isAssistant ? '' : 'flex-row-reverse'}`}>
             <div className="flex h-8 w-8 shrink-0 items-center justify-center overflow-hidden rounded-full border border-[var(--color-border)] bg-[var(--color-bg-alt)] text-[var(--color-text-muted)] sm:h-10 sm:w-10">
               {isAssistant ? (
                 <Image src="/images/yifan-assistant-avatar.webp" alt="一帆命理助手" width={40} height={40} className="h-full w-full object-cover" />

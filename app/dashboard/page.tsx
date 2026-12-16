@@ -151,8 +151,8 @@ export default function DashboardPage() {
       <div className={styles.content}>
         <header className={styles.heading}>
           <div>
-            <p className={styles.eyebrow}>留一点时间，给今天的自己</p>
-            <h1 className="font-serif text-3xl sm:text-4xl">今日 · 静观其变</h1>
+            <p className={styles.eyebrow}>{new Intl.DateTimeFormat('zh-CN', { timeZone: 'Asia/Shanghai', month: 'long', day: 'numeric', weekday: 'long' }).format(new Date())}</p>
+            <h1>今日提醒</h1>
           </div>
           <details className={styles.profile}>
             <summary className="min-h-11 cursor-pointer py-3">你的出生信息</summary>
@@ -165,7 +165,7 @@ export default function DashboardPage() {
         </header>
         {error && <p role="status" className="mb-5 text-sm text-[var(--color-text-secondary)]">{error}，你仍可以读读今天的提醒。</p>}
         <DailyCompanionCard reminder={todayReminder} loading={reminderLoading} />
-        <FeedbackBar reminder={todayReminder} />
+        {!reminderLoading && <FeedbackBar reminder={todayReminder} />}
         <NextSteps latest={latest} loading={historyLoading} hasProfile={!!data.profile} />
       </div>
     </div>

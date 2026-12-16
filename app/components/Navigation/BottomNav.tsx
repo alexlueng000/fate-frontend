@@ -4,7 +4,7 @@ import { Button as UiButton } from '@/app/components/ui';
 
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { MoreHorizontal, X } from 'lucide-react';
 import { BOTTOM_NAV, MORE_NAV } from './items';
 
@@ -15,6 +15,7 @@ function matchActive(pathname: string, href: string) {
 export default function BottomNav() {
   const pathname = usePathname();
   const [moreOpen, setMoreOpen] = useState(false);
+  const navRef = useRef<HTMLElement>(null);
   const moreActive = MORE_NAV.some(({ href }) => matchActive(pathname, href));
 
   useEffect(() => {
@@ -28,9 +29,15 @@ export default function BottomNav() {
           <div className="absolute inset-0 bg-[rgba(42,37,34,0.28)]" />
           <section
             role="dialog"
+            onKeyDown={event => {
+              if (event.key === 'Escape') {
+                setMoreOpen(false);
+                navRef.current?.querySelector('button')?.focus();
+              }
+            }}
             aria-modal="true"
             aria-label="更多功能"
-            className="absolute inset-x-3 bottom-[calc(68px+env(safe-area-inset-bottom))] overflow-hidden rounded-[var(--radius-lg)] border border-[var(--color-border)] bg-[var(--color-bg-elevated)] shadow-[var(--shadow-lg)]"
+            className="ink-more-nav absolute inset-x-3 bottom-[calc(68px+env(safe-area-inset-bottom))] max-h-[70dvh] overflow-y-auto rounded-[4px] border border-[var(--color-border)] bg-[var(--color-bg-elevated)] shadow-[var(--shadow-lg)]"
             onClick={(event) => event.stopPropagation()}
           >
             <header className="flex items-center justify-between border-b border-[var(--color-border)] px-4 py-3">
@@ -42,6 +49,7 @@ export default function BottomNav() {
                 type="button"
                 onClick={() => setMoreOpen(false)}
                 aria-label="关闭更多功能"
+                autoFocus
                 className="flex h-11 w-11 items-center justify-center rounded-[var(--radius-md)] text-[var(--color-text-secondary)]"
               >
                 <X size={20} />
@@ -64,7 +72,7 @@ export default function BottomNav() {
       )}
 
       <div className="ink-bottom-nav fixed bottom-0 left-0 right-0 z-40 border-t border-[var(--color-border)] bg-[var(--color-bg-elevated)] shadow-[var(--shadow-lg)] pb-[env(safe-area-inset-bottom)]">
-        <nav aria-label="底部导航" className="flex items-stretch justify-around">
+        <nav ref={navRef} aria-label="底部导航" className="flex items-stretch justify-around">
           {BOTTOM_NAV.map(({ href, Icon, shortLabel }) => {
             const active = matchActive(pathname, href);
             return (
@@ -85,6 +93,7 @@ export default function BottomNav() {
             type="button"
             onClick={() => setMoreOpen((open) => !open)}
             aria-expanded={moreOpen}
+            data-active={moreActive || moreOpen}
             className={`flex min-h-[56px] flex-1 flex-col items-center justify-center gap-1 py-2 transition-colors duration-200 ${
               moreOpen || moreActive ? 'text-[var(--color-primary)]' : 'text-[var(--color-text-secondary)]'
             }`}

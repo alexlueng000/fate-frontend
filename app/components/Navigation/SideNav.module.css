@@ -16,3 +16,9 @@
 .motto span { writing-mode:vertical-rl; letter-spacing:.18em; }
 .motto span:nth-child(2) { padding-top:18px; }
 @media(max-width:1023px) { .inkSidebar{width:92px}.collapsed{width:56px}.motto{display:none} }
+
+.inkSidebar { background:#fbf7ef; border-right:1px solid #e4d8c6; }
+.inkSidebar nav a, .more summary { border-radius:4px; color:#665a4e; }
+.inkSidebar nav a[aria-current=page] { background:#dfebe1; color:#104f4b; font-weight:600; }
+.inkSidebar nav a:focus-visible { outline:2px solid #a53825; outline-offset:-2px; }
+.motto { color:#6e6659; }

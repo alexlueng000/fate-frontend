@@ -1,0 +1,23 @@
+.chart {
+  --color-wuxing-wood:#087055;
+  --color-wuxing-fire:#af3021;
+  --color-wuxing-earth:#864433;
+  --color-wuxing-metal:#885706;
+  --color-wuxing-water:#205790;
+  background:#fffdf7;
+  container-type:inline-size;
+  color:#433c34;
+}
+.chart caption { padding:12px 0; text-align:left; font:500 19px/1.6 var(--font-display); color:#104f4b; }
+.chart table { table-layout:fixed; border-collapse:collapse; }
+.chart :is(th,td) { text-align:center; padding:11px 3px; font-size:14px; line-height:1.6; overflow-wrap:anywhere; border-bottom:1px solid #e6ddcd; }
+.chart th { background:#e8efe6; color:#154f4b; }
+.chart td:first-child { color:#695744; background:#f9f4e9; }
+.chart :is(th,td):nth-child(4) { background:#faedd6; }
+.chart tbody tr:nth-child(-n+2) span { font:600 clamp(20px,6cqw,28px)/1.4 var(--font-display); }
+.hiddenStem { display:inline-flex; align-items:baseline; gap:2px; margin-inline:4px; }
+.hiddenStem small { font-size:12px; }
+@container (max-width:480px) {
+  .chart :is(td,th) { padding:9px 1px; font-size:12px; }
+  .chart .hiddenStem { display:flex; justify-content:center; margin:0; font-size:14px; }
+}

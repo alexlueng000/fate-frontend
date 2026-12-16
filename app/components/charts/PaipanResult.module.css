@@ -94,3 +94,22 @@
   .actions button { flex: 1 1 140px; }
   .compact .section, .compact .overview { padding: 14px; }
 }
+
+.result { --color-primary:#a53825; --color-border:#ddd0bb; min-width:0; grid-template-columns:minmax(0,1fr); }
+.result h2, .result .overview h1 { color:#104f4b; font-family:var(--font-display); }
+.result .overview { background:#f8efda; box-shadow:none; }
+.result .section { min-width:0; background:#fffdf8; }
+.result .timeline { scroll-snap-type:x proximity; scrollbar-color:#b9a589 transparent; }
+.result .timeline button { scroll-snap-align:start; font-variant-numeric:tabular-nums; }
+.result .timeline button[aria-pressed=true] { border-color:#145650; background:#e7f0e7; }
+.result .timeline button:focus-visible { outline:2px solid #a53825; outline-offset:-5px; }
+.returnToday { min-height:44px; color:#a53825; cursor:pointer; font-size:14px; }
+.result .years summary { padding-block:16px; line-height:1.8; }
+.result .years strong { color:#145650; }
+@media(max-width:540px) {
+  .result .pillars { gap:8px; }
+  .result .pillars header { flex-wrap:wrap; gap:4px; }
+  .result .characters { gap:8px; font-size:26px; }
+  .result .overview h1 { white-space:normal; }
+  .result .years summary { display:grid; grid-template-columns:1fr; gap:4px; }
+}

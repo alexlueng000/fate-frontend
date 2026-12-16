@@ -153,7 +153,7 @@ export function InputArea({
               onClick={() => onStop?.()}
               disabled={disabled}
               aria-label="停止"
-              title="停止"
+              title="停止生成"
               className="flex-shrink-0 w-11 h-11 rounded-full border border-[var(--color-border)] bg-[var(--color-bg-elevated)] text-[var(--color-text-secondary)] flex items-center justify-center hover:bg-[var(--color-bg-hover)] disabled:opacity-50 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-primary)]/24"
             >
               <Square className="w-3.5 h-3.5" />
@@ -219,7 +219,7 @@ export function InputArea({
               className="h-11 px-4 rounded-2xl border border-[var(--color-border)] bg-[var(--color-bg-elevated)] text-[var(--color-text-secondary)] font-medium flex items-center gap-1.5 hover:bg-[var(--color-bg-hover)] disabled:opacity-50 transition-all"
             >
               <Square className="w-3.5 h-3.5" />
-              <span className="hidden sm:inline">停止</span>
+              <span>停止</span>
             </UiButton>
           )}
 

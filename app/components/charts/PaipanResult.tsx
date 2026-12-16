@@ -106,7 +106,11 @@ export default function PaipanResult({ chart, birth, onReport, compact = false, 
 
     <section id="chart-timeline" className={styles.section} aria-label="大运与流年"><header className={styles.heading}><h2>大运与流年</h2><p>按年份定位，不精确到交运日</p></header>
       {current < 0 && <p className={styles.muted}>当前年份不在已提供的大运区间内。</p>}
-      <div className={styles.timeline}>{chart.dayun.map((d, i) => d.pillar.length === 2 && <button type="button" key={i} aria-current={current === i ? 'date' : undefined} aria-pressed={selected === i} onClick={() => setSelected(i)}>
+      {current >= 0 && selected !== current && <button type="button" className={styles.returnToday} onClick={event => {
+        setSelected(current);
+        event.currentTarget.parentElement?.querySelector<HTMLButtonElement>('button[aria-current=date]')?.focus();
+      }}>回到当前大运 · {chart.dayun[current].pillar.join('')}</button>}
+      <div className={styles.timeline} role="group" aria-label="选择大运">{chart.dayun.map((d, i) => d.pillar.length === 2 && <button type="button" key={i} aria-current={current === i ? 'date' : undefined} aria-pressed={selected === i} onClick={() => { setSelected(i); setCompare(true); }}>
         <span>{d.start_year}–{(chart.dayun[i + 1]?.start_year ?? d.start_year + 10) - 1}</span><strong><Ganzhi stem={d.pillar[0]} branch={d.pillar[1]} /></strong><span>{d.age}岁起 {current === i && <b className={styles.currentBadge}>当前大运</b>}</span>
       </button>)}</div>
       {selectedPillar && <details open={compare} onToggle={event => setCompare(event.currentTarget.open)} className={styles.period}><summary>{selectedPeriod.pillar.join('')}大运与命局的关系</summary><Relations items={periodRelations} /></details>}

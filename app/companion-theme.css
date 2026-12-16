@@ -43,3 +43,20 @@
 .consult-reading-section:nth-of-type(even) { background:var(--color-bg-elevated); }
 .reading-header { background:var(--color-bg); }
 .consult-evidence, .reading-mark, .ink-icon-medallion, .report-chapter-number { background:var(--color-bg-alt); border-color:var(--color-border); }
+
+.ink-site-header, .ink-bottom-nav, .ink-more-nav {
+  --color-primary:#a53825;
+  --color-text-secondary:#65584d;
+  --color-text-muted:#65584d;
+  --color-border:#e0d4bf;
+  --color-bg-elevated:#fffcf5;
+  background:#fffcf5;
+}
+.ink-site-header, .ink-bottom-nav { box-shadow:none; }
+.ink-site-header .ui-button { border-radius:4px; box-shadow:none; }
+.ink-site-header nav [aria-current=page] { color:#125550; background:#e7efe5; border-radius:4px; }
+.ink-bottom-nav nav { padding:4px 6px; gap:3px; }
+.ink-bottom-nav nav :is(a,button) { min-height:48px; border-radius:4px; }
+.ink-bottom-nav nav :is([aria-current=page],[data-active=true]) { color:#104f4b; background:#e3ede3; }
+.ink-bottom-nav nav [aria-current=page] svg { stroke-width:2; }
+.ink-more-nav nav a[aria-current=page] { color:#104f4b; background:#e3ede3; }

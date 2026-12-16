@@ -1,0 +1,10 @@
+:is(.companion-panel,.reading-workspace) [data-speaker] { max-width:800px; margin-inline:auto; min-width:0; }
+:is(.companion-panel,.reading-workspace) [data-speaker] > div:first-child { display:none; }
+.reading-workspace [data-speaker=user] > div:last-child { flex:0 1 auto; max-width:90%; margin-left:auto; }
+.reading-workspace [data-speaker=user] > div:last-child > div:first-child { background:#e8efe6; border-radius:4px; color:#193f3c; }
+.reading-workspace [data-speaker=assistant] .ink-assistant-message { padding:12px 0; background:transparent; border:0; box-shadow:none; }
+.reading-workspace .msg-md { font-size:clamp(16px,1.5vw,17px); line-height:1.95; overflow-wrap:anywhere; }
+.reading-workspace .msg-md :is(h3,h4) { margin:1.5em 0 .6em; color:#115550; font:600 1.2em/1.6 var(--font-display); }
+.reading-workspace .msg-md :is(h3,h4):first-child { margin-top:0; }
+.reading-workspace .msg-md p { line-height:1.95; margin-block:.75em; }
+.reading-workspace .msg-md :is(pre,table) { display:block; overflow-x:auto; max-width:100%; }
