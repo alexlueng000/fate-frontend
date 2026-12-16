@@ -6,18 +6,24 @@ import { useEffect, useId, useRef } from 'react';
 import { Check, LoaderCircle, MessageCircle, ScanLine, ShieldCheck, X } from 'lucide-react';
 import type { WeChatCheckout } from '@/app/lib/wechat-payment';
 import WeChatPaymentAction from './WeChatPaymentAction';
+import styles from './commerce.module.css';
 
 type Props = {
   checkout: WeChatCheckout;
   productName: string;
   qrDataUrl: string | null;
   error?: string | null;
+  onCheck?: () => void;
+  checking?: boolean;
+  qrError?: boolean;
+  retryQr?: () => void;
+  closedMessage?: string;
   success?: { title: string; description: string; actionLabel: string };
   onClose: () => void;
   onComplete: () => void;
 };
 
-export default function PaymentDialog({ checkout, productName, qrDataUrl, error, success, onClose, onComplete }: Props) {
+export default function PaymentDialog({ checkout, productName, qrDataUrl, error, success, onClose, onComplete, closedMessage, onCheck, checking, qrError, retryQr }: Props) {
   const dialog = useRef<HTMLDialogElement>(null);
   const titleId = useId();
   const closeRef = useRef(onClose);
@@ -45,8 +51,8 @@ export default function PaymentDialog({ checkout, productName, qrDataUrl, error,
         const rect = event.currentTarget.getBoundingClientRect();
         if (event.clientX < rect.left || event.clientX > rect.right || event.clientY < rect.top || event.clientY > rect.bottom) onClose();
       }}
-      className="max-w-[400px] p-0">
-      <div className="flex items-center justify-between border-b border-[var(--color-border)] px-6 py-3">
+      className={styles.dialog + ' p-0'}>
+      <div className={styles.banner + ' flex items-center justify-between border-b border-[var(--color-border)] px-6 py-2'}>
         <span className="text-xs tracking-[0.12em] text-[var(--color-text-secondary)]">易凡文化 · 订单支付</span>
         <UiButton variant="icon" type="button" onClick={onClose} aria-label="关闭支付弹窗"
           className="-mr-2 flex h-11 w-11 items-center justify-center rounded-full text-[var(--color-text-muted)] transition hover:bg-black/5 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--color-primary)]">
@@ -55,10 +61,14 @@ export default function PaymentDialog({ checkout, productName, qrDataUrl, error,
       </div>
 
       <div className="px-6 pb-7 pt-6 text-center sm:px-8">
-        {success ? (
+        {closedMessage ? <>
+          <h2 id={titleId} role="status">{closedMessage}</h2>
+          <p className={styles.order}>{productName} · ¥{amount}</p>
+          <UiButton variant="secondary" onClick={onClose} className="mt-5 w-full">关闭</UiButton>
+        </> : success ? (
           <>
             <div className="mx-auto mb-5 flex h-14 w-14 items-center justify-center rounded-full bg-[#eaf3ed] text-[#26734b]"><Check size={28} /></div>
-            <h2 id={titleId} className="text-xl font-medium">{success.title}</h2>
+            <h2 id={titleId} role="status" className="text-xl font-medium">{success.title}</h2>
             <p className="mt-3 text-sm leading-6 text-[var(--color-text-secondary)]">{success.description}</p>
             <p className="mt-5 text-2xl font-semibold tabular-nums">¥{amount}</p>
             <UiButton variant="primary" type="button" onClick={onComplete} className="mt-6 min-h-12 w-full rounded-xl bg-[var(--color-primary)] px-4 text-sm font-medium text-white">{success.actionLabel}</UiButton>
@@ -69,12 +79,14 @@ export default function PaymentDialog({ checkout, productName, qrDataUrl, error,
             <p className="mt-4 flex items-baseline justify-center gap-1.5 font-sans tabular-nums">
               <span className="text-xl">¥</span><span className="text-[44px] font-semibold leading-none tracking-tight">{amount}</span>
             </p>
-            <p className="mt-3 text-xs text-[var(--color-text-muted)]">本次实付金额</p>
+            <p className="mt-3 text-xs text-[var(--color-text-muted)]">本次应付金额</p>
 
             <div className="mt-6 flex items-center justify-center gap-2 text-sm font-medium text-[#26734b]">
               <MessageCircle size={18} />微信支付
             </div>
-            {checkout.pay_params ? (
+            {qrError ? <div role="alert" className="mt-4">暂时无法显示支付二维码。
+              {retryQr && <button type="button" className={styles.retry} onClick={retryQr}>重新生成二维码</button>}
+            </div> : checkout.pay_params ? (
               <WeChatPaymentAction params={checkout.pay_params} />
             ) : (
               <>
@@ -89,11 +101,15 @@ export default function PaymentDialog({ checkout, productName, qrDataUrl, error,
               </>
             )}
             {error && <p role="alert" className="mt-4 rounded-xl bg-red-50 p-3 text-sm leading-5 text-red-700">{error}</p>}
-            <div className="mt-6 border-t border-dashed border-[var(--color-border)] pt-4">
+            {onCheck && <button className={styles.retry} type="button" onClick={onCheck} disabled={checking}>
+              {checking ? '正在查询订单…' : '已付款？查询支付结果'}
+            </button>}
+            <div className="mt-2 border-t border-dashed border-[var(--color-border)] pt-4">
               <p className="flex items-center justify-center gap-1.5 text-xs text-[var(--color-text-secondary)]"><ShieldCheck size={14} />付款后自动开通权益，无需重复下单</p>
             </div>
           </>
         )}
+        {checkout.order.out_trade_no && <p className={styles.order}>订单号 {checkout.order.out_trade_no}</p>}
       </div>
     </UiDialogSurface>
   );

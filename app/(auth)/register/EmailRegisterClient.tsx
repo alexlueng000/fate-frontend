@@ -2,7 +2,7 @@
 import { Button as UiButton, ChoiceInput as UiChoiceInput, Input as UiInput } from '@/app/components/ui';
 
 
-import { Suspense, useMemo, useState, useEffect } from 'react';
+import { Suspense, useMemo, useState, useEffect, useRef } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
 import Link from 'next/link';
 import { postJSON, api } from '@/app/lib/api';
@@ -71,7 +71,7 @@ function RegisterPageContent() {
   const [ok, setOk] = useState<string | null>(null);
   const [registerSuccess, setRegisterSuccess] = useState(false);
 
-  // 邀请码验证状态
+  const validationId = useRef(0);
   const [codeValidating, setCodeValidating] = useState(false);
   const [codeValid, setCodeValid] = useState<boolean | null>(null);
   const [codeError, setCodeError] = useState<string | null>(null);
@@ -88,7 +88,7 @@ function RegisterPageContent() {
   const emailOk = useMemo(() => validateEmail(email), [email]);
   const pwStrength = useMemo(() => passwordStrength(password), [password]);
   const pwOk = useMemo(() => password.length >= 8 && pwStrength.score >= 2, [password, pwStrength]);
-  const codeOk = useMemo(() => invitationCode.trim().length >= 4, [invitationCode]);
+  const codeOk = useMemo(() => invitationCode.trim().length >= 4 && invitationCode.trim().length <= 32, [invitationCode]);
 
   const canSubmit = useMemo(() => {
     return emailOk && username.trim().length > 0 && pwOk && codeOk && codeValid === true && agree && !submitting;
@@ -96,12 +96,14 @@ function RegisterPageContent() {
 
   // 验证邀请码
   async function validateInvitationCode() {
+    if (codeValidating || codeValid) return;
     if (!codeOk) {
       setCodeValid(null);
-      setCodeError(null);
+      setCodeError(invitationCode ? '请输入 4 至 32 位邀请码' : null);
       return;
     }
 
+    const request = ++validationId.current;
     setCodeValidating(true);
     setCodeError(null);
 
@@ -110,15 +112,17 @@ function RegisterPageContent() {
         api('/auth/validate-invitation-code'),
         { code: invitationCode.trim() }
       );
+      if (request !== validationId.current) return;
       setCodeValid(resp.valid);
       if (!resp.valid) {
         setCodeError(resp.message);
       }
     } catch (e: unknown) {
+      if (request !== validationId.current) return;
       setCodeValid(false);
       setCodeError((e as Error)?.message || '验证失败');
     } finally {
-      setCodeValidating(false);
+      if (request === validationId.current) setCodeValidating(false);
     }
   }
 
@@ -179,7 +183,7 @@ function RegisterPageContent() {
   }
 
   return (
-    <AuthShell title="注册邮箱账户" description="使用邮箱和邀请码创建账户">
+    <AuthShell title="注册邮箱账户" description="已有邀请码？填写下方信息创建账户。">
         {/* Error/Success Alert */}
         {err && (
           <div role="alert" className={`${styles.error} mb-4`}>
@@ -204,9 +208,13 @@ function RegisterPageContent() {
               <UiInput
                 className={`${styles.input} !pl-10 !pr-12`}
                 id="register-invitationCode" disabled={submitting}
+                aria-describedby="invite-hint" aria-invalid={Boolean(codeError)}
+                spellCheck={false} autoCapitalize="characters"
                 value={invitationCode}
                 onChange={(e) => {
-                  setInvitationCode(e.target.value.toUpperCase());
+                  validationId.current++;
+                  setCodeValidating(false);
+                  setInvitationCode(e.target.value.trim().toUpperCase());
                   setCodeValid(null);
                   setCodeError(null);
                 }}
@@ -220,12 +228,12 @@ function RegisterPageContent() {
                 {!codeValidating && codeValid === false && <XCircle className="w-4 h-4 text-[var(--color-primary)]" />}
               </div>
             </div>
-            {codeError && (
-              <p className="mt-1.5 text-xs text-[var(--color-primary)]">{codeError}</p>
-            )}
-            {codeValid === true && (
-              <p className="mt-1.5 text-xs text-green-500">邀请码有效</p>
-            )}
+            <div id="invite-hint" aria-live="polite" className={styles.inviteHint}>
+              {codeValidating ? '正在验证邀请码…' : codeError ? <>
+                <span role="alert">{codeError}</span>
+                {codeOk && <button type="button" onClick={validateInvitationCode}>重新验证</button>}
+              </> : codeValid ? '邀请码有效，注册成功后使用。' : '邮箱注册需要邀请码，验证不会消耗使用次数。'}
+            </div>
           </div>
 
           {/* Email */}

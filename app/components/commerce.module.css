@@ -1,0 +1,64 @@
+.page,.dialog {
+  --color-primary:#a53825;
+  --color-primary-hover:#87301f;
+  --color-text-secondary:#65584d;
+  --color-text-muted:#695c50;
+  --color-border:#deceb7;
+  --radius-md:4px;
+  color:#302e2b;
+  background:#fffaf1;
+  overflow-wrap:anywhere;
+}
+.page { min-height:100%; padding:clamp(18px,4vw,48px) clamp(16px,4vw,52px) 60px; }
+.wrap { max-width:960px; margin:auto; }
+.cover {
+  display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:14px;
+  padding:clamp(22px,4vw,40px);
+  color:#fffaf1;
+  background:linear-gradient(95deg,#093e42fc,#104c50e6 48%,#16484952),url('/images/ink/lake-sun.webp') center 55% / cover;
+}
+.cover h1 { font:500 clamp(26px,4vw,36px)/1.45 var(--font-display); color:inherit; }
+.cover p { margin-top:10px; font-size:15px; line-height:1.8; color:#ffebc4; max-width:32em; text-wrap:pretty; }
+.cover :is(a,button) { background:#fffaf1; color:#155953; border-radius:4px; padding:0 16px; display:inline-flex; align-items:center; gap:8px; min-height:44px; font-size:14px; }
+.page h2 { margin:32px 0 16px; color:#124f4d; font:500 23px/1.5 var(--font-display); }
+.page button { cursor:pointer; }
+.page button:disabled { cursor:wait; opacity:.65; }
+.page :is(button,a,summary):focus-visible { outline:2px solid #a53825; outline-offset:3px; }
+.grid { display:grid; gap:18px; grid-template-columns:repeat(auto-fit,minmax(min(100%,310px),1fr)); }
+.plan { display:flex; flex-direction:column; padding:clamp(18px,3vw,28px); background:#fffdf8; border:1px solid var(--color-border); border-radius:4px; }
+.plan[data-current=true] { border-color:#44756b; }
+.plan header { display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:6px; }
+.plan header span { padding:4px 10px; background:#e6efe3; color:#145953; font-size:13px; }
+.plan h3 { color:#124f4d; font:600 21px/1.55 var(--font-display); }
+.price { margin:10px 0; font:500 34px/1.4 var(--font-display); color:#953822; font-variant-numeric:tabular-nums; }
+.price small,.description,.notice,.faq p,.page section > p { color:var(--color-text-secondary); font:400 14px/1.85 var(--font-body, sans-serif); }
+.description { margin-bottom:16px; }
+.grants { margin-top:auto; border-top:1px solid var(--color-border); padding-block:12px; }
+.grants div { display:flex; align-items:baseline; justify-content:space-between; gap:10px; line-height:2; font-size:15px; }
+.grants dd { color:#104f4b; font-weight:600; }
+.plan button { width:100%; min-height:48px; padding:10px; background:var(--color-primary); color:#fffaf1; border-radius:4px; }
+.plan button:hover:not(:disabled) { background:var(--color-primary-hover); }
+.notice { padding-block:14px; }
+.page .notice :is(a,button),.faq a { display:inline-flex; min-height:44px; align-items:center; color:#993823; text-decoration:underline; text-underline-offset:4px; }
+.faq details { border-top:1px solid var(--color-border); padding:6px 0; }
+.faq summary { cursor:pointer; padding:12px 0; color:#104f4b; }
+.faq p { padding-bottom:12px; }
+.balances { display:grid; grid-template-columns:1.4fr 1fr 1fr; background:#f8efda; }
+.balances div { padding:20px; min-width:0; }
+.balances dt,.balances small { font-size:14px; color:#65584d; }
+.balances dd { color:#104f4b; font:500 21px/1.6 var(--font-display); margin:4px 0; }
+.dialog.dialog { max-width:420px; border-radius:4px; background:#fffaf1; color:#302e2b; max-height:90dvh; overflow:auto; }
+.dialog h2 { color:#104f4b; font:500 22px/1.45 var(--font-display); }
+.dialog button { border-radius:4px; box-shadow:none; }
+.dialog .banner { background:#f8efda; color:#104f4b; }
+.order { font-size:13px; color:#65584d; line-height:1.7; margin-top:12px; font-variant-numeric:tabular-nums; }
+.dialog .retry { min-height:44px; color:#993823; text-decoration:underline; text-underline-offset:4px; }
+@media(max-width:660px){
+  .balances { grid-template-columns:1fr 1fr; }
+  .balances div { padding:14px 18px; }
+  .balances div:first-child { grid-column:1/-1; border-bottom:1px solid #deceb7; }
+  .balances div:last-child { border-left:1px solid #deceb7; }
+  .balances dd { font-size:18px; }
+  .page h2 { margin-top:24px; }
+  .cover p { font-size:14px; }
+}

@@ -76,17 +76,15 @@ export default function PhoneLoginForm() {
       }
       resendAvailableAt = Date.now() + 60_000;
       if (!mounted.current) return;
+      setCode('');
       setCountdown(60);
+      requestAnimationFrame(() => { if (mounted.current) codeRef.current?.focus(); });
       setStatus(`验证码已发送至 ${targetPhone.slice(0, 3)} **** ${targetPhone.slice(-4)}`);
     } catch (err) {
       if (mounted.current) setError(err instanceof Error ? err.message : '发送失败，请稍后重试');
     } finally {
       sendInFlight.current = false;
-      if (mounted.current) {
-        setSending(false);
-        // Focus after the disabled field becomes available again.
-        requestAnimationFrame(() => { if (mounted.current) codeRef.current?.focus(); });
-      }
+      if (mounted.current) setSending(false);
     }
   }
 
@@ -179,7 +177,7 @@ export default function PhoneLoginForm() {
           <div className={styles.codeRow}>
             <UiInput
               ref={codeRef} id="code" name="code" type="text" inputMode="numeric"
-              autoComplete="one-time-code" pattern="[0-9]{6}" required
+              aria-describedby="sms-status" autoComplete="one-time-code" pattern="[0-9]{6}" required
               className={styles.input} placeholder="6位验证码" value={code}
               onChange={(e) => { setCode(sanitizePhone(e.target.value).slice(0, 6)); setError(''); }}
               disabled={busy}
@@ -190,8 +188,12 @@ export default function PhoneLoginForm() {
               {sending ? '发送中…' : countdown > 0 ? `${countdown}秒后重发` : '获取验证码'}
             </UiButton>
           </div>
-          <div aria-live="polite">
-            {status && <p className={styles.hint}>{status}</p>}
+          <div id="sms-status" aria-live="polite">
+            {status && <p className={styles.status}>{status}</p>}
+            {status.startsWith('验证码已发送') && <details className={styles.smsHelp}>
+              <summary>没收到验证码？</summary>
+              <p>请核对手机号，查看短信拦截记录。倒计时结束后可以重新发送，请使用最新的验证码。</p>
+            </details>}
           </div>
         </div>
         {error && <p role="alert" className={styles.error}>{error}</p>}

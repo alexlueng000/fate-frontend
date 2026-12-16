@@ -74,7 +74,10 @@ export default function LoginClient() {
   }
 
   return (
-    <AuthShell title={activeTab === 'phone' ? '登录 / 注册' : '邮箱登录'} description={activeTab === 'phone' ? '使用手机号，继续探索自己' : '使用已有邮箱账户，继续你的探索'}>
+    <AuthShell title={activeTab === 'phone' ? '登录 / 注册' : '邮箱登录'} description={activeTab === 'phone' ? '使用中国大陆手机号接收短信验证码' : '使用注册时的邮箱和密码登录'}>
+        {activeTab === 'phone' && <p className={styles.inviteLink}>
+          <Link href={redirectTarget ? '/register?method=email&redirect=' + encodeURIComponent(redirectTarget) : '/register?method=email'}>有邀请码？注册邮箱账户 →</Link>
+        </p>}
         {/* Error Alert */}
         {activeTab === 'email' && err && (
           <div role="alert" className={styles.error}>
