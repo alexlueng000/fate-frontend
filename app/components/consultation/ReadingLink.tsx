@@ -12,6 +12,7 @@ export function ReadingLink({ conversationId }: { conversationId?: string | numb
     return () => controller.abort();
   }, []);
   const id = String(conversationId ?? '').replace(/^(bazi_conv_|liuyao_conv_|conv_)/, '');
-  if (!enabled || !/^\d+$/.test(id)) return null;
-  return <Link href={`/reading/${id}`} className="inline-flex min-h-11 items-center text-sm text-[var(--color-primary)] underline underline-offset-4">单问题深度解读与权益</Link>;
+  if (!/^\d+$/.test(id)) return null;
+  if (!enabled) return <Link href="/pricing?source=conversation" className="inline-flex min-h-11 items-center text-sm underline underline-offset-4">解读与报告价格</Link>;
+  return <Link href={`/reading/${id}`} className="inline-flex min-h-11 items-center text-sm text-[var(--color-primary)] underline underline-offset-4">解读、报告与权益</Link>;
 }

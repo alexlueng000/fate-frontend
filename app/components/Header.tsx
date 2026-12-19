@@ -20,7 +20,6 @@ import {
   Menu,
   X,
   FileText,
-  BookOpen,
   Crown,
   Dices,
   type LucideIcon,
@@ -88,7 +87,7 @@ export default function Header() {
   const NAV_LINKS: MobileNavLink[] = [
     { href: '/about', label: '关于我们' },
     { href: '/faq', label: '常见问题' },
-    { href: '/pricing', label: '套餐与额度' },
+    { href: '/pricing', label: '服务与价格' },
   ];
 
   const MOBILE_APP_LINKS: MobileNavLink[] = [
@@ -100,7 +99,7 @@ export default function Header() {
   ];
 
   const MOBILE_ACCOUNT_LINKS: MobileNavLink[] = [
-    { href: '/membership', label: '套餐与额度', icon: Crown },
+    { href: '/membership', label: '我的权益', icon: Crown },
     { href: '/profile/edit', label: '编辑个人档案', icon: FileEdit },
     { href: '/account', label: '我的账户', icon: User },
     { href: '/feedback', label: '意见反馈', icon: MessageSquare },
@@ -209,7 +208,7 @@ export default function Header() {
                         onClick={() => setMenuOpen(false)}
                       >
                         <Crown className="w-4 h-4 shrink-0" />
-                        套餐与额度
+                        我的权益
                       </Link>
                       <Link
                         href="/profile/edit"

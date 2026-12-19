@@ -13,7 +13,7 @@ export default function QuotaExhaustedDialog({ open, onClose, title, message, pr
     <p className="text-sm leading-7 text-[var(--color-text-secondary)]">{message}</p>
     <div className="mt-6 flex flex-wrap justify-end gap-3">
       <Button variant="ghost" onClick={onClose}>关闭</Button>
-      <Button onClick={handleGoToPricing}>前往充值</Button>
+      <Button onClick={handleGoToPricing}>查看服务说明</Button>
     </div>
   </Modal>;
 }

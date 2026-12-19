@@ -17,7 +17,7 @@ export const PRIMARY_NAV: NavItem[] = [
 
 export const SECONDARY_NAV: NavItem[] = [
   { href: '/feedback', Icon: MessageSquareText, shortLabel: '反馈', longLabel: '意见反馈' },
-  { href: '/membership', Icon: Crown, shortLabel: '套餐', longLabel: '套餐与额度' },
+  { href: '/membership', Icon: Crown, shortLabel: '权益', longLabel: '我的权益' },
   { href: '/report', Icon: FileText, shortLabel: '报告', longLabel: '命理报告' },
   { href: '/history', Icon: History, shortLabel: '记录', longLabel: '解读记录' },
 ];

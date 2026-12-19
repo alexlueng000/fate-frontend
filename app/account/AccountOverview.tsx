@@ -95,7 +95,7 @@ export default function AccountOverview({ user, quota, quotaLoading, quotaError,
           </div>
           <div className={styles.quotaFooter}>
             <Link href="/pricing" className={styles.purchase}>
-              {quota?.is_unlimited ? '查看套餐' : '购买次数'}<ArrowUpRight size={16} aria-hidden="true" />
+              服务与价格<ArrowUpRight size={16} aria-hidden="true" />
             </Link>
             {lowQuota && !quotaLoading && !quotaError && <span className={styles.quotaHint}>{remaining === 0 ? '额度已用完' : '剩余次数较少'}</span>}
           </div>

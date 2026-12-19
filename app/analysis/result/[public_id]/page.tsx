@@ -241,6 +241,7 @@ export default function GuestAnalysisResultPage() {
             </UiButton>
             <Link href="/analysis/start" className="btn btn-secondary"><RefreshCw className="h-4 w-4" aria-hidden />重新分析</Link>
           </div>
+          <p><Link href="/pricing?source=first_reading" className="underline underline-offset-4">想深入了解一个问题？查看解读示例与价格</Link></p>
           {bound && <p className="flex items-center gap-2"><CheckCircle2 className="h-4 w-4 text-[var(--color-primary)]" aria-hidden />已保存到你的账户</p>}
           {actionError && <p role="alert">{actionError}</p>}
         </section>

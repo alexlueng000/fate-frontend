@@ -110,10 +110,10 @@ export default function LandingPage() {
         ['八字和六爻，我该选哪一个？', '想了解长期特点、做事方式或关系倾向，选择八字；想围绕具体机会、合作或近期事项讨论，选择六爻。不需要对同一件事反复起卦。'],
         ['不知道准确出生时间怎么办？', '不要为了完成表单随意填写时间。出生时间会影响时柱等结果，目前八字入口需要填写时间，建议先确认资料。若关注一件具体的事，可以选择六爻入口。'],
         ['解读可以当作确定的预测吗？', '不可以。传统命理是文化参考，AI 解读也可能出错。请结合现实信息核对，不依靠解读作投资、医疗、婚姻或职业等重大决定。'],
-        ['使用前需要付费吗？', '可用次数与权益以账户和套餐页当前显示为准。开始使用前可以查看套餐说明，确认适用范围。'],
+        ['使用前需要付费吗？', '首次八字分析免费。普通对话使用账户额度，单问题问答和个人报告按项提供，开放情况请查看服务与价格。'],
         ['出生资料和问题会公开吗？', '首页展示的是固定示例，不是用户真实资料。个人信息的收集、使用和管理方式请查看隐私政策；避免在问题中填写不必要的敏感信息。'],
       ].map(([question, answer]) => <details key={question} className={styles.faq}><summary>{question}</summary><p>{answer}</p></details>)}
-      <p className={styles.note}><Link href="/privacy" className="underline underline-offset-4">隐私政策</Link> · <Link href="/pricing" className="underline underline-offset-4">套餐与额度</Link> · <Link href="/faq" className="underline underline-offset-4">更多常见问题</Link></p>
+      <p className={styles.note}><Link href="/privacy" className="underline underline-offset-4">隐私政策</Link> · <Link href="/pricing" className="underline underline-offset-4">服务与价格</Link> · <Link href="/faq" className="underline underline-offset-4">更多常见问题</Link></p>
     </section>
     <section className={styles.final}><Image src="/images/companion/landscape.png" alt="" fill sizes="100vw" className={styles.finalArt} /><div className={styles.finalInner}><h2>从你最关心的一个问题开始。</h2><div className={styles.actions}><PrimaryCta entry="final_cta">开始认识自己</PrimaryCta><SecondaryCta entry="final_cta" event="home_liuyao_cta_click" href="/liuyao" className={styles.secondary}>问一件具体的事</SecondaryCta></div><p className={styles.note}>AI 生成解读 · 传统文化参考 · 不替代现实判断</p></div></section>
     <Footer />

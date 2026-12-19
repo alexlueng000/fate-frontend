@@ -106,19 +106,19 @@ export function QuotaBar({ type, refreshKey = 0, className = '', compact = false
   const state: State = unlimited ? 'unlimited' : empty ? 'empty' : low ? 'low' : 'normal';
   const t = TONE[state];
 
-  if (compact) return <Link href="/pricing" className="reading-pill text-xs" aria-label={`${label}，${unlimited ? '不限次数' : `剩余 ${q.remaining} 次`}，查看套餐`}>{unlimited ? '不限次数' : `剩余 ${q.remaining} 次`}</Link>;
+  if (compact) return <Link href="/pricing" className="reading-pill text-xs" aria-label={`${label}，${unlimited ? '不限次数' : `剩余 ${q.remaining} 次`}，查看服务说明`}>{unlimited ? '不限次数' : `剩余 ${q.remaining} 次`}</Link>;
 
   const pct = unlimited
     ? 100
     : Math.max(0, Math.min(100, (q.remaining / Math.max(1, q.total)) * 100));
 
-  const ctaText = empty ? '立即充值' : '查看套餐';
+  const ctaText = '服务说明';
 
   return (
     <Link
       href="/pricing"
       className={`group block border-b border-[var(--color-border)] transition-colors ${t.rowBg} ${className}`}
-      aria-label={`${label} ${unlimited ? '内测期不限次数' : empty ? '次数已用完' : `剩余 ${q.remaining} 次`}，点击查看套餐`}
+      aria-label={`${label} ${unlimited ? '内测期不限次数' : empty ? '次数已用完' : `剩余 ${q.remaining} 次`}，点击查看服务说明`}
     >
       <div className="px-4 py-2 flex items-center gap-3 min-w-0">
         {/* Icon + label */}

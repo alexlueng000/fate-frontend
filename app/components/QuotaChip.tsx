@@ -55,13 +55,13 @@ export function QuotaChip({ type, refreshKey = 0, className = '' }: QuotaChipPro
   const text = unlimited
     ? `${label} · 内测免费`
     : empty
-      ? `${label}次数已用完 · 立即充值`
+      ? `${label}次数已用完 · 查看服务`
       : `${label}剩余 ${q.remaining} 次`;
 
   return (
     <Link
       href="/pricing"
-      title={empty ? '点击前往充值' : '查看套餐'}
+      title={'查看服务说明'}
       className={`inline-flex items-center gap-1.5 rounded-full border px-3 py-1.5 text-xs sm:text-sm font-semibold shadow-sm transition-all ${tone} ${className}`}
     >
       <Sparkles className="w-3.5 h-3.5 shrink-0" />

@@ -42,6 +42,7 @@ test('reading pass: IME, durable reply, evidence and exhausted history', async (
   let sends = 0;
   let savedRequest: Record<string, unknown> | null = null;
   await page.route('**/api/consultations/9001', route => route.fulfill({ json: { passes: [{ id: 1, order_id: 7, conversation_id: 9001, status: 'ACTIVE', available: used === 0, remaining: 1 - used, reply_limit: 1, duration_hours: 24, expires_at: '2099-10-03T00:00:00Z' }] } }));
+  await page.route('**/api/consultations/offer', route => route.fulfill({ json: { enabled: true, channels: [], code: 'TEST_ONLY', price_cents: 990, duration_hours: 24, reply_limit: 6 } }));
   await page.route('**/api/consultations/catalog/products', route => route.fulfill({ json: [{ code: 'TEST_ONLY', name: '单问题解读（测试）', price_cents: 990, duration_hours: 24, reply_limit: 3 }] }));
   await page.route('**/api/conversations/9001', route => route.fulfill({ json: { id: 9001, type: 'bazi', title: '是否接受 offer？', messages } }));
   await page.route('**/api/consultations/9001/request', route => route.fulfill({ json: { status: 'IDLE', conversation_id: 9001 } }));
@@ -70,7 +71,7 @@ test('reading pass: IME, durable reply, evidence and exhausted history', async (
   expect(sends).toBe(1);
   await page.reload();
   await expect(page.getByText('先确认岗位职责。')).toBeVisible();
-  await page.getByRole('button', { name: '查看权益与购买' }).click();
+  await page.getByRole('button', { name: '查看解读权益' }).click();
   await expect(page.getByText('¥9.90', { exact: true })).toBeVisible();
   await expect(page.getByText(/支付成功起 24 小时/)).toBeVisible();
   await expect(page.getByRole('link', { name: '返回普通对话，使用原有次数' })).toHaveAttribute('href', '/chat?conv_id=9001');
