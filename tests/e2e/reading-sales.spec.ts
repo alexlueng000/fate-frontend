@@ -101,3 +101,50 @@ test('admin changes only the chosen report price in yuan', async ({ page }) => {
   await expect(page.locator('section').filter({ hasText: '感情专项报告' })).toContainText('¥18.99');
   await expect(page.locator('section').filter({ hasText: '事业专项报告' })).toContainText('¥16.90');
 });
+
+test('stage admin selects the requested trial without checkout or falling back to a paid pass', async ({page}) => {
+  const payments: string[] = [];
+  page.on('request', req => {
+    if (req.method() === 'POST' && /\/api\/(payments|orders)/.test(req.url())) payments.push(req.url());
+  });
+  let repaired = false;
+  await page.route('**/api/consultations/admin/trials/repair-deep', route => {
+    repaired = true;
+    return route.fulfill({ json: {ok: true} });
+  });
+  await page.route('**/api/consultations/admin/trials', route => {
+    if (route.request().method() === 'GET') return route.fulfill({ json: {
+      records: [{id: 9001, title: '测试命盘', bazi: true, dayun: true}, {id: 9002, bazi: true}],
+      deep_error: repaired ? null : '缺少深度解读商品',
+    }});
+    const body = route.request().postDataJSON();
+    expect(body.conversation_id).toBe(9001);
+    expect(['READING_24H_V1','REPORT_CAREER_V1']).toContain(body.product_code);
+    return route.fulfill({json: {order_id: body.product_code === 'READING_24H_V1' ? 101 : 102}});
+  });
+  await page.route('**/api/consultations/9001/request', route => route.fulfill({json:{status:'IDLE',conversation_id:9001}}));
+  await page.route('**/api/conversations/9001', route => route.fulfill({json:{id:9001,title:'测试命盘',type:'bazi',messages:[]}}));
+  await page.route('**/api/consultations/9001', route => route.fulfill({ json: { passes: [
+    {id:1, order_id:100, status:'ACTIVE', available:true, remaining:2, conversation_id:9001},
+    {id:2, order_id:101, status:'PREVIEW', reply_limit:6, available:true, remaining:6, conversation_id:9001},
+  ]}}));
+  await page.route('**/api/consultations/reports/my/list*', route => route.fulfill({json:[
+    {order_id:102, name:'事业专项报告', trial:true, status:'NEW', conversation_id:9001},
+  ]}));
+  await page.route('**/api/consultations/reports/102', route => route.fulfill({json:{status:'NEW'}}));
+  await page.goto('/pricing');
+  await page.getByRole('button', { name:'补齐深度解读商品及配置' }).click();
+  await expect(page.getByText('缺少深度解读商品')).toHaveCount(0);
+  const trialButton = (name: string) => page.locator('section').filter({hasText:name}).getByRole('button',{name:'管理员免费体验'});
+  await expect(page.getByRole('button', {name:'管理员免费体验'})).toHaveCount(7);
+  await expect(trialButton('单问题深度解读')).toBeDisabled();
+  await page.getByLabel('选择体验记录').selectOption('9001');
+  await trialButton('单问题深度解读').click();
+  await expect(page.getByText(/剩余 6 次成功回复/)).toBeVisible();
+  await page.goto('/pricing');
+  await page.getByLabel('选择体验记录').selectOption('9001');
+  await trialButton('事业专项报告').click();
+  await expect(page.getByRole('button',{name:'生成报告'})).toBeVisible();
+  await expect(page.getByText(/剩余 2 次成功回复/)).toHaveCount(0);
+  expect(payments).toEqual([]);
+});

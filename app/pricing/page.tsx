@@ -1,5 +1,6 @@
 'use client';
 
+import { useAdminTrials } from './useAdminTrials';
 import Link from 'next/link';
 import { useEffect, useState } from 'react';
 import { ArrowRight, BookOpen, MessagesSquare } from 'lucide-react';
@@ -10,6 +11,7 @@ import { type ReadingOffer, paymentHint, paymentRoute, readingPrice, useReadingO
 
 export default function PricingPage() {
   const offer = useReadingOffer();
+  const trials = useAdminTrials();
   useEffect(() => {
     const source = new URLSearchParams(window.location.search).get('source') || '';
     const entry = ['first_reading', 'conversation', 'liuyao_paywall'].includes(source) ? source : 'pricing';
@@ -23,6 +25,25 @@ export default function PricingPage() {
         <p className="mt-4 leading-7 text-[var(--color-text-secondary)]">初次分析可以免费体验。已有套餐、课程和剩余次数可在
           <Link className="mx-1 underline underline-offset-4" href="/membership">我的权益</Link>查看。</p>
       </header>
+      {trials && <aside id="admin-trials" className="mb-7 space-y-3 rounded-2xl border border-[var(--color-primary)] bg-[var(--color-bg-card)] p-5">
+        <h2 className="font-serif text-xl">Stage · 管理员免费体验</h2>
+        <p className="text-sm leading-6">使用真实 AI，可能产生模型费用。体验不收款、不扣普通额度。问答会写入所选对话，建议使用测试记录。</p>
+        {trials.deep_error && <div className="space-y-2">
+          <p role="alert">{trials.deep_error}</p>
+          <button className="btn btn-secondary" disabled={!!trials.busy} onClick={() => void trials.run()}>
+            {trials.busy === 'repair' ? '正在修复…' : '补齐深度解读商品及配置'}</button>
+          <p className="text-xs">补充缺失数据，恢复 24 小时、6 次回复，保留已有价格。</p>
+        </div>}
+        <label className="block text-sm">选择体验记录
+          <select value={trials.cid} disabled={!!trials.busy} onChange={e => trials.select(Number(e.target.value))}
+            className="mt-2 block min-h-11 w-full rounded-lg border bg-transparent px-3">
+            <option value={0}>请选择本账号的八字或六爻记录</option>
+            {trials.records.map(row => <option key={row.id} value={row.id}>{row.bazi ? '八字' : '六爻'} · #{row.id} {row.title}</option>)}
+          </select>
+        </label>
+        <Link href="/analysis/start" className="inline-block text-sm underline">新增八字分析</Link>
+        {trials.error && <p role="alert">{trials.error}</p>}
+      </aside>}
       <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
         <section className="flex flex-col rounded-2xl border border-[var(--color-border)] bg-[var(--color-bg-card)] p-6 sm:p-8">
           <BookOpen aria-hidden className="mb-6 text-[var(--color-primary)]" />
@@ -32,7 +53,7 @@ export default function PricingPage() {
           <p className="mb-7 mt-3 text-sm leading-6 text-[var(--color-text-secondary)]">无需先购买。登录后可保存分析，普通对话按账户剩余次数使用。</p>
           <Link className="btn btn-secondary mt-auto" href="/analysis/start">开始免费分析 <ArrowRight aria-hidden size={16} /></Link>
         </section>
-        {offer ? (offer.offers ?? [offer]).map(item => <OfferCard key={item.code} offer={item} />)
+        {offer ? (offer.offers ?? [offer]).map(item => <OfferCard trials={trials} key={item.code} offer={item} />)
           : <p role="status" className="mt-5">{offer === undefined ? '正在查询服务状态…' : '暂时无法确认服务状态，购买已暂停。请稍后刷新。'}</p>}
       </div>
       <details className="mt-7 rounded-xl border border-[var(--color-border)] p-5 leading-7">
@@ -50,7 +71,7 @@ export default function PricingPage() {
   </>;
 }
 
-function OfferCard({ offer }: { offer: ReadingOffer }) {
+function OfferCard({ offer, trials }: { offer: ReadingOffer; trials: ReturnType<typeof useAdminTrials> }) {
   const report = offer.kind === 'report';
   const Icon = report ? BookOpen : MessagesSquare;
   const [interest, setInterest] = useState<'idle' | 'sending' | 'saved' | 'error'>('idle');
@@ -82,6 +103,11 @@ function OfferCard({ offer }: { offer: ReadingOffer }) {
             <p className="leading-7">{report ? offer.description : offer.reply_limit === 3 ? '一个具体问题，给出简明解读与下一步建议。' : '结合问题背景，深入比较不同选择的条件和风险。'}</p>
             {report ? <p className="mt-3 text-sm leading-6 text-[var(--color-text-secondary)]">按当前八字记录生成一份 AI 报告，可在我的权益回看。生成失败可免费重试，不含追问。</p> :
             <p className="mt-3 text-sm leading-6 text-[var(--color-text-secondary)]">八字或六爻，首次回复 + {offer.reply_limit - 1} 次追问。支付成功起 {offer.duration_hours} 小时内使用，仅限所选对话。失败不计次，不扣普通额度，不自动续费。到期后可回看未删除的记录。</p>}
+            {trials ? <div className="mt-auto pt-5">
+              <button className="btn btn-primary w-full" disabled={!!trials.busy || !!trials.reason(offer)}
+                onClick={() => void trials.run(offer)}>{trials.busy === offer.code ? '正在打开…' : '管理员免费体验'}</button>
+              <p className="mt-2 text-center text-xs leading-5">{trials.reason(offer) || (report ? '进入后点击生成报告，可重复回看' : '进入原对话，使用独立体验次数')}</p>
+            </div> : <>
             <p className="my-4 text-sm leading-6 text-[var(--color-primary)]">{paymentHint(offer)}</p>
             {open ? <Link className="btn btn-primary mt-auto" href="/history">{report ? '选择八字记录' : '选择要解读的问题'}</Link> :
               <div className="mt-auto">
@@ -89,7 +115,7 @@ function OfferCard({ offer }: { offer: ReadingOffer }) {
                   {interest === 'saved' ? '已记录意向' : interest === 'sending' ? '正在提交…' : '我对这项服务感兴趣'}
                 </button>
                 <p role="status" className="mt-2 text-center text-xs leading-5">{interest === 'error' ? '提交失败，请稍后重试。' : '仅作需求调研，不下单、不扣费。'}</p>
-              </div>}
+              </div>}</>}
         </section>
   );
 }

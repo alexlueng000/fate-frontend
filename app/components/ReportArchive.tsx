@@ -5,11 +5,11 @@ import ReactMarkdown from 'react-markdown';
 import { api, authHeaders, getJSON, postJSON } from '@/app/lib/api';
 
 type Status = 'RUNNING' | 'READY' | 'RETRY' | 'NEW';
-type Summary = { order_id: number; name: string; status: Status; conversation_id: number };
+type Summary = { trial?: boolean; order_id: number; name: string; status: Status; conversation_id: number };
 type Detail = { status: Status; body?: string; partners?: { id: number; title: string }[] };
 const labels = { RUNNING: '生成中', READY: '查看报告', RETRY: '重新生成', NEW: '待生成' };
 
-export function ReportArchive({ conversationId, revision }: { conversationId?: number; revision: number }) {
+export function ReportArchive({ conversationId, revision, focusOrder }: { conversationId?: number; revision: number; focusOrder?: number }) {
   const [reports, setReports] = useState<Summary[]>([]);
   const [failed, setFailed] = useState(false);
   useEffect(() => {
@@ -24,13 +24,13 @@ export function ReportArchive({ conversationId, revision }: { conversationId?: n
   if (!reports.length) return null;
   return <section className="mb-6 rounded-2xl border border-[var(--color-border)] p-5">
     <h2 className="mb-3 font-serif text-xl">我的报告</h2>
-    {reports.map(item => <Report key={item.order_id} item={item} />)}
+    {reports.map(item => <Report key={item.order_id} item={item} focus={!!item.trial && item.order_id === focusOrder} />)}
   </section>;
 }
 
-function Report({ item }: { item: Summary }) {
+function Report({ item, focus }: { item: Summary; focus: boolean }) {
   const url = api('/consultations/reports/' + item.order_id);
-  const [open, setOpen] = useState(false);
+  const [open, setOpen] = useState(focus);
   const [detail, setDetail] = useState<Detail>();
   const [partner, setPartner] = useState('');
   const [consent, setConsent] = useState(false);
@@ -68,7 +68,7 @@ function Report({ item }: { item: Summary }) {
   return <div className="border-t border-[var(--color-border)] py-3">
     <button className="flex min-h-11 w-full items-center justify-between gap-3 text-left" aria-expanded={open}
       onClick={() => { setOpen(!open); if (!open) setDetail(undefined); }}>
-      <span>{item.name} <small>订单 #{item.order_id}</small></span>
+      <span>{item.name} <small>{item.trial ? '管理员体验' : '订单'} #{item.order_id}</small></span>
       <span className="shrink-0 text-[var(--color-primary)]">{open ? '收起' : labels[detail?.status ?? item.status]}</span>
     </button>
     {open && <div className="space-y-4 py-3 leading-7">

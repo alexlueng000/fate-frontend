@@ -39,6 +39,7 @@ export default function ReadingPage() {
   const [taskContext, setTaskContext] = useState<CareerTaskContext | null>(null);
   const [messages, setMessages] = useState<Msg[]>([]);
   const [passes, setPasses] = useState<Pass[]>([]);
+  const [trialOrder, setTrialOrder] = useState(0);
   const [selected, setSelected] = useState<number | null>(null);
   const catalog = useReadingOffer();
   const offers = catalog?.offers ?? (catalog ? [catalog] : []);
@@ -64,8 +65,14 @@ export default function ReadingPage() {
     const response = await getJSON<{ passes: Pass[] }>(api(`/consultations/${id}`), { headers: authHeaders() });
     if (identityRef.current !== identity) return;
     setPasses(response.passes);
-    setSelected(current => response.passes.some(p => p.id === current && p.available && p.conversation_id === id)
-      ? current : response.passes.find(p => p.available && p.conversation_id === id)?.id ?? null);
+    const trial = Number(new URLSearchParams(window.location.search).get('trial')) || 0;
+    setTrialOrder(trial);
+    const usable = response.passes.filter(p => p.available && p.conversation_id === id);
+    setSelected(current => {
+      if (current !== null) return current;
+      if (trial) return usable.find(p => p.status === 'PREVIEW' && p.order_id === trial)?.id ?? null;
+      return usable.find(p => p.status !== 'PREVIEW')?.id ?? usable[0]?.id ?? null;
+    });
   }, [id, identity]);
   const loadHistory = useCallback(async () => {
     const detail = await historyApi.detail(id);
@@ -83,7 +90,7 @@ export default function ReadingPage() {
     if (authLoading) return;
     if (!Number.isSafeInteger(id) || id <= 0) { setError('解读记录不存在'); setLoading(false); return; }
     let alive = true;
-    setLoading(true); setError(''); setMessages([]); setPasses([]); setLoadedIdentity(''); setTaskContext(null);
+    setLoading(true); setSelected(null); setTrialOrder(0); setError(''); setMessages([]); setPasses([]); setLoadedIdentity(''); setTaskContext(null);
     Promise.all([refresh(), loadHistory()])
       .then(() => { if (alive) setLoadedIdentity(identity); })
       .catch(reason => { if (alive) setError(reason instanceof Error ? reason.message : '暂时无法读取解读'); })
@@ -161,13 +168,18 @@ export default function ReadingPage() {
     <Link className="inline-flex min-h-11 items-center text-sm underline underline-offset-4" href="/history">返回解读记录</Link>
     <p className="consult-eyebrow mt-6">解读与报告</p><h1>{title}</h1>
     <p className="mt-4 mb-6 text-sm leading-7 text-[var(--color-text-secondary)]">这份权益只用于当前问题。更换主题请开始新的解读。历史内容在到期后仍可查看。</p>
-    {loadedIdentity === identity && kind !== 'liuyao' && <ReportArchive key={identity} conversationId={id} revision={Number(paid)} />}
+    {loadedIdentity === identity && (trialOrder > 0 || active?.status === 'PREVIEW') && <div className="mb-4 rounded-xl border p-4 text-sm">
+      {active?.status === 'PREVIEW' ? '管理员免费体验 · ' + (active.reply_limit === 3 ? '一事一问' : '单问题深度解读') :
+        active ? '当前使用正式问答权益' : '请在下方查看体验报告或解读权益'}
+      <Link className="ml-3 underline" href="/pricing#admin-trials">返回体验其他商品</Link>
+    </div>}
+    {loadedIdentity === identity && kind !== 'liuyao' && <ReportArchive key={identity} conversationId={id} revision={Number(paid)} focusOrder={trialOrder} />}
     {loading ? <p role="status">正在读取原问题与解读权益…</p> : <>
       <div className="flex flex-wrap items-center justify-between gap-3 border-y border-[var(--color-border)] py-4">
         <p className="text-sm">{active ? `剩余 ${active.remaining} 次成功回复 · 有效至 ${new Date(active.expires_at!).toLocaleString('zh-CN', { hour12: false })}` : '在此查看当前问题的解读权益'}</p>
         <ContextDrawer open={drawerOpen} onOpenChange={setDrawerOpen} title="当前问题的解读权益" description="单问题权益与原有次数独立，不会同时扣除。" trigger={<UiButton variant="plain" className="consult-secondary">查看解读权益</UiButton>}>
           <div className="space-y-5">{passes.map(pass => <section key={pass.id} className="border-b border-[var(--color-border)] pb-5">
-            <p>订单 #{pass.order_id} · {pass.conversation_id ? '当前问题' : '尚未选择问题'}</p><p className="my-2 text-sm">剩余 {pass.remaining} 次 · {pass.available ? '可用' : pass.status === 'REVOKED' ? '已撤销' : '已到期或用完'}</p>
+            <p>{pass.status === 'PREVIEW' ? (pass.reply_limit === 3 ? '体验 · 一事一问' : '体验 · 深度解读') : '订单'} #{pass.order_id} · {pass.conversation_id ? '当前问题' : '尚未选择问题'}</p><p className="my-2 text-sm">剩余 {pass.remaining} 次 · {pass.available ? '可用' : pass.status === 'REVOKED' ? '已撤销' : '已到期或用完'}</p>
             {pass.available && <UiButton variant="plain" disabled={busy || turn.busy || turn.blocked} className="consult-secondary" onClick={() => pass.conversation_id ? setSelected(pass.id) : void bind(pass)}>{pass.conversation_id ? '选择这份权益' : '确认用于当前问题'}</UiButton>}
           </section>)}</div>
           {!catalog && <p>暂时无法确认服务状态，购买已暂停。</p>}
