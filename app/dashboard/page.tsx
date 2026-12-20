@@ -163,6 +163,11 @@ export default function DashboardPage() {
             </div> : profileLoading ? <p>正在读取档案…</p> : <Link href="/profile/create" className="inline-block py-3 text-[var(--color-primary)] hover:underline">添一份出生档案</Link>}
           </details>
         </header>
+        <nav aria-label="解读服务" className="mb-5 flex flex-wrap gap-x-5 rounded-xl border border-[var(--color-border)] px-4 text-sm text-[var(--color-primary)]">
+          <Link className="py-3 hover:underline" href="/pricing">查看问答与报告样例</Link>
+          <Link className="py-3 hover:underline" href="/history">继续已有问答</Link>
+          <Link className="py-3 hover:underline" href="/membership">专项报告与我的权益</Link>
+        </nav>
         {error && <p role="status" className="mb-5 text-sm text-[var(--color-text-secondary)]">{error}，你仍可以读读今天的提醒。</p>}
         <DailyCompanionCard reminder={todayReminder} loading={reminderLoading} />
         {!reminderLoading && <FeedbackBar reminder={todayReminder} />}

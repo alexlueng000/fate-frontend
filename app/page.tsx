@@ -58,8 +58,8 @@ export default function LandingPage() {
         <h1 className={styles.title}><span>有人记得你是谁，</span><span>也记得你最近在经历什么。</span></h1>
         <p className={styles.lead}><span>用八字理解自己的底色，用六爻看一件具体的事。</span><span>每天一句轻提醒，想说话时随时可以聊。</span></p>
         <div className={styles.landscape}><Image src="/images/companion/lake.png" alt="" fill priority sizes="100vw" className={styles.heroArt} /></div>
-        <div className={styles.actions}><PrimaryCta entry="hero">开始认识自己</PrimaryCta><SecondaryCta entry="hero" event="home_liuyao_cta_click" href="/liuyao" className={styles.secondary}>问一件具体的事</SecondaryCta></div>
-        <p className={styles.note}>免费建立命盘 · 不强制每日打开 · 仅供参考</p>
+        <div className={styles.actions}><PrimaryCta entry="hero">免费八字分析</PrimaryCta><SecondaryCta entry="hero" event="home_liuyao_cta_click" href="/liuyao" className={styles.secondary}>问一件具体的事</SecondaryCta></div>
+        <p className={styles.note}><Link className="inline-block py-3 underline underline-offset-4" href="/pricing">查看问答与报告样例</Link> · <Link className="inline-block py-3 underline underline-offset-4" href="/membership">我的权益</Link></p>
       </div>
     </div></section>
 

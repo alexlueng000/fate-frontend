@@ -74,7 +74,8 @@ export default function GuestAnalysisStartPage() {
       trackEvent('guest_analysis_created', {
         payload: { public_id: result.public_id, status: result.status },
       });
-      router.push(`/analysis/result/${result.public_id}`);
+      const fromTrials = new URLSearchParams(window.location.search).get('from') === 'trials';
+      router.push(`/analysis/result/${result.public_id}` + (fromTrials ? '?from=trials' : ''));
     } catch (err) {
       const message = err instanceof Error ? err.message : '生成失败，请稍后重试';
       setError(message);

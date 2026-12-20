@@ -7,6 +7,7 @@ export type ReadingOffer = {
   offers?: ReadingOffer[];
   kind?: 'consultation' | 'report';
   product_id?: number;
+  requires_partner?: boolean;
   name?: string;
   description?: string;
   enabled: boolean;

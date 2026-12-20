@@ -137,9 +137,11 @@ test('stage admin selects the requested trial without checkout or falling back t
   await expect(page.getByText('缺少深度解读商品')).toHaveCount(0);
   const trialButton = (name: string) => page.locator('section').filter({hasText:name}).getByRole('button',{name:'管理员免费体验'});
   await expect(page.getByRole('button', {name:'管理员免费体验'})).toHaveCount(7);
-  await expect(trialButton('单问题深度解读')).toBeDisabled();
-  await page.getByLabel('选择体验记录').selectOption('9001');
   await trialButton('单问题深度解读').click();
+  const picker = page.getByRole('dialog');
+  await expect(picker.getByRole('button', {name:'确认并开始体验'})).toBeDisabled();
+  await picker.getByRole('combobox').selectOption('9001');
+  await picker.getByRole('button', {name:'确认并开始体验'}).click();
   await expect(page.getByText(/剩余 6 次成功回复/)).toBeVisible();
   await page.goto('/pricing');
   await page.getByLabel('选择体验记录').selectOption('9001');
@@ -147,4 +149,83 @@ test('stage admin selects the requested trial without checkout or falling back t
   await expect(page.getByRole('button',{name:'生成报告'})).toBeVisible();
   await expect(page.getByText(/剩余 2 次成功回复/)).toHaveCount(0);
   expect(payments).toEqual([]);
+});
+
+
+test('trial picker explains incomplete or missing records without creating trials', async ({page}) => {
+  let attempts = 0;
+  await page.route('**/api/consultations/admin/trials', route => {
+    if (route.request().method() === 'POST') attempts++;
+    return route.fulfill({json:{records:[
+      {id:1, title:'六爻测试', bazi:false}, {id:2, title:'八字测试', bazi:true, dayun:false},
+    ]}});
+  });
+  await page.goto('/pricing');
+  await page.getByLabel('选择体验记录').selectOption('1');
+  const click = (name: string) => page.locator('section').filter({hasText:name}).getByRole('button',{name:'管理员免费体验'}).click();
+  const dialog = page.getByRole('dialog');
+  await click('事业专项报告');
+  await expect(dialog.getByRole('option')).toHaveCount(2);
+  await expect(dialog.getByText(/八字测试/)).toHaveCount(1);
+  await page.keyboard.press('Escape');
+  await click('双人合盘');
+  await expect(dialog.getByText(/需要两份八字记录/)).toBeVisible();
+  await dialog.getByRole('button',{name:'关闭面板'}).click();
+  await click('个人完整命书');
+  await expect(dialog.getByText(/还没有含大运/)).toBeVisible();
+  await expect(dialog.getByRole('link',{name:'新增八字分析'})).toHaveAttribute('href','/analysis/start?from=trials');
+  expect(attempts).toBe(0);
+});
+
+test('both homepages lead to samples and existing benefits without an order', async ({page}) => {
+  const writes: string[] = [];
+  page.on('request', req => {
+    if (req.method() === 'POST' && /\/api\/(payments|orders|consultations)/.test(req.url())) writes.push(req.url());
+  });
+  await page.route('**/api/consultations/admin/trials', route => route.fulfill({ status: 403, json: {} }));
+  await page.goto('/');
+  await expect(page.getByRole('link', { name: '免费八字分析', exact: true })).toHaveAttribute('href', '/analysis/start');
+  await page.getByRole('link', { name: '查看问答与报告样例' }).click();
+  const examples = page.locator('section details');
+  await expect(examples).toHaveCount(7);
+  for (const sample of await examples.all()) {
+    await sample.locator('summary').click();
+    await expect(sample.getByText(/虚构节选/)).toBeVisible();
+  }
+  await expect(page.getByText('管理员免费体验')).toHaveCount(0);
+  await expect(page.getByText('返回原对话使用问答权益').first()).toHaveAttribute('href', '/history');
+  await page.getByText('查看已购报告').first().click();
+  await expect(page).toHaveURL(/\/membership$/);
+  await page.goto('/dashboard');
+  const nav = page.getByRole('navigation', { name: '解读服务' });
+  await expect(nav.getByText('继续已有问答')).toHaveAttribute('href', '/history');
+  await expect(nav.getByText('专项报告与我的权益')).toHaveAttribute('href', '/membership');
+  await nav.getByText('查看问答与报告样例').click();
+  await expect(examples).toHaveCount(7);
+  expect(writes).toEqual([]);
+});
+
+test('admin can save an analysis and return with only the owned record selected', async ({page}) => {
+  const steps: string[] = [];
+  await page.route('**/api/guest/analysis/example', route => route.fulfill({ json: {
+    public_id: 'example', birth_time: '14:20:00', status: 'completed', analysis_result: { overview: '演示解读。' },
+  }}));
+  await page.route('**/api/guest/analysis/example/bind', route => {
+    steps.push('bind');
+    return route.fulfill({ json: {ok: true} });
+  });
+  await page.route('**/api/chat/init/reading', route => {
+    steps.push('init');
+    return route.fulfill({ json: {conversation_id: 'bazi_conv_91'} });
+  });
+  await page.route('**/api/consultations/admin/trials', route => {
+    expect(route.request().method()).toBe('GET');
+    return route.fulfill({ json: {records: [{id: 91, title: '测试', bazi: true, dayun: true}]} });
+  });
+  await page.goto('/analysis/result/example?from=trials');
+  await page.getByRole('button', { name: '保存记录并返回管理员体验' }).click();
+  await expect(page.locator('#admin-trials select')).toHaveValue('91');
+  expect(steps).toEqual(['bind', 'init']);
+  await page.goto('/pricing?cid=93');
+  await expect(page.locator('#admin-trials select')).toHaveValue('0');
 });

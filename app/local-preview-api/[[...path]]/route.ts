@@ -34,7 +34,7 @@ async function handle(request: NextRequest, context: { params: Promise<{ path?: 
     ].map((item, index) => {
       const id = index + 1;
       const price = Number(request.cookies.get('demo_price_' + id)?.value);
-      return { ...item, id, product_id: id, enabled: false, active: true, channels: [],
+      return { ...item, requires_partner: item.code === 'REPORT_PAIR_V1', id, product_id: id, enabled: false, active: true, channels: [],
         price_cents: validPrice(price) ? price : item.price_cents,
         kind: item.reply_limit ? 'consultation' : 'report', duration_hours: item.reply_limit ? 24 : 0 };
     });

@@ -22,24 +22,24 @@ export function useAdminTrials() {
     getJSON<Options>(api(endpoint), { headers: authHeaders() }).then(options => {
       if (alive && Array.isArray(options.records)) {
         setData({ ...options, owner: admin });
-        select(0);
+        const requested = Number(new URLSearchParams(window.location.search).get('cid'));
+        select(options.records.some(row => row.id === requested) ? requested : 0);
+        if (requested) requestAnimationFrame(() => document.getElementById('admin-trials')?.scrollIntoView());
       }
     }).catch(() => { if (alive) setData(undefined); });
     return () => { alive = false; };
   }, [admin]);
 
   if (!admin || data?.owner !== admin) return null;
-  const record = data.records.find(row => row.id === cid);
-  function reason(offer: ReadingOffer) {
-    if (!record) return '请先在页首选择体验记录';
-    if (offer.kind === 'report' && !record.bazi) return '报告需选择八字记录';
-    if (offer.code === 'REPORT_BOOK_V1' && !record.dayun) return '请选择含大运的八字记录';
-    if (offer.code === 'REPORT_PAIR_V1' && !data?.records.some(row => row.id !== cid && row.bazi))
-      return '请先保存另一份已授权的八字记录';
-    return '';
+  const records = data.records;
+  function eligible(offer: ReadingOffer) {
+    return records.filter(row => (offer.kind !== 'report' || row.bazi)
+      && (offer.code !== 'REPORT_BOOK_V1' || row.dayun));
   }
-  async function run(offer?: ReadingOffer) {
-    if (busy || (offer && reason(offer))) return;
+  async function run(offer?: ReadingOffer, selectedId = cid) {
+    if (busy || (offer && !eligible(offer).some(row => row.id === selectedId))) return;
+    if (offer?.requires_partner && eligible(offer).length < 2) return;
+    select(selectedId);
     setBusy(offer?.code || 'repair');
     setError('');
     try {
@@ -49,13 +49,13 @@ export function useAdminTrials() {
         return;
       }
       const trial = await postJSON<{ order_id: number }>(api(endpoint),
-        { product_code: offer.code, conversation_id: cid }, { headers: authHeaders() });
-      window.location.assign('/reading/' + cid + '?trial=' + trial.order_id);
+        { product_code: offer.code, conversation_id: selectedId }, { headers: authHeaders() });
+      window.location.assign('/reading/' + selectedId + '?trial=' + trial.order_id);
     } catch (e) {
       setBusy('');
       setError(e instanceof Error ? e.message : '体验暂时不可用');
       document.getElementById('admin-trials')?.scrollIntoView({ block: 'center' });
     }
   }
-  return { ...data, cid, select, busy, error, reason, run };
+  return { ...data, cid, select, busy, error, eligible, run };
 }
