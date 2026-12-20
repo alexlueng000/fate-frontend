@@ -20,6 +20,7 @@ async function handle(request: NextRequest, context: { params: Promise<{ path?: 
     source_hash: 'd'.repeat(64), reply: previewReport, paipan: previewChart, task_context: null, demo: true };
   if ((method === 'POST' && path === '/chat/start/status') || (method === 'GET' && path === '/chat/conversations/bazi_conv_9000/opening')) return json(previewOpening);
   // Preview-only overrides belong to one browser and never reach the live catalog.
+  if (path === '/consultations/entry/options') return json({ profile: {...previewUser.profile_brief, calendar_type: 'solar'}, records: [] });
   const priceEdit = path.match(/^\/admin\/products\/(\d+)\/price$/);
   if (path === '/consultations/offer' || path === '/admin/products' || priceEdit) {
     const validPrice = (amount: number) => Number.isInteger(amount) && amount >= 1 && amount <= 100_000_000;

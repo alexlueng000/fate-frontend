@@ -10,6 +10,7 @@ import {
 } from 'react';
 import { api } from './api';
 import { LOCAL_PREVIEW, previewUser } from './local-preview/config';
+import { clearEntry } from './reading-entry';
 import { clearAllChatData } from './chat/storage';
 
 export type User = {
@@ -199,6 +200,7 @@ export function clearAuth() {
     localStorage.removeItem('auth_token');
   }
   // 清理所有聊天相关数据
+  clearEntry();
   clearAllChatData();
   // 重置 fetchMe 状态
   resetFetchMeState();

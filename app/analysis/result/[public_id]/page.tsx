@@ -57,10 +57,6 @@ export default function GuestAnalysisResultPage() {
   const [binding, setBinding] = useState(false);
   const [bound, setBound] = useState(false);
   const [actionError, setActionError] = useState<string | null>(null);
-  const [fromTrials, setFromTrials] = useState(false);
-  useEffect(() => {
-    setFromTrials(new URLSearchParams(window.location.search).get('from') === 'trials');
-  }, []);
   const autoBindStartedRef = useRef(false);
 
   useEffect(() => {
@@ -115,7 +111,7 @@ export default function GuestAnalysisResultPage() {
     ] as const;
   }, [analysis]);
 
-  const bindAndContinue = useCallback(async (section?: string, returnToTrials = false) => {
+  const bindAndContinue = useCallback(async (section?: string) => {
     if (!analysis) return;
     setActionError(null);
     trackEvent('guest_analysis_continue_click', {
@@ -135,13 +131,6 @@ export default function GuestAnalysisResultPage() {
       trackEvent('guest_analysis_bind_success', {
         payload: { public_id: analysis.public_id },
       });
-      if (returnToTrials && user.is_admin) {
-        const { conversation_id } = await initReadingChat(analysis.public_id);
-        const id = /^bazi_conv_([1-9]\d*)$/.exec(conversation_id)?.[1];
-        if (!id) throw new Error('未能保存体验记录，请重试。');
-        router.replace('/pricing?cid=' + id + '#admin-trials');
-        return;
-      }
       const chapter = chapters.find(([key]) => key === section);
       const content = chapter && readingText(chapter[2]);
       if (chapter && content) {
@@ -246,8 +235,6 @@ export default function GuestAnalysisResultPage() {
           <h2 id="continue-reading-title">不用从头说，我们可以接着聊。</h2>
           <p>登录后，这份分析会被保存。之后每天的提醒和后续对话，都会基于这张命盘展开。它也会记得你关注过的事。</p>
           <div className={styles.buttons}>
-            {fromTrials && user?.is_admin && <UiButton variant="primary" type="button" disabled={binding}
-              onClick={() => void bindAndContinue(undefined, true)} className="btn btn-primary">保存记录并返回管理员体验</UiButton>}
             <UiButton variant="primary" type="button" onClick={() => void bindAndContinue()} disabled={binding} className="btn btn-primary">
               {binding ? <Loader2 className="h-4 w-4 animate-spin" aria-hidden /> : <ArrowRight className="h-4 w-4" aria-hidden />}
               {binding ? '正在保存这份解读…' : user ? '保存这份解读，继续聊' : '登录后继续聊'}

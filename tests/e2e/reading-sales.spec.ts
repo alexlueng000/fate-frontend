@@ -11,7 +11,7 @@ test('closed sales support feedback without an order and preserve existing balan
   await page.getByText(/查看示例/).click();
   const event = page.waitForRequest(r => r.url().endsWith('/events/track') && r.postDataJSON().event_name === 'reading_offer_interest');
   await expect(page.getByRole('button', { name: '我对这项服务感兴趣' })).toHaveCount(7);
-  await page.locator('section').filter({ hasText: '单问题深度解读' }).getByRole('button').click();
+  await page.locator('section').filter({ hasText: '单问题深度解读' }).getByRole('button',{name:'我对这项服务感兴趣'}).click();
   expect((await event).postDataJSON().payload.price_cents).toBe(990);
   await expect(page.getByRole('button', { name: '已记录意向' })).toBeDisabled();
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
@@ -117,10 +117,13 @@ test('stage admin selects the requested trial without checkout or falling back t
       records: [{id: 9001, title: '测试命盘', bazi: true, dayun: true}, {id: 9002, bazi: true}],
       deep_error: repaired ? null : '缺少深度解读商品',
     }});
+    return route.abort();
+  });
+  await page.route('**/api/consultations/entry/prepare', route => {
     const body = route.request().postDataJSON();
-    expect(body.conversation_id).toBe(9001);
-    expect(['READING_24H_V1','REPORT_CAREER_V1']).toContain(body.product_code);
-    return route.fulfill({json: {order_id: body.product_code === 'READING_24H_V1' ? 101 : 102}});
+    expect(body.trial).toBe(true);
+    expect(body.source.kind).toBe('profile');
+    return route.fulfill({json:{conversation_id:9001,trial_order:body.code === 'READING_24H_V1' ? 101 : 102}});
   });
   await page.route('**/api/consultations/9001/request', route => route.fulfill({json:{status:'IDLE',conversation_id:9001}}));
   await page.route('**/api/conversations/9001', route => route.fulfill({json:{id:9001,title:'测试命盘',type:'bazi',messages:[]}}));
@@ -139,43 +142,20 @@ test('stage admin selects the requested trial without checkout or falling back t
   await expect(page.getByRole('button', {name:'管理员免费体验'})).toHaveCount(7);
   await trialButton('单问题深度解读').click();
   const picker = page.getByRole('dialog');
-  await expect(picker.getByRole('button', {name:'确认并开始体验'})).toBeDisabled();
-  await picker.getByRole('combobox').selectOption('9001');
+  await picker.getByLabel('你的问题').fill('要不要转岗？');
+  await picker.getByLabel(/详细背景/).fill('有新机会');
+  await expect(picker.getByText(/1990-06-15/)).toBeVisible();
   await picker.getByRole('button', {name:'确认并开始体验'}).click();
   await expect(page.getByText(/剩余 6 次成功回复/)).toBeVisible();
+  await expect(page.locator('textarea').first()).toHaveValue('要不要转岗？\n背景：有新机会');
   await page.goto('/pricing');
-  await page.getByLabel('选择体验记录').selectOption('9001');
   await trialButton('事业专项报告').click();
+  await picker.getByRole('button', {name:'确认并开始体验'}).click();
   await expect(page.getByRole('button',{name:'生成报告'})).toBeVisible();
   await expect(page.getByText(/剩余 2 次成功回复/)).toHaveCount(0);
   expect(payments).toEqual([]);
 });
 
-
-test('trial picker explains incomplete or missing records without creating trials', async ({page}) => {
-  let attempts = 0;
-  await page.route('**/api/consultations/admin/trials', route => {
-    if (route.request().method() === 'POST') attempts++;
-    return route.fulfill({json:{records:[
-      {id:1, title:'六爻测试', bazi:false}, {id:2, title:'八字测试', bazi:true, dayun:false},
-    ]}});
-  });
-  await page.goto('/pricing');
-  await page.getByLabel('选择体验记录').selectOption('1');
-  const click = (name: string) => page.locator('section').filter({hasText:name}).getByRole('button',{name:'管理员免费体验'}).click();
-  const dialog = page.getByRole('dialog');
-  await click('事业专项报告');
-  await expect(dialog.getByRole('option')).toHaveCount(2);
-  await expect(dialog.getByText(/八字测试/)).toHaveCount(1);
-  await page.keyboard.press('Escape');
-  await click('双人合盘');
-  await expect(dialog.getByText(/需要两份八字记录/)).toBeVisible();
-  await dialog.getByRole('button',{name:'关闭面板'}).click();
-  await click('个人完整命书');
-  await expect(dialog.getByText(/还没有含大运/)).toBeVisible();
-  await expect(dialog.getByRole('link',{name:'新增八字分析'})).toHaveAttribute('href','/analysis/start?from=trials');
-  expect(attempts).toBe(0);
-});
 
 test('both homepages lead to samples and existing benefits without an order', async ({page}) => {
   const writes: string[] = [];
@@ -202,30 +182,101 @@ test('both homepages lead to samples and existing benefits without an order', as
   await expect(nav.getByText('专项报告与我的权益')).toHaveAttribute('href', '/membership');
   await nav.getByText('查看问答与报告样例').click();
   await expect(examples).toHaveCount(7);
+  await page.getByRole('button',{name:'预览使用流程'}).first().click();
+  await page.getByLabel('你的问题').fill('仅在本机预览');
+  await expect(page.getByRole('dialog').getByText('使用已有权益')).toBeVisible();
+  await expect(page.getByText('确认资料，前往付款')).toHaveCount(0);
   expect(writes).toEqual([]);
 });
 
-test('admin can save an analysis and return with only the owned record selected', async ({page}) => {
-  const steps: string[] = [];
-  await page.route('**/api/guest/analysis/example', route => route.fulfill({ json: {
-    public_id: 'example', birth_time: '14:20:00', status: 'completed', analysis_result: { overview: '演示解读。' },
+test('new users can use time divination, manual birth or optional history; pairs require consent', async ({page}) => {
+  await page.route('**/api/consultations/admin/trials', r => r.fulfill({json:{records:[]}}));
+  await page.route('**/api/consultations/entry/options', r => r.fulfill({json:{
+    records:[{id:17,title:'旧档案',bazi:true,dayun:true}],profile:null,
   }}));
-  await page.route('**/api/guest/analysis/example/bind', route => {
-    steps.push('bind');
-    return route.fulfill({ json: {ok: true} });
+  const bodies: {source:{kind:string;id?:number};partner:{kind:string};consent:boolean}[] = [];
+  await page.route('**/api/consultations/entry/prepare', r => {
+    bodies.push(r.request().postDataJSON());
+    return r.fulfill({status:409,json:{detail:'测试中止'}});
   });
-  await page.route('**/api/chat/init/reading', route => {
-    steps.push('init');
-    return route.fulfill({ json: {conversation_id: 'bazi_conv_91'} });
+  await page.goto('/pricing');
+  const click = (name: string) => page.locator('section').filter({hasText:name}).getByRole('button',{name:'管理员免费体验'}).click();
+  const drawer = page.getByRole('dialog');
+  const submit = drawer.getByRole('button',{name:'确认并开始体验'});
+  await click('一事一问');
+  await drawer.getByLabel('你的问题').fill('如何选择？');
+  await drawer.getByLabel('六爻').check();
+  await submit.click();
+  await expect(drawer.getByText('测试中止')).toBeVisible();
+  expect(bodies[0].source.kind).toBe('liuyao');
+  await page.keyboard.press('Escape');
+  await click('2027 年度报告');
+  await expect(drawer.getByText(/报告年份/)).toBeVisible();
+  await page.keyboard.press('Escape');
+  await click('双人合盘');
+  await drawer.getByLabel('资料来源').first().selectOption('history');
+  await drawer.getByLabel('历史八字记录').selectOption('17');
+  await drawer.getByLabel('性别').selectOption('female');
+  await drawer.getByLabel('出生日期').fill('1991-09-03');
+  await drawer.getByLabel('出生时间').fill('09:20');
+  await drawer.getByLabel('出生地点').fill('广州');
+  await submit.click();
+  expect(bodies).toHaveLength(1);
+  await drawer.getByRole('checkbox').check();
+  await submit.click();
+  await expect(drawer.getByText('测试中止')).toBeVisible();
+  expect(bodies[1]).toMatchObject({source:{kind:'history',id:17},partner:{kind:'birth'},consent:true});
+});
+
+test('ordinary checkout keeps chosen product and requires payment confirmation', async ({page}) => {
+  await page.addInitScript(() => Object.defineProperty(navigator, 'userAgent', {value:'desktop'}));
+  await page.route('**/api/consultations/admin/trials', r => r.fulfill({status:403,json:{}}));
+  await page.route('**/api/consultations/offer', r => r.fulfill({json:{
+    enabled:true,channels:['native'],code:'READING_24H_V1',name:'单问题深度解读',price_cents:990,duration_hours:24,reply_limit:6,
+  }}));
+  await page.route('**/api/consultations/entry/prepare', r => {
+    expect(r.request().postDataJSON()).toMatchObject({trial:false,channel:'native',question:'如何转岗？',source:{kind:'profile'}});
+    return r.fulfill({json:{conversation_id:9001}});
   });
-  await page.route('**/api/consultations/admin/trials', route => {
-    expect(route.request().method()).toBe('GET');
-    return route.fulfill({ json: {records: [{id: 91, title: '测试', bazi: true, dayun: true}]} });
+  await page.route('**/api/consultations/9001/request', r => r.fulfill({json:{status:'IDLE',conversation_id:9001}}));
+  await page.route('**/api/consultations/9001', r => r.fulfill({json:{passes:[]}}));
+  await page.route('**/api/conversations/9001', r => r.fulfill({json:{id:9001,title:'转岗',type:'bazi',messages:[]}}));
+  await page.goto('/pricing');
+  await page.getByRole('button',{name:'填写我的问题'}).click();
+  await page.getByLabel('你的问题').fill('如何转岗？');
+  await page.getByText('确认资料，前往付款').click();
+  await expect(page.getByText('确认用于当前问题并付款')).toBeVisible();
+  await expect(page).toHaveURL(/reading\/9001\?service=READING_24H_V1$/);
+});
+
+test('prepared pair opens the report with the authorized partner, changing partner resets consent', async ({page}) => {
+  await page.route('**/api/consultations/admin/trials', r => r.fulfill({json:{records:[]}}));
+  await page.route('**/api/consultations/entry/options', r => r.fulfill({json:{
+    records:[{id:9002,title:'乙',bazi:true},{id:9003,title:'丙',bazi:true}],
+    profile:{id:1,gender:'male',calendar_type:'solar',birth_date:'1990-01-01',birth_time:'12:00',birth_location:'杭州'},
+  }}));
+  await page.route('**/api/consultations/entry/prepare', r => {
+    expect(r.request().postDataJSON()).toMatchObject({source:{kind:'profile'},partner:{id:9002},consent:true});
+    return r.fulfill({json:{conversation_id:9001,partner_id:9002,trial_order:76}});
   });
-  await page.goto('/analysis/result/example?from=trials');
-  await page.getByRole('button', { name: '保存记录并返回管理员体验' }).click();
-  await expect(page.locator('#admin-trials select')).toHaveValue('91');
-  expect(steps).toEqual(['bind', 'init']);
-  await page.goto('/pricing?cid=93');
-  await expect(page.locator('#admin-trials select')).toHaveValue('0');
+  await page.route('**/api/consultations/9001/request', r => r.fulfill({json:{status:'IDLE',conversation_id:9001}}));
+  await page.route('**/api/consultations/9001', r => r.fulfill({json:{passes:[]}}));
+  await page.route('**/api/conversations/9001', r => r.fulfill({json:{id:9001,title:'合盘',type:'bazi',messages:[]}}));
+  await page.route('**/api/consultations/reports/my/list*', r => r.fulfill({json:[
+    {order_id:76,name:'双人合盘',status:'NEW',conversation_id:9001,trial:true},
+  ]}));
+  await page.route('**/api/consultations/reports/76', r => r.fulfill({json:{
+    status:'NEW', partners:[{id:9002,title:'乙'},{id:9003,title:'丙'}],
+  }}));
+  await page.goto('/pricing');
+  await page.locator('section').filter({hasText:'双人合盘'}).getByText('管理员免费体验').click();
+  await page.getByLabel('资料来源').last().selectOption('history');
+  await page.getByLabel('历史八字记录').selectOption('9002');
+  await page.getByRole('dialog').getByRole('checkbox').check();
+  await page.getByRole('button',{name:'确认并开始体验'}).click();
+  await expect(page.getByLabel('第二份八字记录')).toHaveValue('9002');
+  await expect(page.getByText('生成报告',{exact:true})).toBeEnabled();
+  await page.getByLabel('第二份八字记录').selectOption('9003');
+  await expect(page.getByText('生成报告',{exact:true})).toBeDisabled();
+  await expect(page.locator('textarea')).toHaveCount(0);
 });

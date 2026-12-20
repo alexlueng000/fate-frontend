@@ -1,6 +1,8 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
+import { readEntry, clearEntry } from '@/app/lib/reading-entry';
+import { useUser } from '@/app/lib/auth';
 import ReactMarkdown from 'react-markdown';
 import { api, authHeaders, getJSON, postJSON } from '@/app/lib/api';
 
@@ -24,7 +26,7 @@ export function ReportArchive({ conversationId, revision, focusOrder }: { conver
   if (!reports.length) return null;
   return <section className="mb-6 rounded-2xl border border-[var(--color-border)] p-5">
     <h2 className="mb-3 font-serif text-xl">我的报告</h2>
-    {reports.map(item => <Report key={item.order_id} item={item} focus={!!item.trial && item.order_id === focusOrder} />)}
+    {reports.map(item => <Report key={item.order_id} item={item} focus={item.order_id === focusOrder} />)}
   </section>;
 }
 
@@ -32,11 +34,14 @@ function Report({ item, focus }: { item: Summary; focus: boolean }) {
   const url = api('/consultations/reports/' + item.order_id);
   const [open, setOpen] = useState(focus);
   const [detail, setDetail] = useState<Detail>();
+  const { user } = useUser();
   const [partner, setPartner] = useState('');
+  const picked = useRef(false);
   const [consent, setConsent] = useState(false);
   const [error, setError] = useState('');
   const [busy, setBusy] = useState(false);
   const [version, setVersion] = useState(0);
+  useEffect(() => { if (focus) setOpen(true); }, [focus]);
   useEffect(() => {
     if (!open) return;
     let alive = true;
@@ -45,6 +50,11 @@ function Report({ item, focus }: { item: Summary; focus: boolean }) {
       try {
         const result = await getJSON<Detail>(url, { headers: authHeaders() });
         if (!alive) return;
+        const draft = focus && !picked.current ? readEntry(user?.id, item.conversation_id) : undefined;
+        if (draft?.code === 'REPORT_PAIR_V1' && result.partners?.some(row => row.id === draft.partner)) {
+          setPartner(String(draft.partner));
+          setConsent(true);
+        }
         setDetail(result);
         if (result.status === 'RUNNING') timer = setTimeout(load, 4000);
       } catch { if (alive) setError('无法确认报告状态，请重新打开。'); }
@@ -52,13 +62,14 @@ function Report({ item, focus }: { item: Summary; focus: boolean }) {
     setError('');
     void load();
     return () => { alive = false; clearTimeout(timer); };
-  }, [url, open, version]);
+  }, [url, open, version, focus, item.conversation_id, user?.id]);
 
   async function generate() {
     setBusy(true);
     setError('');
     try {
       await postJSON(url, partner ? { partner_id: Number(partner), consent } : {}, { headers: authHeaders() });
+      if (partner) clearEntry(user?.id, item.conversation_id);
       setDetail({ status: 'RUNNING' });
       setVersion(n => n + 1);
     } catch { setError('未能确认生成状态，请重新打开报告查看，无需重复购买。'); }
@@ -81,13 +92,13 @@ function Report({ item, focus }: { item: Summary; focus: boolean }) {
           {detail.partners && <>
             <label className="block">第二份八字记录
               <select className="mt-2 block w-full rounded-lg border bg-transparent p-3" value={partner}
-                onChange={e => { setPartner(e.target.value); setConsent(false); }}>
+                onChange={e => { picked.current = true; setPartner(e.target.value); setConsent(false); }}>
                 <option value="">请选择另一人的八字记录</option>
                 {detail.partners.map(p => <option key={p.id} value={p.id}>#{p.id} {p.title}</option>)}
               </select>
             </label>
             {!detail.partners.length && <p>请先经对方同意，保存另一份完整的八字记录。</p>}
-            <label className="block"><input type="checkbox" checked={consent} onChange={e => setConsent(e.target.checked)} /> 已获对方授权，将两份命盘用于 AI 合盘。生成后不能更换对象。</label>
+            <label className="block"><input type="checkbox" checked={consent} onChange={e => { picked.current = true; setConsent(e.target.checked); }} /> 已获对方授权，将两份命盘用于 AI 合盘。生成后不能更换对象。</label>
           </>}
           <button className="btn btn-primary" disabled={busy || (!!detail.partners && (!partner || !consent))} onClick={generate}>
             {busy ? '提交中…' : '生成报告'}</button>

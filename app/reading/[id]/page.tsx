@@ -44,6 +44,8 @@ export default function ReadingPage() {
   const catalog = useReadingOffer();
   const offers = catalog?.offers ?? (catalog ? [catalog] : []);
   const [loadedIdentity, setLoadedIdentity] = useState('');
+  const [reportOrder, setReportOrder] = useState(0);
+  const [requested, setRequested] = useState('');
   const [drawerOpen, setDrawerOpen] = useState(false);
   const [input, setInput] = useState('');
   const [loading, setLoading] = useState(true);
@@ -90,6 +92,11 @@ export default function ReadingPage() {
     if (authLoading) return;
     if (!Number.isSafeInteger(id) || id <= 0) { setError('解读记录不存在'); setLoading(false); return; }
     let alive = true;
+    const query = new URLSearchParams(window.location.search);
+    const code = query.get('service') || '';
+    setReportOrder(Number(query.get('report')) || 0);
+    setRequested(code);
+    setDrawerOpen(Boolean(code));
     setLoading(true); setSelected(null); setTrialOrder(0); setError(''); setMessages([]); setPasses([]); setLoadedIdentity(''); setTaskContext(null);
     Promise.all([refresh(), loadHistory()])
       .then(() => { if (alive) setLoadedIdentity(identity); })
@@ -111,7 +118,7 @@ export default function ReadingPage() {
   useEffect(() => {
     let alive = true;
     setQr(null); setPaid(checkout?.order.status === 'PAID');
-    if (checkout) setDrawerOpen(false);
+    if (checkout) { setDrawerOpen(false); setRequested(''); }
     if (checkout?.code_url) QRCode.toDataURL(checkout.code_url, { width: 240, margin: 2 }).then(url => { if (alive) setQr(url); }).catch(() => setError('二维码生成失败，请重新打开支付。'));
     return () => { alive = false; };
   }, [checkout]);
@@ -164,26 +171,38 @@ export default function ReadingPage() {
     followRef.current = true;
     await turn.run(input, active.id);
   }
+  function finishCheckout() {
+    if (checkout && paid && purchased?.kind === 'report') {
+      window.location.replace('/reading/' + id + '?report=' + checkout.order.id);
+      return;
+    }
+    setCheckout(null);
+    void refresh().catch(e => setError(String(e)));
+  }
   return <article ref={pageRef} className="consult-page">
     <Link className="inline-flex min-h-11 items-center text-sm underline underline-offset-4" href="/history">返回解读记录</Link>
     <p className="consult-eyebrow mt-6">解读与报告</p><h1>{title}</h1>
-    <p className="mt-4 mb-6 text-sm leading-7 text-[var(--color-text-secondary)]">这份权益只用于当前问题。更换主题请开始新的解读。历史内容在到期后仍可查看。</p>
+    <p className="mt-4 mb-6 text-sm leading-7 text-[var(--color-text-secondary)]">{reportOrder ? '在下方生成或查看报告，也可以稍后从「我的权益」回看。' : '这份权益只用于当前问题。更换主题请开始新的解读。历史内容在到期后仍可查看。'}</p>
     {loadedIdentity === identity && (trialOrder > 0 || active?.status === 'PREVIEW') && <div className="mb-4 rounded-xl border p-4 text-sm">
       {active?.status === 'PREVIEW' ? '管理员免费体验 · ' + (active.reply_limit === 3 ? '一事一问' : '单问题深度解读') :
         active ? '当前使用正式问答权益' : '请在下方查看体验报告或解读权益'}
       <Link className="ml-3 underline" href="/pricing#admin-trials">返回体验其他商品</Link>
     </div>}
-    {loadedIdentity === identity && kind !== 'liuyao' && <ReportArchive key={identity} conversationId={id} revision={Number(paid)} focusOrder={trialOrder} />}
-    {loading ? <p role="status">正在读取原问题与解读权益…</p> : <>
+    {loadedIdentity === identity && kind !== 'liuyao' && <ReportArchive key={identity} conversationId={id} revision={Number(paid)} focusOrder={reportOrder || trialOrder || (paid ? checkout?.order.id : undefined)} />}
+    {loading ? <p role="status">正在读取原问题与解读权益…</p> : reportOrder ? <div className="space-y-3">
+      {error && <p role="alert">{error}</p>}
+      <Link className="btn btn-secondary" href="/membership">查看我的权益</Link>
+    </div> : <>
       <div className="flex flex-wrap items-center justify-between gap-3 border-y border-[var(--color-border)] py-4">
         <p className="text-sm">{active ? `剩余 ${active.remaining} 次成功回复 · 有效至 ${new Date(active.expires_at!).toLocaleString('zh-CN', { hour12: false })}` : '在此查看当前问题的解读权益'}</p>
-        <ContextDrawer open={drawerOpen} onOpenChange={setDrawerOpen} title="当前问题的解读权益" description="单问题权益与原有次数独立，不会同时扣除。" trigger={<UiButton variant="plain" className="consult-secondary">查看解读权益</UiButton>}>
+        <ContextDrawer open={drawerOpen} onOpenChange={value => { setDrawerOpen(value); if (!value) setRequested(''); }} title="当前问题的解读权益" description="单问题权益与原有次数独立，不会同时扣除。" trigger={<UiButton variant="plain" className="consult-secondary">查看解读权益</UiButton>}>
           <div className="space-y-5">{passes.map(pass => <section key={pass.id} className="border-b border-[var(--color-border)] pb-5">
             <p>{pass.status === 'PREVIEW' ? (pass.reply_limit === 3 ? '体验 · 一事一问' : '体验 · 深度解读') : '订单'} #{pass.order_id} · {pass.conversation_id ? '当前问题' : '尚未选择问题'}</p><p className="my-2 text-sm">剩余 {pass.remaining} 次 · {pass.available ? '可用' : pass.status === 'REVOKED' ? '已撤销' : '已到期或用完'}</p>
             {pass.available && <UiButton variant="plain" disabled={busy || turn.busy || turn.blocked} className="consult-secondary" onClick={() => pass.conversation_id ? setSelected(pass.id) : void bind(pass)}>{pass.conversation_id ? '选择这份权益' : '确认用于当前问题'}</UiButton>}
           </section>)}</div>
           {!catalog && <p>暂时无法确认服务状态，购买已暂停。</p>}
-          {offers.map(offer => {
+          {requested && catalog && !offers.some(item => item.code === requested) && <p role="alert">所选服务暂不可用，请关闭面板后重新选择。</p>}
+          {offers.filter(item => !requested || item.code === requested).map(offer => {
             const report = offer.kind === 'report';
             if (report ? kind === 'liuyao' : passes.some(pass => pass.available)) return null;
             const route = paymentRoute(offer);
@@ -214,7 +233,7 @@ export default function ReadingPage() {
       </div>
     </>}
     {loading && error && <p role="alert">{error}</p>}
-    {checkout && <PaymentDialog checkout={checkout} productName={checkoutName} qrDataUrl={qr} error={error || null} onClose={() => setCheckout(null)} onComplete={() => { setCheckout(null); void refresh().catch(e => setError(String(e))); }} success={paid ? { title: '支付已确认', description: purchased?.kind === 'report' ? '报告已购买，请从当前页面或我的权益生成和回看。' : passes.some(pass => pass.order_id === checkout.order.id && pass.available && pass.conversation_id === id)
-        ? '权益已关联当前问题，可以开始提问。' : '权益正在确认，请刷新记录，勿重复付款。', actionLabel: '返回当前问题' } : undefined} />}
+    {checkout && <PaymentDialog checkout={checkout} productName={checkoutName} qrDataUrl={qr} error={error || null} onClose={() => setCheckout(null)} onComplete={finishCheckout} success={paid ? { title: '支付已确认', description: purchased?.kind === 'report' ? '报告已购买，请从当前页面或我的权益生成和回看。' : passes.some(pass => pass.order_id === checkout.order.id && pass.available && pass.conversation_id === id)
+        ? '权益已关联当前问题，可以开始提问。' : '权益正在确认，请刷新记录，勿重复付款。', actionLabel: purchased?.kind === 'report' ? '查看报告' : '返回当前问题' } : undefined} />}
   </article>;
 }
