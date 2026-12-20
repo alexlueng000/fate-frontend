@@ -8,7 +8,7 @@ import { api, authHeaders, getJSON, postJSON } from '@/app/lib/api';
 
 type Status = 'RUNNING' | 'READY' | 'RETRY' | 'NEW';
 type Summary = { trial?: boolean; order_id: number; name: string; status: Status; conversation_id: number };
-type Detail = { status: Status; body?: string; partners?: { id: number; title: string }[] };
+type Detail = { personalized?: boolean; status: Status; body?: string; partners?: { id: number; title: string }[] };
 const labels = { RUNNING: '生成中', READY: '查看报告', RETRY: '重新生成', NEW: '待生成' };
 
 export function ReportArchive({ conversationId, revision, focusOrder }: { conversationId?: number; revision: number; focusOrder?: number }) {
@@ -35,6 +35,7 @@ function Report({ item, focus }: { item: Summary; focus: boolean }) {
   const [open, setOpen] = useState(focus);
   const [detail, setDetail] = useState<Detail>();
   const { user } = useUser();
+  const [context, setContext] = useState('');
   const [partner, setPartner] = useState('');
   const picked = useRef(false);
   const [consent, setConsent] = useState(false);
@@ -68,7 +69,10 @@ function Report({ item, focus }: { item: Summary; focus: boolean }) {
     setBusy(true);
     setError('');
     try {
-      await postJSON(url, partner ? { partner_id: Number(partner), consent } : {}, { headers: authHeaders() });
+      await postJSON(url, {
+        ...(partner ? { partner_id: Number(partner), consent } : {}),
+        ...(context.trim() ? { focus: context.trim() } : {}),
+      }, { headers: authHeaders() });
       if (partner) clearEntry(user?.id, item.conversation_id);
       setDetail({ status: 'RUNNING' });
       setVersion(n => n + 1);
@@ -89,6 +93,11 @@ function Report({ item, focus }: { item: Summary; focus: boolean }) {
           <p className="text-sm">AI 解读仅供文化交流和自我反思。</p></article> :
         detail.status === 'RUNNING' ? <p role="status">正在生成，可以离开，稍后从我的权益回看。</p> : <>
           {detail.status === 'RETRY' && <p>上次未生成完整报告，可以免费重试。</p>}
+          {detail.personalized && <label className="block">最想了解的事（选填）
+            <textarea maxLength={500} rows={3} value={context} onChange={e=>setContext(e.target.value)}
+              className="mt-2 block w-full rounded-lg border bg-transparent p-3"
+              placeholder="可以说明当前处境和最在意的选择。请勿填写姓名、联系方式等隐私信息。" />
+          </label>}
           {detail.partners && <>
             <label className="block">第二份八字记录
               <select className="mt-2 block w-full rounded-lg border bg-transparent p-3" value={partner}
