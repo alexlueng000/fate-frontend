@@ -212,7 +212,7 @@ export default function VideoLessonPage() {
               <Lock className="mb-4 text-[var(--color-primary)]" size={30} />
               <h2 className="font-serif text-xl text-[var(--color-text-primary)]">套餐课程</h2>
               <p className="mt-3 max-w-[48ch] text-[14px] leading-6 text-[var(--color-text-secondary)]">
-                购买包含课程权益的套餐后，即可在有效期内观看。价格和具体权益请查看“套餐与额度”页面。
+                此课程仅限已有课程权益的用户在有效期内观看，单问题解读不含课程。
               </p>
               <UiButton variant="primary"
                 type="button"
@@ -220,7 +220,7 @@ export default function VideoLessonPage() {
                 className="mt-5 inline-flex min-h-11 items-center justify-center bg-[var(--color-primary)] px-5 text-[14px] font-medium text-[var(--color-text-inverse)]"
                 style={{ borderRadius: 'var(--radius-md)' }}
               >
-                查看套餐
+                查看我的权益
               </UiButton>
             </div>
           )}

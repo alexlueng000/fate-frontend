@@ -85,3 +85,16 @@ test('Bridge readiness and cancellation are handled without claiming payment suc
   assert.equal(await promise, 'cancel');
   assert.equal(app.listeners.size, 0);
 });
+
+test('single question OAuth round-trip preserves the selected reading', async () => {
+  const app = setup();
+  app.window.location.pathname = '/reading/42';
+  await app.startWeChatCheckout('READING_24H_V1', 42, 990);
+  assert.equal(app.calls[0][2].conversation_id, 42);
+  assert.equal(app.calls[0][2].redirect_uri, 'https://fateinsight.site/reading/42');
+  app.window.location.href = 'https://fateinsight.site/reading/42?code=ok&state=nonce';
+  app.useWeChatPaymentReturn(() => {}, assert.fail);
+  app.effects[0]();
+  assert.equal(app.calls[2][2].conversation_id, 42);
+  assert.equal(app.calls[2][2].expected_price_cents, 990);
+});

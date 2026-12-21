@@ -1,93 +1,68 @@
 'use client';
 
+import { ReportArchive } from '@/app/components/ReportArchive';
 import Link from 'next/link';
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useEffect, useState } from 'react';
 import { RefreshCw } from 'lucide-react';
-import { getMembershipPlans, getTopupPackages, getMyMembership, getMyQuotas,
-  type ProductDetail, type MembershipMe, type MyQuotas } from '@/app/lib/api';
-import { getAuthToken } from '@/app/lib/auth';
-import { useHydrated } from '@/app/lib/useHydrated';
-import { withPackageDisplay } from '@/app/lib/product-display';
-import { PlanList } from '@/app/components/PlanList';
-import { usePlanCheckout } from '@/app/components/PlanCheckout';
-import styles from '@/app/components/commerce.module.css';
+import { api, authHeaders, getJSON, getMyMembership, getMyQuotas, type MembershipMe, type MyQuotas, type Order } from '@/app/lib/api';
+import { useUser } from '@/app/lib/auth';
+import { useRouteGuard } from '@/app/lib/useRouteGuard';
 
-function expiry(value: string) {
-  const date = new Date(/Z$|[+-]\d\d:\d\d$/.test(value) ? value : value + 'Z');
-  return date.toLocaleDateString('zh-CN', { timeZone: 'Asia/Shanghai' });
-}
-
-function quotaText(quota?: MyQuotas['chat']) {
-  if (!quota) return '暂未获取';
-  if (quota.is_unlimited || quota.total === -1) return '不限次数';
-  return quota.remaining + ' / ' + quota.total + ' 次';
-}
+const statuses: Record<string, string> = {
+  CREATED: '未确认付款', PAID: '已支付', REFUNDING: '退款中', REFUNDED: '已退款',
+  PARTIALLY_REFUNDED: '部分退款', CANCELED: '已取消',
+};
 
 export default function MembershipPage() {
-  const [membership, setMembership] = useState<MembershipMe | null>(null);
-  const [quotas, setQuotas] = useState<MyQuotas | null>(null);
-  const [plans, setPlans] = useState<ProductDetail[]>([]);
-  const [topups, setTopups] = useState<ProductDetail[]>([]);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState('');
-  const signedIn = useHydrated() && Boolean(getAuthToken());
-  const revision = useRef(0);
-  const refresh = useCallback(async () => {
-    const request = ++revision.current;
-    setLoading(true);
-    setError('');
-    const authenticated = Boolean(getAuthToken());
-    const [plans, packs, member, usage] = await Promise.allSettled([
-      getMembershipPlans(), getTopupPackages(),
-      authenticated ? getMyMembership() : Promise.resolve(null),
-      authenticated ? getMyQuotas() : Promise.resolve(null),
-    ]);
-    if (request !== revision.current) return false;
-    setPlans(plans.status === 'fulfilled' ? plans.value.map(withPackageDisplay) : []);
-    setTopups(packs.status === 'fulfilled' ? packs.value : []);
-    setMembership(member.status === 'fulfilled' ? member.value : null);
-    setQuotas(usage.status === 'fulfilled' ? usage.value : null);
-    setLoading(false);
-    const ok = [plans, packs, member, usage].every(result => result.status === 'fulfilled');
-    if (!ok) setError('部分套餐或额度暂时无法读取，请刷新重试。');
-    return ok;
-  }, []);
+  const loading = useRouteGuard(true, false);
+  const { user } = useUser();
+  const [revision, setRevision] = useState(0);
+  const [data, setData] = useState<{ membership: MembershipMe; quotas: MyQuotas; orders: Order[] | null }>();
+  const [error, setError] = useState(false);
   useEffect(() => {
-    void refresh();
-    return () => { revision.current++; };
-  }, [refresh]);
+    if (loading) return;
+    let alive = true;
+    setData(undefined);
+    setError(false);
+    Promise.all([getMyMembership(), getMyQuotas(), getJSON<Order[]>(api('/orders/my'), { headers: authHeaders() }).catch(() => null)])
+      .then(([membership, quotas, orders]) => { if (alive) setData({ membership, quotas, orders }); })
+      .catch(() => { if (alive) setError(true); });
+    return () => { alive = false; };
+  }, [loading, revision, user?.id]);
 
-  const { buy, payingCode, dialog } = usePlanCheckout('/membership', [...plans, ...topups], refresh);
-  const currentId = membership?.active ? membership.membership?.product_id : undefined;
-  const current = plans.find(plan => plan.id === currentId);
-  const end = membership?.membership?.current_period_end;
-
-  return <div className={styles.page}>
-    <div className={styles.wrap}>
-      <header className={styles.cover}>
-        <div><h1>套餐与额度</h1><p>查看可用次数、续费或单独补充额度。</p></div>
-        <button type="button" onClick={refresh} disabled={loading}><RefreshCw size={16} aria-hidden />{loading ? '刷新中…' : '刷新额度'}</button>
-      </header>
-      {error && <p role="alert" className={styles.notice}>{error}</p>}
-      {signedIn ? <dl className={styles.balances} aria-live="polite">
-        <div><dt>当前套餐</dt>
-          <dd>{!membership ? loading ? '读取中…' : '暂未获取' : membership.active ? current?.name || '已生效' : membership.membership ? '已到期' : '未购买'}</dd>
-          {end && <small>到期日 {expiry(end)}</small>}
-        </div>
-        <div><dt>八字对话剩余</dt><dd>{quotaText(quotas?.chat)}</dd></div>
-        <div><dt>六爻解卦剩余</dt><dd>{quotaText(quotas?.liuyao_chat)}</dd></div>
-      </dl> : <p className={styles.notice}><Link href="/login?redirect=/membership">登录后查看个人额度 →</Link></p>}
-      <section>
-        <h2>解读套餐</h2>
-        {loading ? <p role="status">正在读取套餐…</p> :
-          <PlanList products={plans} currentId={currentId} onBuy={buy} payingCode={payingCode} />}
-        {membership?.active && <p className={styles.notice}>续费从原到期日顺延。切换套餐会更新当前档位，并顺延有效期。</p>}
-      </section>
-      <section id="topups" className="scroll-mt-20">
-        <h2>次数叠加包</h2>
-        {loading ? <p>正在读取叠加包…</p> : <PlanList products={topups} onBuy={buy} payingCode={payingCode} topup />}
-      </section>
+  return <main className="mx-auto max-w-4xl px-5 py-12">
+    <header className="mb-6 flex items-center justify-between">
+      <h1 className="font-serif text-3xl">我的权益</h1>
+      <button className="inline-flex min-h-11 items-center gap-2" onClick={() => setRevision(n => n + 1)}><RefreshCw size={16} />刷新</button>
+    </header>
+    <p className="mb-6 leading-7">旧套餐和叠加包已停止新购。原有额度、会员有效期与课程权限保持不变。</p>
+    <div className="mb-8 flex flex-wrap gap-4">
+      <Link className="btn btn-primary" href="/history">回到解读记录，查看单问题权益</Link>
+      <Link className="btn btn-secondary" href="/pricing">查看服务与价格</Link>
     </div>
-    {dialog}
-  </div>;
+    {!loading && user && <ReportArchive key={user.id} revision={revision} />}
+    {error ? <p role="alert">暂时无法读取账户权益，请刷新重试。</p> : !data ? <p role="status">正在查询账户…</p> : <>
+      <section className="grid gap-4 sm:grid-cols-3">
+        {(['chat', 'liuyao_chat'] as const).map(type => {
+          const q = data.quotas[type];
+          return <div key={type} className="rounded-xl border border-[var(--color-border)] bg-[var(--color-bg-card)] p-5">
+            <h2>{type === 'chat' ? '八字对话' : '六爻问事'}</h2>
+            <p className="mt-3 font-serif text-xl">{!q ? '暂未获取' : q.is_unlimited || q.total === -1 ? '不限次数' : `剩余 ${q.remaining} / ${q.total} 次`}</p>
+          </div>;
+        })}
+        <div className="rounded-xl border border-[var(--color-border)] bg-[var(--color-bg-card)] p-5">
+          <h2>原会员权益</h2>
+          <p className="mt-3">{data.membership.active ? '有效至 ' + data.membership.membership?.current_period_end?.slice(0, 10) : '暂无有效会员'}</p>
+          {data.membership.video_access && <Link href="/videos" className="underline">观看会员课程</Link>}
+        </div>
+      </section>
+      <h2 className="mb-3 mt-9 font-serif text-xl">近期订单</h2>
+      <p className="mb-4 text-sm leading-6">已扣款但状态未更新时，请稍后刷新，勿重复付款。需要帮助或申请退款时请提供订单号，<Link className="underline" href="/contact">联系我们</Link>。</p>
+      {data.orders === null ? <p>订单暂时无法加载，请刷新重试。</p> : !data.orders.length ? <p>还没有订单。</p> :
+        data.orders.map(order => <div key={order.id} className="flex flex-wrap justify-between gap-2 border-t border-[var(--color-border)] py-4 text-sm">
+          <span>{order.created_at.slice(0, 10)} · {order.out_trade_no}</span>
+          <span>¥{(order.amount_cents / 100).toFixed(2)} · {statuses[order.status] || '确认中'}</span>
+        </div>)}
+    </>}
+  </main>;
 }

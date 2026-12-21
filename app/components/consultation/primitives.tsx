@@ -17,10 +17,11 @@ export function EvidencePanel({ title, children }: { title: string; children: Re
   </Accordion.Root>;
 }
 
-export function ContextDrawer({ title, description, trigger, children }: {
+export function ContextDrawer({ title, description, trigger, children, open, onOpenChange }: {
+  open?: boolean; onOpenChange?: (open: boolean) => void;
   title: string; description: string; trigger: ReactNode; children: ReactNode;
 }) {
-  return <Dialog.Root>
+  return <Dialog.Root open={open} onOpenChange={onOpenChange}>
     <Dialog.Trigger asChild>{trigger}</Dialog.Trigger>
     <Dialog.Portal>
       <Dialog.Overlay className="consult-drawer-overlay" />

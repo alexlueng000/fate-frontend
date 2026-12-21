@@ -163,7 +163,7 @@ test('first generation quota exhaustion keeps the purchase dialog and never arch
   });
   await page.goto('/chat');
   await expect(page.getByRole('heading', { name: '八字次数已用完', exact: true })).toBeVisible();
-  await expect(page.getByRole('button', { name: '前往充值', exact: true })).toBeVisible();
+  await expect(page.getByRole('button', { name: '查看服务说明', exact: true })).toBeVisible();
   await page.getByRole('button', { name: '关闭', exact: true }).last().click();
   await expect(page.getByRole('button', { name: '重新加载首次报告' })).toBeVisible();
   await page.reload();

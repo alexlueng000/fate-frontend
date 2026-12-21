@@ -1,5 +1,6 @@
 'use client';
 
+import { clearEntry, readEntry } from '../reading-entry';
 import { useCallback, useEffect, useRef, useState, type Dispatch, type SetStateAction } from 'react';
 import { api, authHeaders } from '@/app/lib/api';
 import { historyApi, type ConversationDetailResp } from '@/app/lib/history/api';
@@ -77,7 +78,7 @@ export function usePaidReadingTurn({ owner, cid, input, setInput, setMessages, o
     const saved = owner ? read(owner, cid) : null;
     pendingRef.current = saved; setPending(saved); setChecking(true);
     setError(saved?.retry === 'none' ? '上次解读的保存结果尚未确认，问题草稿已保留。' : null);
-    setInput(saved?.question || '');
+    setInput(saved?.question || readEntry(owner, cid)?.question || '');
     if (owner && Number.isSafeInteger(cid) && cid > 0) {
       void requestState(cid).then(result => {
         if (generation.current !== version) return;
@@ -152,7 +153,7 @@ export function usePaidReadingTurn({ owner, cid, input, setInput, setMessages, o
     const previous = pendingRef.current;
     const reuse = previous?.retry === 'same' && previous.original === question && previous.passId === passId;
     const attempt: Pending = { key: reuse ? previous.key : crypto.randomUUID(), passId, original: question, question, retry: 'none' };
-    update(attempt); setInput(''); setNotice(null); setError(null);
+    update(attempt); clearEntry(owner, cid); setInput(''); setNotice(null); setError(null);
     lock.current = true; setBusy(true); setSending(true);
     const version = generation.current;
     const marker = `paid:${attempt.key}`;

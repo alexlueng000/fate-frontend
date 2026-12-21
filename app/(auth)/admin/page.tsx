@@ -118,6 +118,13 @@ const SECTIONS: MenuSection[] = [
         tone: 'primary',
       },
       {
+        href: '/admin/config/readings',
+        icon: FileText,
+        title: '付费解读提示词',
+        description: '七款服务、知识库检索及版本恢复',
+        tone: 'primary',
+      },
+      {
         href: '/admin/config/report_system_prompt',
         icon: FileText,
         title: '报告页提示词',

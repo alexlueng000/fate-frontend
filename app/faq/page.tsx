@@ -88,7 +88,7 @@ const FAQ_GROUPS = [
       {
         question: "免费体验包含什么？",
         answer:
-          "你可以先查看账户里的可用额度，再决定从哪种分析开始。免费次数、适用功能与套餐权益，以账户和“套餐与额度”页面当前显示为准。需要更多额度时，再按自己的使用情况选择就好。",
+          "首次八字分析免费。普通八字和六爻对话分开计次，登录后可在“我的权益”查看。单问题解读仅用于选中的对话，开放情况见“服务与价格”。",
       },
       {
         question: "我的资料和聊天记录会怎样使用？",
@@ -255,7 +255,7 @@ export default function FaqPage() {
               </Link>
             </div>
             <p className="flex flex-wrap gap-x-5 gap-y-3 text-sm text-[var(--color-text-secondary)]">
-              <Link href="/pricing" className="inline-flex min-h-11 items-center underline underline-offset-4">查看套餐与额度</Link>
+              <Link href="/pricing" className="inline-flex min-h-11 items-center underline underline-offset-4">查看服务与价格</Link>
               <Link href="/privacy" className="inline-flex min-h-11 items-center underline underline-offset-4">隐私政策</Link>
             </p>
             <a

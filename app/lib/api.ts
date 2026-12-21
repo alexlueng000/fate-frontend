@@ -282,10 +282,10 @@ export type WeChatNativeCheckoutResult = {
   code_url: string;
 };
 
-export async function createWeChatNativeCheckout(productCode: string): Promise<WeChatNativeCheckoutResult> {
+export async function createWeChatNativeCheckout(productCode: string, conversationId?: number, expectedPrice?: number): Promise<WeChatNativeCheckoutResult> {
   return postJSON<WeChatNativeCheckoutResult>(
     api('/payments/wechat/native'),
-    { product_code: productCode },
+    { product_code: productCode, conversation_id: conversationId, expected_price_cents: expectedPrice },
     { headers: authHeaders() },
   );
 }

@@ -34,7 +34,7 @@ export default function VideosPage() {
             视频学习
           </h1>
           <p className="mt-3 max-w-[62ch] text-[15px] leading-7 text-[var(--color-text-secondary)]">
-            选购包含课程权益的套餐，可在有效期内观看对应课程。
+            已有课程权益的用户可在有效期内观看，原套餐已停止新购。
           </p>
         </header>
 

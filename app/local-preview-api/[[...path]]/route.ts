@@ -19,9 +19,43 @@ async function handle(request: NextRequest, context: { params: Promise<{ path?: 
   const previewOpening = { state: 'succeeded', conversation_id: 'bazi_conv_9000', message_id: 2,
     source_hash: 'd'.repeat(64), reply: previewReport, paipan: previewChart, task_context: null, demo: true };
   if ((method === 'POST' && path === '/chat/start/status') || (method === 'GET' && path === '/chat/conversations/bazi_conv_9000/opening')) return json(previewOpening);
+  // Preview-only overrides belong to one browser and never reach the live catalog.
+  if (path === '/consultations/entry/options') return json({ profile: {...previewUser.profile_brief, calendar_type: 'solar'}, records: [] });
+  const priceEdit = path.match(/^\/admin\/products\/(\d+)\/price$/);
+  if (path === '/consultations/offer' || path === '/admin/products' || priceEdit) {
+    const validPrice = (amount: number) => Number.isInteger(amount) && amount >= 1 && amount <= 100_000_000;
+    const offers = [
+      { code: 'READING_QUICK_V1', name: '一事一问', price_cents: 390, description: '聚焦一个问题，给出简明解读和下一步建议。', reply_limit: 3 },
+      { code: 'READING_24H_V1', name: '单问题深度解读', price_cents: 990, description: '结合原问题和背景，对比多个选择、风险与行动方案。', reply_limit: 6 },
+      { code: 'REPORT_CAREER_V1', name: '事业专项报告', price_cents: 1690, description: '职业方向、发展阶段与不同选择的利弊。', reply_limit: 0 },
+      { code: 'REPORT_LOVE_V1', name: '感情专项报告', price_cents: 1690, description: '梳理关系中的需求、相处特点与沟通方式。', reply_limit: 0 },
+      { code: 'REPORT_PAIR_V1', name: '双人合盘', price_cents: 1990, description: '对照两份命盘，分析互动与相处。需另一条八字记录及对方授权。', reply_limit: 0 },
+      { code: 'REPORT_YEAR_2027', name: '2027 年度报告', price_cents: 2990, description: '全年趋势、逐月分析与各阶段行动建议。', reply_limit: 0 },
+      { code: 'REPORT_BOOK_V1', name: '个人完整命书', price_cents: 3990, description: '从四柱、大运与流年，综合解读性格、事业和关系。', reply_limit: 0 },
+    ].map((item, index) => {
+      const id = index + 1;
+      const price = Number(request.cookies.get('demo_price_' + id)?.value);
+      return { ...item, requires_partner: item.code === 'REPORT_PAIR_V1', id, product_id: id, enabled: false, active: true, channels: [],
+        price_cents: validPrice(price) ? price : item.price_cents,
+        kind: item.reply_limit ? 'consultation' : 'report', duration_hours: item.reply_limit ? 24 : 0 };
+    });
+    if (priceEdit && method === 'PATCH') {
+      const product = offers.find(row => row.id === Number(priceEdit[1]));
+      const price = (await request.json()).price_cents;
+      if (!product || !validPrice(price)) return json({ detail: '商品或价格无效' }, 422);
+      const response = json({ ...product, price_cents: price });
+      response.cookies.set('demo_price_' + product.id, String(price), { httpOnly: true, sameSite: 'strict', path: '/' });
+      return response;
+    }
+    if (method === 'GET') return json(path === '/admin/products' ? offers : { ...offers[1], offers });
+  }
   if (method === 'GET') {
     const turn = path.match(/^\/chat\/conversations\/((?:bazi_conv_|liuyao_conv_|conv_)?\d+)\/request$/);
     if (turn) return json({ state: 'idle', conversation_id: turn[1], demo: true });
+    if (path === '/consultations/reports/my/list') return json([]);
+    if (path === '/consultations/features') return json({ enabled: false });
+    if (path === '/membership/me') return json({ active: false, membership: null, video_access: false });
+    if (path === '/orders/my') return json([]);
     if (path === '/me') return json(previewUser);
     if (path === '/profile/me') return json(previewProfile);
     if (path === '/config/quick_buttons') return json(QUICK_BUTTONS);

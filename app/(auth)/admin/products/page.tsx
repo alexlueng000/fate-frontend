@@ -95,7 +95,7 @@ export default function AdminProductsPage() {
             </div>
             <div>
               <h1 className="text-2xl font-bold text-[var(--color-text-primary)]">商品价格配置</h1>
-              <p className="mt-1 text-sm text-[var(--color-text-muted)]">金额单位为人民币元；修改仅影响之后创建的新订单。</p>
+              <p className="mt-1 text-sm text-[var(--color-text-muted)]">金额单位为人民币元。商品启用不代表渠道已获准。旧套餐与叠加包已停止新购。</p>
             </div>
           </div>
           <UiButton variant="plain" type="button" onClick={() => void loadProducts()} disabled={loading} className="inline-flex min-h-11 items-center gap-2 rounded-lg border border-black/10 px-4 text-sm disabled:opacity-50">
@@ -126,8 +126,8 @@ export default function AdminProductsPage() {
                       <p className="font-medium text-[var(--color-text-primary)]">{product.name}</p>
                       <p className="mt-1 font-mono text-xs text-[var(--color-text-muted)]">{product.code}</p>
                     </td>
-                    <td className="px-5 py-4 text-[var(--color-text-muted)]">{product.kind === 'subscription' ? '套餐' : product.kind === 'topup' ? '加购包' : '单次商品'}</td>
-                    <td className="px-5 py-4">{product.active ? '在售' : '已下架'}</td>
+                    <td className="px-5 py-4 text-[var(--color-text-muted)]">{product.kind === 'report' ? '专项报告' : product.kind === 'consultation' ? '单问题解读' : product.kind === 'subscription' ? '套餐' : product.kind === 'topup' ? '加购包' : '单次商品'}</td>
+                    <td className="px-5 py-4">{!product.active ? '已下架' : ['consultation', 'report'].includes(product.kind || '') ? '已配置' : '停止新购'}</td>
                     <td className="px-5 py-4">
                       <div className="flex items-center gap-2">
                         <span>¥</span>

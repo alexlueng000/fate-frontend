@@ -14,14 +14,14 @@ export type WeChatPayParams = {
 export type WeChatCheckout = WeChatNativeCheckoutResult & { pay_params?: WeChatPayParams };
 const PENDING_KEY = 'wechat_payment_oauth';
 
-export async function startWeChatCheckout(productCode: string): Promise<WeChatCheckout | null> {
-  if (!/MicroMessenger/i.test(navigator.userAgent)) return createWeChatNativeCheckout(productCode);
+export async function startWeChatCheckout(productCode: string, conversationId?: number, expectedPrice?: number): Promise<WeChatCheckout | null> {
+  if (!/MicroMessenger/i.test(navigator.userAgent)) return createWeChatNativeCheckout(productCode, conversationId, expectedPrice);
   const result = await postJSON<{ url: string; state: string; ticket: string }>(
     api('/payments/wechat/jsapi/authorize'),
-    { product_code: productCode, redirect_uri: window.location.origin + window.location.pathname },
+    { product_code: productCode, conversation_id: conversationId, expected_price_cents: expectedPrice, redirect_uri: window.location.origin + window.location.pathname },
     { headers: authHeaders() },
   );
-  sessionStorage.setItem(PENDING_KEY, JSON.stringify({ state: result.state, ticket: result.ticket }));
+  sessionStorage.setItem(PENDING_KEY, JSON.stringify({ state: result.state, ticket: result.ticket, conversationId, expectedPrice }));
   window.location.assign(result.url);
   return null;
 }
@@ -42,15 +42,15 @@ export function useWeChatPaymentReturn(
     url.searchParams.delete('state');
     window.history.replaceState(window.history.state, '', url.toString());
     try {
-      const pending = JSON.parse(stored) as { state: string; ticket: string };
-      if (pending.state !== state || !code) throw new Error('微信支付授权失败，请重新选择套餐。');
+      const pending = JSON.parse(stored) as { state: string; ticket: string; conversationId?: number; expectedPrice?: number };
+      if (pending.state !== state || !code || (pending.conversationId && url.pathname !== `/reading/${pending.conversationId}`)) throw new Error('微信支付授权失败，请返回原问题重试。');
       void postJSON<WeChatCheckout>(api('/payments/wechat/jsapi'),
-        { code, state, ticket: pending.ticket }, { headers: authHeaders() },
+        { code, state, ticket: pending.ticket, conversation_id: pending.conversationId, expected_price_cents: pending.expectedPrice }, { headers: authHeaders() },
       ).then(onCheckout).catch((error: unknown) => onError(
-        error instanceof Error ? error.message : '微信支付授权失败，请重新选择套餐。',
+        error instanceof Error ? error.message : '微信支付授权失败，请返回原问题重试。',
       ));
     } catch (error) {
-      onError(error instanceof Error ? error.message : '微信支付授权失败，请重新选择套餐。');
+      onError(error instanceof Error ? error.message : '微信支付授权失败，请返回原问题重试。');
     }
   }, [onCheckout, onError]);
 }
