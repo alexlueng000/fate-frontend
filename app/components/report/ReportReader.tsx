@@ -4,10 +4,10 @@ import { Button as UiButton } from '@/app/components/ui';
 
 import { useMemo, useState } from 'react';
 import Markdown from '@/app/components/Markdown';
-import { splitReport, type ReportSection } from '@/app/lib/report/sections';
+import { splitReport } from '@/app/lib/report/sections';
 
-export default function ReportReader({ content, streaming, onAsk }: {
-  content: string; streaming: boolean; onAsk: (section: ReportSection) => void;
+export default function ReportReader({ content, streaming }: {
+  content: string; streaming: boolean;
 }) {
   const report = useMemo(() => splitReport(streaming ? '' : content), [content, streaming]);
   const [full, setFull] = useState(false);
@@ -52,7 +52,6 @@ export default function ReportReader({ content, streaming, onAsk }: {
           <div id={`${section.id}-body`} hidden={closed.has(section.id)} className="report-chapter-body border-t border-[var(--color-border)] px-5 py-5 sm:px-7">
             {render(section.introduction)}
             {section.years.map((year, i) => <details key={i} open className="my-3 border-l-2 border-[var(--color-border)] pl-4"><summary className="cursor-pointer py-2 font-medium">{year.title || '未命名小节'}</summary>{render(year.source)}</details>)}
-            {section.title !== '免责声明' && <UiButton variant="plain" type="button" onClick={() => onAsk(section)} className="mt-4 min-h-11 rounded-2xl border border-[var(--color-border)] px-4 text-sm text-[var(--color-primary)] hover:bg-[var(--color-bg-hover)]">针对这一节提问</UiButton>}
           </div>
         </section>)}
       </>}

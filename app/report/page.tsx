@@ -11,12 +11,11 @@ import { getAuthToken } from '@/app/lib/auth';
 import { api } from '@/app/lib/api';
 import { trackEvent } from '@/app/lib/analytics/track';
 import ReportReader from '@/app/components/report/ReportReader';
-import SectionQuestion from '@/app/components/report/SectionQuestion';
+import { readingPrice, useReadingOffer } from '@/app/lib/reading-offer';
+import Link from 'next/link';
 import styles from './report.module.css';
-import type { ReportSection } from '@/app/lib/report/sections';
 import { getWuxing, wuxingColor, type Wuxing } from '@/app/components/WuXing';
 import { Paipan } from '@/app/lib/chat/types';
-import { parseSuggestedQuestions } from '@/app/lib/chat/parser';
 import { trySSE } from '@/app/lib/chat/sse';
 import { savePaipanLocal, saveConversation } from '@/app/lib/chat/storage';
 import { DetailedPaipanTable } from '@/app/components/chat/DetailedPaipanTable';
@@ -58,9 +57,6 @@ export default function ReportPage() {
   const [waitingForSavedReport, setWaitingForSavedReport] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [retry, setRetry] = useState(0);
-  const [conversationId, setConversationId] = useState<string | null>(null);
-  const [selectedSection, setSelectedSection] = useState<ReportSection | null>(null);
-  const questionRef = useRef<HTMLDivElement>(null);
   const scrollRef = useRef<HTMLDivElement>(null);
   const reportViewTrackedRef = useRef(false);
   const summaryTrackedRef = useRef(false);
@@ -95,7 +91,6 @@ export default function ReportPage() {
     const fetchData = async () => {
       setError(null);
       setWaitingForSavedReport(false);
-      setSelectedSection(null);
       try {
         const token = getAuthToken();
         if (!token) {
@@ -116,7 +111,6 @@ export default function ReportPage() {
         if (controller.signal.aborted) return;
         if (!profileData) throw new Error('请先完善出生档案，再生成个人报告。');
         setProfile(profileData);
-        setConversationId(null);
         const chart = profileData.bazi_chart;
         const mingpan = chart?.mingpan || chart;
         if (!mingpan?.four_pillars) throw new Error('档案尚未保存命盘，请检查出生信息。');
@@ -125,9 +119,6 @@ export default function ReportPage() {
 
         if (profileData.ai_report) {
           setAiReport(profileData.ai_report);
-          if (profileData.report_conversation_id) {
-            setConversationId(`bazi_conv_${profileData.report_conversation_id}`);
-          }
           return;
         }
 
@@ -148,7 +139,6 @@ export default function ReportPage() {
               const cid = metaObj?.conversation_id || (metaObj?.meta as Record<string, unknown>)?.conversation_id || '';
               if (cid && typeof cid === 'string') {
                 convId = cid;
-                setConversationId(cid);
               }
             },
             { signal: controller.signal, requireDone: true }
@@ -173,7 +163,6 @@ export default function ReportPage() {
         } catch (sseError) {
           if (controller.signal.aborted) return;
           setAiReport('');
-          setConversationId(null);
           // Query only: a duplicate tab waits for the existing generation;
           // an interrupted connection can recover a committed report. Never
           // send another generation request as part of automatic recovery.
@@ -197,7 +186,6 @@ export default function ReportPage() {
               if (savedChart?.four_pillars) setPaipan(savedChart);
               setAiReport(saved.ai_report);
               const source = saved.report_conversation_id ? `bazi_conv_${saved.report_conversation_id}` : null;
-              setConversationId(source);
               if (source) saveConversation(source, [{ role: 'assistant', content: saved.ai_report }]);
               setWaitingForSavedReport(false);
               setStreaming(false);
@@ -224,17 +212,6 @@ export default function ReportPage() {
     void fetchData();
     return () => controller.abort();
   }, [loading, retry]);
-
-  const handleStartChat = (question?: string, source: 'primary' | 'question' = 'primary') => {
-    if (!conversationId || streaming) return;
-    trackEvent('report_chat_cta_click', {
-      payload: { has_ai_report: Boolean(aiReport), streaming, source },
-    });
-    const id = conversationId.replace(/^bazi_conv_/, '');
-    const query = new URLSearchParams({ conv_id: id });
-    if (question) query.set('question', question);
-    router.push(`/chat?${query.toString()}`);
-  };
 
   if (loading) {
     return (
@@ -265,9 +242,6 @@ export default function ReportPage() {
         { label: '时柱', pillar: paipan.four_pillars.hour, sublabel: '子女·晚年' },
       ]
     : [];
-  const parsedReport = parseSuggestedQuestions(aiReport);
-  const questions = parsedReport.questions.slice(0, 3);
-
   return (
     <div className={styles.report + " reading-workspace report-workspace min-h-full"} ref={scrollRef}>
       <div className="max-w-4xl mx-auto px-4 sm:px-8 py-8 sm:py-10">
@@ -343,13 +317,7 @@ export default function ReportPage() {
               </p>
             </div>
           )}
-          {aiReport && <ReportReader content={aiReport} streaming={streaming} onAsk={section => {
-            setSelectedSection(section);
-            requestAnimationFrame(() => questionRef.current?.scrollIntoView({ block: 'center' }));
-          }} />}
-          <div ref={questionRef}>
-            {selectedSection && <SectionQuestion key={selectedSection.id} section={selectedSection} conversationId={conversationId} onClose={() => setSelectedSection(null)} />}
-          </div>
+          {aiReport && <ReportReader content={aiReport} streaming={streaming} />}
           {streaming && aiReport && (
             <div
               role="status"
@@ -370,43 +338,6 @@ export default function ReportPage() {
             </div>
           )}
         </section>
-
-        {/* CTA */}
-        <div className="mb-12 border-t border-b border-[var(--color-border)] py-7">
-          <h2 className="font-serif text-base font-semibold text-[var(--color-text-primary)] tracking-wide">
-            继续讨论报告
-          </h2>
-          <div className="mt-5 space-y-3">
-            {questions.map((question, index) => (
-              <UiButton variant="plain"
-                key={question}
-                type="button"
-                onClick={() => handleStartChat(question, 'question')}
-                disabled={streaming || !conversationId}
-                className="group flex w-full min-h-12 items-start gap-3 rounded-2xl border border-[var(--color-border)] bg-[var(--color-bg-card)] px-4 py-3 text-left transition-colors hover:border-[var(--color-border-strong)] hover:bg-[var(--color-bg-hover)] disabled:cursor-not-allowed disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-primary)]/24"
-              >
-                <span className="font-mono text-xs leading-6 text-[var(--color-primary)] tabular-nums">
-                  {String(index + 1).padStart(2, '0')}
-                </span>
-                <span className="text-sm leading-6 text-[var(--color-text-body)]">
-                  {question}
-                </span>
-              </UiButton>
-            ))}
-          </div>
-          <div className="mt-6 text-center">
-          <UiButton variant="primary"
-            onClick={() => handleStartChat()}
-            disabled={streaming || !conversationId}
-            className="btn btn-primary disabled:opacity-50 disabled:cursor-not-allowed"
-          >
-            {streaming ? '分析中…' : '自己写问题'}
-          </UiButton>
-          <p className="mx-auto mt-3 max-w-md text-xs leading-5 text-[var(--color-text-muted)]">
-            {aiReport && !conversationId ? '这份历史报告缺少关联会话，暂不能直接追问。你仍可以阅读和复制原报告。' : '继续原报告的对话，补充现实处境，让建议更具体。'}
-          </p>
-          </div>
-        </div>
 
         {/* 专业依据 */}
         {paipan && (
@@ -548,7 +479,42 @@ export default function ReportPage() {
             </div>
           </section>
         )}
+        {aiReport && !streaming && !error && <ReadingServices />}
       </div>
     </div>
+  );
+}
+
+function ReadingServices() {
+  const offer = useReadingOffer();
+  const items = (offer?.offers ?? []).filter(item => Number.isSafeInteger(item.price_cents) && item.price_cents > 0);
+  const quick = items.find(item => item.code === 'READING_QUICK_V1');
+  const deep = items.find(item => item.code === 'READING_24H_V1');
+  const [lowestReport] = items.filter(item => item.kind === 'report').sort((a, b) => a.price_cents - b.price_cents);
+  const services = [
+    { title: '一事一问', description: '就一件具体的事，获得简明解答。', price: quick && readingPrice(quick) },
+    { title: '深度解读', description: '围绕一个难题，比较不同选择和下一步行动。', price: deep && readingPrice(deep) },
+    { title: '专项报告', description: '深入了解事业方向、感情关系或年度趋势。', price: lowestReport && readingPrice(lowestReport) + ' 起' },
+  ];
+
+  return (
+    <section aria-labelledby="services-heading" className="border-t border-[var(--color-border)] py-8">
+      <h2 id="services-heading" className="font-serif text-2xl">想进一步了解自己？</h2>
+      <p className="mt-2 leading-7 text-[var(--color-text-secondary)]">根据你的命盘，选择适合你的付费解读服务。</p>
+      <dl className="my-5 divide-y divide-[var(--color-border)]">
+        {services.map(({ title, description, price }) => (
+          <div key={title} className="py-4">
+            <dt className="flex justify-between gap-3 font-medium">
+              {title}
+              {price && <span className="tabular-nums">{price}</span>}
+            </dt>
+            <dd className="mt-1 leading-7 text-[var(--color-text-secondary)]">{description}</dd>
+          </div>
+        ))}
+      </dl>
+      <Link href="/pricing" className="btn btn-primary inline-flex min-h-11 items-center justify-center gap-2">
+        查看全部解读服务 <span aria-hidden="true">→</span>
+      </Link>
+    </section>
   );
 }
