@@ -1,7 +1,7 @@
 'use client';
 
 import { Msg, Paipan } from '@/app/lib/chat/types';
-import { ComponentType, ReactNode, useState } from 'react';
+import { Fragment, ComponentType, ReactNode, useState } from 'react';
 import Image from 'next/image';
 import './reading-messages.css';
 import { UserRound } from 'lucide-react';
@@ -116,8 +116,16 @@ export function MessageList({
           ? m.suggestedQuestions
           : parsed.questions;
 
+        const before = messages[i-1]?.meta?.passId;
+        const current = m.meta?.passId;
         return (
-          <div key={i} data-speaker={m.role} aria-label={isAssistant ? '易凡解读' : '我的问题'} role="group" className={`flex gap-2 sm:gap-3 ${isAssistant ? '' : 'flex-row-reverse'}`}>
+          <Fragment key={m.meta?.messageId || 'local-' + i}>
+          {before !== current && <div className="flex items-center gap-3 text-xs text-[var(--color-text-secondary)]" role="separator">
+            <span className="h-px flex-1 bg-[var(--color-border)]" />
+            {current ? '专业解读 · 本题' : '回到日常对话'}
+            <span className="h-px flex-1 bg-[var(--color-border)]" />
+          </div>}
+          <div data-speaker={m.role} aria-label={isAssistant ? '易凡解读' : '我的问题'} role="group" className={`flex gap-2 sm:gap-3 ${isAssistant ? '' : 'flex-row-reverse'}`}>
             <div className="flex h-8 w-8 shrink-0 items-center justify-center overflow-hidden rounded-full border border-[var(--color-border)] bg-[var(--color-bg-alt)] text-[var(--color-text-muted)] sm:h-10 sm:w-10">
               {isAssistant ? (
                 <Image src="/images/yifan-assistant-avatar.webp" alt="一帆命理助手" width={40} height={40} className="h-full w-full object-cover" />
@@ -186,6 +194,7 @@ export function MessageList({
               )}
             </div>
           </div>
+          </Fragment>
         );
       })}
     </div>

@@ -25,7 +25,6 @@ async function handle(request: NextRequest, context: { params: Promise<{ path?: 
   if (path === '/consultations/offer' || path === '/admin/products' || priceEdit) {
     const validPrice = (amount: number) => Number.isInteger(amount) && amount >= 1 && amount <= 100_000_000;
     const offers = [
-      { code: 'READING_QUICK_V1', name: '一事一问', price_cents: 390, description: '聚焦一个问题，给出简明解读和下一步建议。', reply_limit: 3 },
       { code: 'READING_24H_V1', name: '单问题深度解读', price_cents: 990, description: '结合原问题和背景，对比多个选择、风险与行动方案。', reply_limit: 6 },
       { code: 'REPORT_CAREER_V1', name: '事业专项报告', price_cents: 1690, description: '职业方向、发展阶段与不同选择的利弊。', reply_limit: 0 },
       { code: 'REPORT_LOVE_V1', name: '感情专项报告', price_cents: 1690, description: '梳理关系中的需求、相处特点与沟通方式。', reply_limit: 0 },
@@ -33,7 +32,7 @@ async function handle(request: NextRequest, context: { params: Promise<{ path?: 
       { code: 'REPORT_YEAR_2027', name: '2027 年度报告', price_cents: 2990, description: '全年趋势、逐月分析与各阶段行动建议。', reply_limit: 0 },
       { code: 'REPORT_BOOK_V1', name: '个人完整命书', price_cents: 3990, description: '从四柱、大运与流年，综合解读性格、事业和关系。', reply_limit: 0 },
     ].map((item, index) => {
-      const id = index + 1;
+      const id = index + 2;
       const price = Number(request.cookies.get('demo_price_' + id)?.value);
       return { ...item, requires_partner: item.code === 'REPORT_PAIR_V1', id, product_id: id, enabled: false, active: true, channels: [],
         price_cents: validPrice(price) ? price : item.price_cents,
@@ -47,11 +46,13 @@ async function handle(request: NextRequest, context: { params: Promise<{ path?: 
       response.cookies.set('demo_price_' + product.id, String(price), { httpOnly: true, sameSite: 'strict', path: '/' });
       return response;
     }
-    if (method === 'GET') return json(path === '/admin/products' ? offers : { ...offers[1], offers });
+    if (method === 'GET') return json(path === '/admin/products' ? offers : { ...offers[0], offers });
   }
   if (method === 'GET') {
     const turn = path.match(/^\/chat\/conversations\/((?:bazi_conv_|liuyao_conv_|conv_)?\d+)\/request$/);
     if (turn) return json({ state: 'idle', conversation_id: turn[1], demo: true });
+    if (/^\/consultations\/\d+$/.test(path)) return json({conversation_id:Number(path.split('/').pop()), passes:[], reports:[], source:'演示记录'});
+    if (path === '/consultations/passes/my') return json([]);
     if (path === '/consultations/reports/my/list') return json([]);
     if (path === '/consultations/features') return json({ enabled: false });
     if (path === '/membership/me') return json({ active: false, membership: null, video_access: false });
@@ -63,7 +64,12 @@ async function handle(request: NextRequest, context: { params: Promise<{ path?: 
     if (path === '/bazi/today_reminder') return json({ lunar_display: '本地示例', theme: '先整理，再行动', title: '给重要的事情留一点空间', suitable_actions: ['梳理计划', '补充资料', '耐心沟通'], caution_actions: ['冲动承诺', '一次定死'], reminder: '先理清条件，再做选择。', closing_sentence: '把今天最重要的一件事写下来，从小处开始。', basis: '固定演示文案，未运行每日计算' });
     if (path.startsWith('/quota/me')) {
       const quota = (quota_type: string) => ({ quota_type, total: 50, used: 8, remaining: 42, is_unlimited: false });
-      return json(path.endsWith('/all') ? { chat: quota('chat'), liuyao_chat: quota('liuyao_chat') } : quota('chat'));
+      const dailyItem = (quota_type: string, total: number) => ({ quota_type, total, remaining: total, used: 0, is_unlimited: false, reserved: 0, source: 'daily' });
+      const daily = { bazi_chat: dailyItem('bazi_chat', 10), liuyao_opening: dailyItem('liuyao_opening', 1), liuyao_followup: dailyItem('liuyao_followup', 3) };
+      const legacy = { chat: quota('chat'), liuyao_chat: quota('liuyao_chat') };
+      const chat = { ...daily.bazi_chat, quota_type: 'chat' };
+      const resets_at = new Date(Math.ceil((Date.now() + 28800000) / 86400000) * 86400000 - 28800000).toISOString();
+      return json(path.endsWith('/all') ? { chat, liuyao_chat: { ...daily.liuyao_followup, quota_type: 'liuyao_chat' }, daily, legacy, resets_at } : chat);
     }
     if (path === '/conversations') {
       const q = request.nextUrl.searchParams;

@@ -8,14 +8,16 @@ import { ArrowRight, BookOpen, MessagesSquare } from 'lucide-react';
 import Footer from '@/app/components/Footer';
 import { api, authHeaders, postJSON } from '@/app/lib/api';
 import { trackEvent } from '@/app/lib/analytics/track';
-import { type ReadingOffer, paymentHint, paymentRoute, readingPrice, useReadingOffer } from '@/app/lib/reading-offer';
+import { RETIRED_QUICK, type ReadingOffer, paymentHint, paymentRoute, readingPrice, useReadingOffer } from '@/app/lib/reading-offer';
 
 export default function PricingPage() {
   const offer = useReadingOffer();
   const trials = useAdminTrials();
+  const [retired, setRetired] = useState(false);
   useEffect(() => {
+    setRetired(new URLSearchParams(window.location.search).get('service') === RETIRED_QUICK);
     const source = new URLSearchParams(window.location.search).get('source') || '';
-    const entry = ['first_reading', 'conversation', 'liuyao_paywall'].includes(source) ? source : 'pricing';
+    const entry = ['first_reading', 'conversation'].includes(source) ? source : 'pricing';
     trackEvent('pricing_view', { pagePath: '/pricing', payload: { entry } });
   }, []);
   return <>
@@ -23,8 +25,9 @@ export default function PricingPage() {
       <header className="mb-9">
         <p className="mb-3 text-sm tracking-widest text-[var(--color-primary)]">易凡文化 · 服务与价格</p>
         <h1 className="font-serif text-3xl leading-snug sm:text-4xl">想问一件事，还是读一份完整报告？</h1>
-        <p className="mt-4 leading-7 text-[var(--color-text-secondary)]">初次八字分析免费。展开卡片可看虚构样例。已有问答请到<Link className="mx-1 underline underline-offset-4" href="/history">解读记录</Link>选择原对话，点击「解读、报告与权益」。已购报告、课程和剩余次数可在
+        <p className="mt-4 leading-7 text-[var(--color-text-secondary)]">初次八字分析免费。日常对话次数可在我的权益查看，专业解读单独计次。展开卡片可看虚构样例。已有问答请到<Link className="mx-1 underline underline-offset-4" href="/history">解读记录</Link>选择原对话，点击「继续本题解读」或「查看可用服务」。已购报告、课程和剩余次数可在
           <Link className="mx-1 underline underline-offset-4" href="/membership">我的权益</Link>查看。</p>
+        {retired && <p role="status" className="mt-3">一事一问已停止新购，已购权益仍可使用。<Link href="/history" className="underline">查看解读记录</Link></p>}
       </header>
       {trials && <aside id="admin-trials" className="scroll-mt-24 mb-7 space-y-3 rounded-2xl border border-[var(--color-primary)] bg-[var(--color-bg-card)] p-5">
         <h2 className="font-serif text-xl">Stage · 管理员免费体验</h2>
@@ -65,7 +68,6 @@ export default function PricingPage() {
 }
 
 const samples = new Map([
-  ['READING_QUICK_V1', '问「这周适合主动沟通调岗吗？」答「你想确认的是机会是否存在。先约主管聊十分钟，问清岗位空缺和申请时间，再决定是否正式提出。」'],
   ['READING_24H_V1', '问「留在原团队还是转岗？」答「你最在意的是决策权。留任有既定资源，转岗能接触新方向，但分工还不清楚。」追问「怎么确认？」答「请新主管用一个最近的项目说明，哪些决定由岗位本人做。」'],
   ['REPORT_CAREER_V1', '职业方向 · 假设命盘里食神较突出，可以把表达和整理经验当成观察线索。先试着主持一次团队复盘，比较自己在讲解和独立研究时的投入程度。'],
   ['REPORT_LOVE_V1', '沟通习惯 · 你可能习惯先找办法，对方却更需要被理解。下一次听到抱怨，先问一句「想让我听一听，还是一起想办法？」'],
@@ -103,7 +105,7 @@ function OfferCard({ offer, trials }: { offer: ReadingOffer; trials: ReturnType<
           <h2 className="font-serif text-2xl">{offer.name || '单问题深度解读'}</h2>
 
             <p className="my-4 text-2xl">{readingPrice(offer)} <span className="text-sm">{route === 'closed' ? '拟定价 · ' : ''}{report ? '每份' : '每个问题'}</span></p>
-            <p className="leading-7">{report ? offer.requires_partner ? '填写双方出生信息或选用历史命盘，经对方授权后分析互动与相处。' : offer.description : offer.reply_limit === 3 ? '一个具体问题，给出简明解读与下一步建议。' : '结合问题背景，深入比较不同选择的条件和风险。'}</p>
+            <p className="leading-7">{report ? offer.requires_partner ? '填写双方出生信息或选用历史命盘，经对方授权后分析互动与相处。' : offer.description : '结合问题背景，深入比较不同选择的条件和风险。'}</p>
             {report ? <p className="mt-3 text-sm leading-6 text-[var(--color-text-secondary)]">确认资料后生成一份 AI 报告，可在我的权益回看。生成失败可免费重试，不含追问。</p> :
             <p className="mt-3 text-sm leading-6 text-[var(--color-text-secondary)]">八字或六爻，首次回复 + {offer.reply_limit - 1} 次追问。支付成功起 {offer.duration_hours} 小时内使用，仅限所选对话。失败不计次，不扣普通额度，不自动续费。到期后可回看未删除的记录。</p>}
             {samples.has(offer.code) && <details className="mt-3 border-t border-[var(--color-border)] text-sm leading-6">

@@ -10,7 +10,7 @@ test('closed sales support feedback without an order and preserve existing balan
   await expect(page.getByRole('link', { name: '开始免费分析' })).toHaveAttribute('href', '/analysis/start');
   await page.getByText(/查看示例/).click();
   const event = page.waitForRequest(r => r.url().endsWith('/events/track') && r.postDataJSON().event_name === 'reading_offer_interest');
-  await expect(page.getByRole('button', { name: '我对这项服务感兴趣' })).toHaveCount(7);
+  await expect(page.getByRole('button', { name: '我对这项服务感兴趣' })).toHaveCount(6);
   await page.locator('section').filter({ hasText: '单问题深度解读' }).getByRole('button',{name:'我对这项服务感兴趣'}).click();
   expect((await event).postDataJSON().payload.price_cents).toBe(990);
   await expect(page.getByRole('button', { name: '已记录意向' })).toBeDisabled();
@@ -139,7 +139,7 @@ test('stage admin selects the requested trial without checkout or falling back t
   await page.getByRole('button', { name:'补齐深度解读商品及配置' }).click();
   await expect(page.getByText('缺少深度解读商品')).toHaveCount(0);
   const trialButton = (name: string) => page.locator('section').filter({hasText:name}).getByRole('button',{name:'管理员免费体验'});
-  await expect(page.getByRole('button', {name:'管理员免费体验'})).toHaveCount(7);
+  await expect(page.getByRole('button', {name:'管理员免费体验'})).toHaveCount(6);
   await trialButton('单问题深度解读').click();
   const picker = page.getByRole('dialog');
   await picker.getByLabel('你的问题').fill('要不要转岗？');
@@ -167,7 +167,7 @@ test('both homepages lead to samples and existing benefits without an order', as
   await expect(page.getByRole('link', { name: '免费八字分析', exact: true })).toHaveAttribute('href', '/analysis/start');
   await page.getByRole('link', { name: '查看问答与报告样例' }).click();
   const examples = page.locator('section details');
-  await expect(examples).toHaveCount(7);
+  await expect(examples).toHaveCount(6);
   for (const sample of await examples.all()) {
     await sample.locator('summary').click();
     await expect(sample.getByText(/虚构节选/)).toBeVisible();
@@ -181,7 +181,7 @@ test('both homepages lead to samples and existing benefits without an order', as
   await expect(nav.getByText('继续已有问答')).toHaveAttribute('href', '/history');
   await expect(nav.getByText('专项报告与我的权益')).toHaveAttribute('href', '/membership');
   await nav.getByText('查看问答与报告样例').click();
-  await expect(examples).toHaveCount(7);
+  await expect(examples).toHaveCount(6);
   await page.getByRole('button',{name:'预览使用流程'}).first().click();
   await page.getByLabel('你的问题').fill('仅在本机预览');
   await expect(page.getByRole('dialog').getByText('使用已有权益')).toBeVisible();
@@ -203,7 +203,7 @@ test('new users can use time divination, manual birth or optional history; pairs
   const click = (name: string) => page.locator('section').filter({hasText:name}).getByRole('button',{name:'管理员免费体验'}).click();
   const drawer = page.getByRole('dialog');
   const submit = drawer.getByRole('button',{name:'确认并开始体验'});
-  await click('一事一问');
+  await click('单问题深度解读');
   await drawer.getByLabel('你的问题').fill('如何选择？');
   await drawer.getByLabel('六爻').check();
   await submit.click();

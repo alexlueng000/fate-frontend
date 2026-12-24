@@ -4,7 +4,6 @@ import { Button as UiButton } from '@/app/components/ui';
 
 
 import TimeCorrectionNotice from '@/app/components/chat/TimeCorrectionNotice';
-import { ReadingLink } from '@/app/components/consultation/ReadingLink';
 
 import { useEffect, useMemo, useRef, useState } from 'react';
 import Link from 'next/link';
@@ -15,6 +14,7 @@ import Markdown from '@/app/components/Markdown';
 import { MessageList } from '@/app/components/chat/MessageList';
 import { DailyContextQuote, readDailyContext, type DailyChatContext } from '@/app/components/chat/DailyContextQuote';
 import './companion.css';
+import { ReadingComposer } from '@/app/components/consultation/ReadingComposer';
 import { InputArea } from '@/app/components/chat/InputArea';
 import { ContextDrawer } from '@/app/components/consultation/primitives';
 import { ReviewNotes } from '@/app/components/consultation/ReviewNotes';
@@ -27,8 +27,7 @@ import { trySSE, QuotaExhaustedError } from '@/app/lib/chat/sse';
 import { useSavedBaziTurn } from '@/app/lib/chat/useSavedBaziTurn';
 import { TurnRecovery } from '@/app/components/chat/TurnRecovery';
 import { historyApi, ConversationUnavailableError, type ConversationDetailResp } from '@/app/lib/history/api';
-import { QuotaBar } from '@/app/components/QuotaBar';
-import QuotaExhaustedDialog from '@/app/components/QuotaExhaustedDialog';
+import DailyQuotaHint from '@/app/components/DailyQuotaHint';
 import ConfirmDialog from '@/app/components/ConfirmDialog';
 import {
   saveConversation, getActiveConversationId,
@@ -120,6 +119,7 @@ export default function PanelPage() {
   const { user: me, setUser } = useUser();
 
   const [conversationId, setConversationId] = useState<string | null>(null);
+  const [professional, setProfessional] = useState(false);
   const [msgs, setMsgs] = useState<Msg[]>([]);
   const hasDiscussion = msgs.some(m => m.role === 'user' || (m.role === 'assistant' && m.meta?.kind !== 'intro'));
   const [dailyContext, setDailyContext] = useState<DailyChatContext | null>(null);
@@ -136,8 +136,7 @@ export default function PanelPage() {
   const [qbLoading, setQbLoading] = useState(true);
   const [quickButtons, setQuickButtons] = useState<Array<{ label: string; prompt: string }>>(QUICK_BUTTONS);
   const [quotaRefreshKey, setQuotaRefreshKey] = useState(0);
-  const [quotaDialogOpen, setQuotaDialogOpen] = useState(false);
-  const [quotaDialogMessage, setQuotaDialogMessage] = useState('');
+  const [quotaNotice, setQuotaNotice] = useState('');
   const [regenerating, setRegenerating] = useState(false);
   const [clearDialogOpen, setClearDialogOpen] = useState(false);
   const [taskContext, setTaskContext] = useState<PanelTaskContext | null>(null);
@@ -240,14 +239,13 @@ export default function PanelPage() {
     scrollRef.current?.scrollTo({ top: scrollRef.current.scrollHeight, behavior: 'smooth' });
   }, [msgs, loading, booting]);
 
-  // 触发 QuotaBar 重取（每次发送/购买后调用）
   const refreshQuota = async () => {
     setQuotaRefreshKey((k) => k + 1);
   };
 
   const handleQuotaExhausted = (e: QuotaExhaustedError) => {
     setErr(null);
-    trackEvent('quota_paywall_shown', {
+    trackEvent('daily_quota_notice', {
       payload: { surface: 'panel', type: 'chat' },
     });
     // 移除正在 streaming 的助手消息
@@ -261,9 +259,7 @@ export default function PanelPage() {
       }
       return next;
     });
-    // 显示弹窗
-    setQuotaDialogMessage(e.detail);
-    setQuotaDialogOpen(true);
+    setQuotaNotice(e.detail);
     void refreshQuota();
   };
 
@@ -296,7 +292,7 @@ export default function PanelPage() {
 
       // Try restore existing session
       const query = new URLSearchParams(window.location.search);
-      const requested = query.get('reading');
+      const requested = query.get('reading') || (query.get('conv_id') ? 'bazi_conv_' + query.get('conv_id') : null);
       if (requested !== null && !/^bazi_conv_[1-9]\d*$/.test(requested)) {
         setErr("无法读取这次解读的命盘，请返回解读页重新追问。");
         return;
@@ -441,6 +437,7 @@ export default function PanelPage() {
     if (streamingLockRef.current) return;
     streamingLockRef.current = true;
 
+    setQuotaNotice('');
     try { await turn.run(content, displayMessage); }
     finally { void refreshQuota(); streamingLockRef.current = false; }
   };
@@ -505,6 +502,7 @@ export default function PanelPage() {
   };
 
   const regenerate = async () => {
+    if (professional) return;
     if (!conversationId || regenerating || streamingLockRef.current || turn.blocked || turn.busy) return;
     const lastIdx = [...msgs].map((m, i) => ({ m, i })).reverse().find(x => x.m.role === 'assistant')?.i;
     if (lastIdx == null) return;
@@ -581,6 +579,7 @@ export default function PanelPage() {
   };
 
   const sendQuick = async (label: string, fullPrompt: string) => {
+    if (professional) return;
     if (!conversationId || streamingLockRef.current || turn.blocked || turn.busy) return;
     setErr(null);
     setLoading(true);
@@ -602,6 +601,7 @@ export default function PanelPage() {
   };
 
   const handleQuestionClick = async (question: string) => {
+    if (professional) return;
     if (!conversationId || streamingLockRef.current || turn.blocked || turn.busy) return;
     setErr(null);
     setLoading(true);
@@ -665,7 +665,7 @@ export default function PanelPage() {
     });
   };
 
-  const canUseQuick = !qbLoading && !loading && !booting && !!conversationId && !turn.blocked && !turn.busy;
+  const canUseQuick = !professional && !qbLoading && !loading && !booting && !!conversationId && !turn.blocked && !turn.busy;
 
   // ===== Profile summary =====
   const genderLabel = profile?.gender === 'male' || profile?.gender === '男' ? '男' :
@@ -694,17 +694,15 @@ export default function PanelPage() {
                 {conversationId && Number(conversationId.replace(/\D/g, '')) > 0 && <ReviewNotes conversationId={Number(conversationId.replace(/\D/g, ''))} context={taskContext} />}
               </>}
               <Link className="reading-pill mt-5 inline-flex" href="/profile/edit?returnTo=/panel">编辑出生档案</Link>
-              <ReadingLink conversationId={conversationId} />
             </ContextDrawer>
-            <div className="companion-quota"><QuotaBar type="chat" refreshKey={quotaRefreshKey} compact /></div>
             <UiButton variant="plain" type="button" className="reading-pill companion-clear inline-flex items-center gap-1.5"
               disabled={booting || !conversationId || loading || turn.busy || turn.blocked}
-              onClick={() => { setShowMenu(false); setClearDialogOpen(true); }}>
+              onClick={() => { setShowMenu(false); if (!professional) setClearDialogOpen(true); }}>
               <Trash2 size={14} aria-hidden />清空对话
             </UiButton>
             <div className="relative" ref={menuRefCollapsed}>
               <UiButton variant="plain" aria-label="更多操作" aria-haspopup="menu" aria-expanded={showMenu} className="consult-icon-button" onClick={() => setShowMenu(v => !v)} onKeyDown={e => { if (e.key === 'Escape') setShowMenu(false); }}><MoreVertical size={18} /></UiButton>
-              {showMenu && <HeaderMenu id="panel-header-menu" onReport={() => { setShowMenu(false); router.push('/report'); }} onEditProfile={() => { setShowMenu(false); router.push('/profile/edit?returnTo=/panel'); }} onClear={() => { setShowMenu(false); setClearDialogOpen(true); }} />}
+              {showMenu && <HeaderMenu id="panel-header-menu" onReport={() => { setShowMenu(false); router.push('/report'); }} onEditProfile={() => { setShowMenu(false); router.push('/profile/edit?returnTo=/panel'); }} onClear={() => { setShowMenu(false); if (!professional) setClearDialogOpen(true); }} />}
             </div>
           </div>
         </div>
@@ -713,7 +711,7 @@ export default function PanelPage() {
 
       {/* Messages — flex-1, MessageList owns the scroll */}
       <div className="relative flex min-h-0 flex-1">
-        {reading && !hasDiscussion ? <div className="reading-welcome reading-return" ref={scrollRef}>
+        {reading && !professional && !hasDiscussion ? <div className="reading-welcome reading-return" ref={scrollRef}>
           <article className="reading-welcome-inner">
             <header>
               <p>来自你的八字解读</p>
@@ -727,7 +725,7 @@ export default function PanelPage() {
               input?.setSelectionRange(input.value.length, input.value.length);
             }}>补充我的问题 ↓</button>
           </article>
-        </div> : !hasDiscussion ? <div className="reading-welcome" ref={scrollRef}>
+        </div> : !professional && !hasDiscussion ? <div className="reading-welcome" ref={scrollRef}>
           <div className="reading-welcome-inner">
             <p className="consult-eyebrow">不用组织好语言，一两句话也可以</p>
             <h2 className="font-serif text-3xl sm:text-4xl leading-snug">想继续聊上次的事，<br className="hidden md:block" />还是有新的情况想说？</h2>
@@ -748,8 +746,8 @@ export default function PanelPage() {
           }}
           onSimplify={handleSimplify}
           onSimplifyToggle={handleSimplifyToggle}
-          onQuestionClick={handleQuestionClick}
-          onRegenerate={regenerate}
+          onQuestionClick={professional ? undefined : handleQuestionClick}
+          onRegenerate={professional ? undefined : regenerate}
           regenerating={regenerating}
           loading={loading || turn.blocked || turn.busy}
         />}
@@ -769,30 +767,28 @@ export default function PanelPage() {
 
       {/* Inline error below messages. Loading is shown inside the pending assistant reply. */}
       {err && !turn.error && !turn.notice && <div role="alert" className="flex-shrink-0 px-4 pb-2 text-sm text-[var(--color-primary-deeper)]">{err}</div>}
-      <div className="px-4 pb-2"><TurnRecovery {...turn} /></div>
+      <div className="px-4 pb-2">{!professional && <TurnRecovery {...turn} />}</div>
       <footer className="reading-footer">
-        {(dailyContext || msgs.some(message => message.role === 'user')) && <div className="companion-recent" aria-label="当前对话线索">
+        {!professional && (dailyContext || msgs.some(message => message.role === 'user')) && <div className="companion-recent" aria-label="当前对话线索">
           <span>{dailyContext ? '今天的线索' : '你刚才提到'}</span>
           <p>{dailyContext?.theme || [...msgs].reverse().find(message => message.role === 'user')?.content}</p>
         </div>}
         <div className="reading-composer">
-          <InputArea value={input} onChange={turn.onInputChange} onKeyDown={onKeyDown}
-            canSend={canSend} sending={loading} disabled={booting || !conversationId || (turn.busy && !loading)}
-            onSend={send} onRegenerate={regenerate}
-            onStop={turn.stop}
-            showRegenerate={false} showClear={false} allowEnterToSend={false} maxRows={4}
-            placeholder={dailyContext ? '这段提醒让你想到了什么？' : '说说你想聊的事…'} />
-          <div className="reading-composer-meta"><span>可以接着聊，也可以换个话题</span><span>{reading ? '点击发送按钮确认发送' : <span className="[@media(pointer:coarse)]:hidden">Enter 发送 · Shift+Enter 换行</span>}</span></div>
+          {!professional && <DailyQuotaHint owner={me?.id} bucket="bazi_chat" refreshKey={quotaRefreshKey} notice={quotaNotice} setNotice={setQuotaNotice} />}
+          <ReadingComposer owner={me?.id} conversationId={conversationId} messages={msgs} setMessages={setMsgs}
+            setProfessional={setProfessional} blocked={booting || loading || turn.busy || turn.blocked}>
+            <InputArea value={input} onChange={turn.onInputChange} onKeyDown={onKeyDown}
+              canSend={canSend} sending={loading} disabled={booting || !conversationId || (turn.busy && !loading)}
+              onSend={send} onRegenerate={regenerate}
+              onStop={turn.stop}
+              showRegenerate={false} showClear={false} allowEnterToSend={false} maxRows={4}
+              placeholder={dailyContext ? '这段提醒让你想到了什么？' : '说说你想聊的事…'} />
+          </ReadingComposer>
+          {!professional && <div className="reading-composer-meta"><span>可以接着聊，也可以换个话题</span><span>{reading ? '点击发送按钮确认发送' : <span className="[@media(pointer:coarse)]:hidden">Enter 发送 · Shift+Enter 换行</span>}</span></div>}
         </div>
         <p className="companion-disclaimer mt-2 text-center text-[11px] text-[var(--color-text-muted)]">传统文化视角与现实思考参考，决定由你做出。</p>
       </footer>
 
-      <QuotaExhaustedDialog
-        open={quotaDialogOpen}
-        onClose={() => setQuotaDialogOpen(false)}
-        title="八字次数已用完"
-        message={quotaDialogMessage}
-      />
       <ConfirmDialog
         open={clearDialogOpen}
         title="清空当前对话？"

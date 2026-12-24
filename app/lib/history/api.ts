@@ -28,6 +28,7 @@ export type HexagramSummary = {
 };
 
 export type ConversationListItem = {
+  reading?: { id: number; question: string; remaining: number; expires_at: string } | null;
   id: number;
   title: string;
   created_at: string;
@@ -48,6 +49,7 @@ export type ConversationListResp = {
 };
 
 export type MessageItem = {
+  pass_id?: number | null;
   id: number;
   role: string;
   content: string;

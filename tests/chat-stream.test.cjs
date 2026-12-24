@@ -9,13 +9,13 @@ const source = ts.transpileModule(
   { compilerOptions: { target: ts.ScriptTarget.ES2020, module: ts.ModuleKind.CommonJS } },
 ).outputText;
 
-function setup(fetch, { mobile = false, reduced = false, fastTimeout = false } = {}) {
+function setup(fetch, { mobile = false, reduced = false, confirm = () => false, fastTimeout = false } = {}) {
   const exports = {};
   const context = {
     exports, fetch, AbortController, TextDecoder,
     console: { log() {} },
     localStorage: { getItem: () => null },
-    window: { matchMedia: query => ({ matches: query.includes('reduced') ? reduced : mobile }) },
+    window: { confirm, matchMedia: query => ({ matches: query.includes('reduced') ? reduced : mobile }) },
     setTimeout: (fn, ms) => setTimeout(fn, fastTimeout && ms >= 90_000 ? 20 : ms),
     clearTimeout, setInterval, clearInterval,
     requestAnimationFrame: fn => setTimeout(fn, 1),
@@ -126,4 +126,30 @@ test('quota exhausted at commit is recognizable from an SSE error', async () => 
   });
   await assert.rejects(trySSE('/chat', {}, () => {}), QuotaExhaustedError);
   assert.equal(calls, 1);
+});
+
+test('legacy use is confirmed for one request only and preserves the original key', async () => {
+  const calls = [];
+  const { trySSE } = setup(async (_, opts) => {
+    calls.push([opts.body, opts.headers['X-Use-Legacy']]);
+    if (calls.length === 1) return Response.json({detail: {code: 'LEGACY_CONFIRMATION', remaining: 2}}, {status: 429});
+    return response('已保存');
+  }, { confirm: message => message.includes('还剩 2 次') });
+  const body = { request_key: 'a'.repeat(32) };
+  await trySSE('/chat', body, () => {});
+  await trySSE('/chat', {}, () => {});
+  assert.deepEqual(calls, [[JSON.stringify(body), undefined], [JSON.stringify(body), '1'], ['{}', undefined]]);
+});
+
+test('cancellation, daily limit and pending reservations never trigger a resend', async () => {
+  for (const code of ['DAILY_LIMIT', 'QUOTA_RESERVED', 'LEGACY_CONFIRMATION']) {
+    let count = 0;
+    const { trySSE, QuotaExhaustedError } = setup(async () => {
+      count++;
+      return Response.json({detail: {code, message: '稍后再试', remaining: 2}}, {status: 429});
+    });
+    await assert.rejects(trySSE('/chat', {}, () => {}), error =>
+      error instanceof QuotaExhaustedError && error.detail.includes(code === 'LEGACY_CONFIRMATION' ? '已保留' : '稍后再试'));
+    assert.equal(count, 1);
+  }
 });

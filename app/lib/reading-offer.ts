@@ -3,10 +3,13 @@
 import { useEffect, useState } from 'react';
 import { api, getJSON } from './api';
 
+export const RETIRED_QUICK = 'READING_QUICK_V1';
+
 export type ReadingOffer = {
   offers?: ReadingOffer[];
   kind?: 'consultation' | 'report';
   product_id?: number;
+  entry_required?: boolean;
   requires_partner?: boolean;
   name?: string;
   description?: string;
@@ -23,8 +26,11 @@ export function useReadingOffer() {
   useEffect(() => {
     let alive = true;
     getJSON<ReadingOffer>(api('/consultations/offer')).then(data => {
-      if (alive) setOffer(data?.code && Array.isArray(data.channels) && data.reply_limit > 0 &&
-        data.duration_hours > 0 && data.price_cents > 0 ? data : null);
+      if (!alive) return;
+      const items = (data?.offers ?? [data]).filter(item =>
+        item?.code && item.code !== RETIRED_QUICK && Number.isSafeInteger(item.price_cents) && item.price_cents > 0);
+      const primary = items.find(item => item.code === 'READING_24H_V1') ?? items[0];
+      setOffer(primary ? { ...primary, channels: primary.channels ?? [], offers: items.map(item => ({ ...item, channels: item.channels ?? [] })) } : null);
     }).catch(() => { if (alive) setOffer(null); });
     return () => { alive = false; };
   }, []);
@@ -32,7 +38,7 @@ export function useReadingOffer() {
 }
 
 export function paymentRoute(offer: ReadingOffer) {
-  if (!offer.enabled || !offer.channels.length) return 'closed';
+  if (offer.code === RETIRED_QUICK || !offer.enabled || !offer.channels.length) return 'closed';
   if (/MicroMessenger/i.test(navigator.userAgent)) return offer.channels.includes('jsapi') ? 'jsapi' : 'unsupported';
   if (/Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1)) return 'unsupported';
   return offer.channels.includes('native') ? 'native' : 'unsupported';

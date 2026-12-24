@@ -1,5 +1,5 @@
 // One short-lived handoff per tab. Keep birth details and questions out of URLs.
-type Entry = { code: string; question: string; partner: number | null };
+export type Entry = { entryId?: string; background?: string; focus?: string; code: string; question: string; partner: number | null };
 const key = 'reading.entry';
 
 export function saveEntry(owner: number, cid: number, entry: Entry) {

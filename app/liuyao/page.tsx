@@ -18,9 +18,9 @@ import {
 import { api } from '@/app/lib/api';
 import MarkdownView from '@/app/components/Markdown';
 import { MessageList } from '@/app/components/chat/MessageList';
+import { ReadingComposer } from '@/app/components/consultation/ReadingComposer';
 import { InputArea } from '@/app/components/chat/InputArea';
 import { QuickActions } from '@/app/components/chat/QuickActions';
-import { ReadingLink } from '@/app/components/consultation/ReadingLink';
 import { Msg, normalizeMarkdown } from '@/app/lib/chat/types';
 import { parseSuggestedQuestions, restoreStoredMessage } from '@/app/lib/chat/parser';
 import { saveConversation } from '@/app/lib/chat/storage';
@@ -28,8 +28,7 @@ import { QuotaExhaustedError } from '@/app/lib/chat/sse';
 import { readPendingQuestion, savePendingQuestion, hasSavedReply, questionFromRemote, type PendingQuestion } from '@/app/lib/liuyao/recovery';
 import { newTurnKey, savedTurnStatus } from '@/app/lib/chat/turns';
 import { useTurnDiscovery } from '@/app/lib/chat/useTurnDiscovery';
-import { QuotaChip } from '@/app/components/QuotaChip';
-import QuotaExhaustedDialog from '@/app/components/QuotaExhaustedDialog';
+import DailyQuotaHint from '@/app/components/DailyQuotaHint';
 import {
   loadCareerTaskContext,
   type CareerTaskContext,
@@ -180,6 +179,7 @@ export default function LiuyaoPage() {
 
   // AI conversation state
   const [conversationId, setConversationId] = useState<string | null>(null);
+  const [professional, setProfessional] = useState(false);
   const [msgs, setMsgs] = useState<Msg[]>([]);
   const [input, setInput] = useState('');
   const [sending, setSending] = useState(false);
@@ -203,8 +203,7 @@ export default function LiuyaoPage() {
 
   const [quotaRefreshKey, setQuotaRefreshKey] = useState(0);
   const refreshLiuyaoQuota = async () => setQuotaRefreshKey((k) => k + 1);
-  const [quotaDialogOpen, setQuotaDialogOpen] = useState(false);
-  const [quotaDialogMessage, setQuotaDialogMessage] = useState('');
+  const [quotaNotice, setQuotaNotice] = useState('');
   const [taskContext, setTaskContext] = useState<LiuyaoTaskContext | null>(null);
   const autoStarted = useRef(new Set<string>());
   const [idleOpeningId, setIdleOpeningId] = useState<string | null>(null);
@@ -255,10 +254,8 @@ export default function LiuyaoPage() {
       }
       return prev;
     });
-    // 显示弹窗
-    setQuotaDialogMessage(e.detail);
-    setQuotaDialogOpen(true);
-    trackEvent('liuyao_paywall_shown', {
+    setQuotaNotice(e.detail);
+    trackEvent('daily_quota_notice', {
       payload: liuyaoEventPayload({
         reason: 'quota_exhausted',
       }),
@@ -346,7 +343,8 @@ export default function LiuyaoPage() {
         });
         const restoredMsgs: Msg[] = filtered.map(restoreStoredMessage);
 
-        setConversationId(restoredMsgs.some(message => message.role === 'assistant' && message.content.trim()) ? cid : null);
+        const params = new URLSearchParams(window.location.search);
+        setConversationId(params.has('pass') || params.has('tools') || params.has('state') || restoredMsgs.some(message => message.role === 'assistant' && message.content.trim()) ? cid : null);
         setMsgs(restoredMsgs);
         try {
           saveConversation(cid, restoredMsgs, { setActive: false });
@@ -824,11 +822,13 @@ export default function LiuyaoPage() {
           text_length: finalText.length,
         }),
       });
+      setQuotaNotice('');
       void refreshLiuyaoQuota();
       setOpeningRecovery(null);
     } catch (error: unknown) {
       if (error instanceof QuotaExhaustedError) {
         handleLiuyaoQuotaExhausted(error, assistantIdx);
+        setOpeningRecovery('retryable');
         setConversationId(null);
       } else {
         const msg = error instanceof Error ? error.message : '开启对话失败，请重试';
@@ -860,6 +860,7 @@ export default function LiuyaoPage() {
     attemptedPrompt = userContent,
     quickLabel?: string,
   ) => {
+    setQuotaNotice('');
     const prior = conversationId ? readPendingQuestion(user?.id, conversationId) : null;
     const reuse = prior?.retryable && prior.submittedPrompt === attemptedPrompt && prior.display === userContent && prior.quickLabel === quickLabel;
     const requestKey = reuse && prior.requestKey ? prior.requestKey : newTurnKey();
@@ -907,6 +908,9 @@ export default function LiuyaoPage() {
       turnDiscovery.clear();
     } catch (error: unknown) {
       if (error instanceof QuotaExhaustedError) {
+        const retry = { ...draft, retryable: true };
+        if (conversationId) savePendingQuestion(user?.id, conversationId, retry);
+        setPendingQuestion(retry);
         handleLiuyaoQuotaExhausted(error, -1);
         setMsgs(previous => {
           const next = [...previous];
@@ -966,6 +970,7 @@ export default function LiuyaoPage() {
   };
 
   const sendQuick = async (label: string, prompt: string) => {
+    if (professional) return;
     if (!conversationId || !result?.hexagram_id || regenerationLockRef.current || visibleChatError || blockedByRequest) return;
     regenerationLockRef.current = true;
     actionAbortRef.current = new AbortController();
@@ -995,6 +1000,7 @@ export default function LiuyaoPage() {
   };
 
   const handleQuestionClick = async (q: string) => {
+    if (professional) return;
     if (!conversationId || sending || !result?.hexagram_id || regenerationLockRef.current || visibleChatError || blockedByRequest) return;
     regenerationLockRef.current = true;
     actionAbortRef.current = new AbortController();
@@ -1029,6 +1035,7 @@ export default function LiuyaoPage() {
   };
 
   const regenerate = async () => {
+    if (professional) return;
     if (!conversationId || !result?.hexagram_id || sending || regenerationLockRef.current || blockedByRequest) return;
     regenerationLockRef.current = true;
     actionAbortRef.current = new AbortController();
@@ -1127,13 +1134,6 @@ export default function LiuyaoPage() {
   return (
     <div className={`${entryStyles.page} reading-workspace liuyao-workspace min-h-full bg-[color:var(--color-bg)]`}>
       <div className="relative max-w-5xl mx-auto px-4 py-4 md:px-8 md:py-8">
-        {/* Quota chip */}
-        {isLoggedIn && (
-        <div className="mx-auto flex max-w-3xl justify-end mb-3">
-          <QuotaChip type="liuyao_chat" refreshKey={quotaRefreshKey} />
-        </div>
-        )}
-
         {/* Header — quiet, one ornament line, no orbs/noise */}
         <header className={entryStyles.heading}>
           <h1
@@ -1377,6 +1377,7 @@ export default function LiuyaoPage() {
                   </div>
                 )}
 
+                <DailyQuotaHint owner={user?.id} bucket="liuyao_opening" refreshKey={quotaRefreshKey} notice={quotaNotice} setNotice={setQuotaNotice} />
                 {/* Submit */}
                 <div className="flex justify-center pt-2">
                   <UiButton variant="primary"
@@ -1633,6 +1634,7 @@ export default function LiuyaoPage() {
                   <div className="mt-2 mx-auto h-px w-10 bg-[color:var(--color-primary)]/40" />
                 </div>
 
+                {isLoggedIn && !professional && <DailyQuotaHint owner={user?.id} bucket={conversationId ? 'liuyao_followup' : 'liuyao_opening'} refreshKey={quotaRefreshKey} notice={quotaNotice} setNotice={setQuotaNotice} />}
                 {visibleChatError && <div role="alert" className="mb-5 rounded-[24px] border border-[color:var(--color-primary)]/30 bg-[color:var(--color-primary)]/[0.04] px-6 py-6 text-center">
                   <p className="text-[15px] font-medium text-[color:var(--color-text-primary)]">这次回复未能确认完成</p>
                   <p className="mx-auto mt-2 max-w-md text-[13px] leading-6 text-[color:var(--color-text-secondary)]">{visibleChatError}</p>
@@ -1668,15 +1670,14 @@ export default function LiuyaoPage() {
                           scrollRef={chatScrollRef}
                           messages={msgs}
                           Markdown={MarkdownView}
-                          onQuestionClick={handleQuestionClick}
-                          onRegenerate={regenerate}
+                          onQuestionClick={professional ? undefined : handleQuestionClick}
+                          onRegenerate={professional ? undefined : regenerate}
                           loading={sending || booting || reloadingChat || !!visibleChatError || blockedByRequest}
                           containerClassName="rounded-[24px] border border-[color:var(--color-border)] bg-[color:var(--color-bg)] max-h-[640px]"
                         />
                       );
                     })()}
-                    {isLoggedIn && <ReadingLink conversationId={conversationId} />}
-                    {isLoggedIn && (
+                    {isLoggedIn && !professional && (
                       <QuickActions
                         disabled={sending || booting || !conversationId || !!visibleChatError || blockedByRequest}
                         buttons={liuyaoQuickButtons}
@@ -1684,26 +1685,29 @@ export default function LiuyaoPage() {
                       />
                     )}
                     {isLoggedIn ? (
-                      <InputArea
-                        value={input}
-                        onChange={value => {
-                          setInput(value);
-                          if (pendingQuestion && conversationId) {
-                            const edited = { ...pendingQuestion, submittedPrompt: pendingQuestion.submittedPrompt ?? pendingQuestion.prompt, prompt: value };
-                            setPendingQuestion(edited);
-                            savePendingQuestion(user?.id, conversationId, edited);
-                          }
-                        }}
-                        onKeyDown={onInputKeyDown}
-                        canSend={canSend}
-                        sending={sending}
-                        disabled={booting || !conversationId || reloadingChat || turnDiscovery.checking}
-                        onSend={send}
-                        onRegenerate={regenerate}
-                        showRegenerate={false}
-                        onStop={() => actionAbortRef.current?.abort()}
-                        placeholder="基于此卦继续追问，例如：现在主动联系合适吗？"
-                      />
+                      <ReadingComposer owner={user?.id} liuyao conversationId={conversationId} messages={msgs} setMessages={setMsgs}
+                        setProfessional={setProfessional} blocked={sending || booting || reloadingChat || !!visibleChatError || blockedByRequest}>
+                        <InputArea
+                          value={input}
+                          onChange={value => {
+                            setInput(value);
+                            if (pendingQuestion && conversationId) {
+                              const edited = { ...pendingQuestion, submittedPrompt: pendingQuestion.submittedPrompt ?? pendingQuestion.prompt, prompt: value };
+                              setPendingQuestion(edited);
+                              savePendingQuestion(user?.id, conversationId, edited);
+                            }
+                          }}
+                          onKeyDown={onInputKeyDown}
+                          canSend={canSend}
+                          sending={sending}
+                          disabled={booting || !conversationId || reloadingChat || turnDiscovery.checking}
+                          onSend={send}
+                          onRegenerate={regenerate}
+                          showRegenerate={false}
+                          onStop={() => actionAbortRef.current?.abort()}
+                          placeholder="基于此卦继续追问，例如：现在主动联系合适吗？"
+                        />
+                      </ReadingComposer>
                     ) : (
                       <div className="rounded-[24px] border border-[color:var(--color-border)] bg-[color:var(--color-bg)] px-5 py-5 text-center">
                         <p className="text-[14px] font-medium text-[color:var(--color-text-primary)]">
@@ -1738,20 +1742,6 @@ export default function LiuyaoPage() {
 
       </div>
 
-      <QuotaExhaustedDialog
-        open={quotaDialogOpen}
-        onClose={() => setQuotaDialogOpen(false)}
-        title="六爻次数已用完"
-        message={quotaDialogMessage}
-        pricingHref="/pricing?source=liuyao_paywall"
-        onPricingClick={() => {
-          trackEvent('liuyao_paywall_click', {
-            payload: liuyaoEventPayload({
-              target: '/pricing',
-            }),
-          });
-        }}
-      />
 
       {shareSource && (
         <ShareImageDialog

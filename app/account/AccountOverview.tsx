@@ -12,6 +12,7 @@ export type AccountQuota = {
   used: number;
   remaining: number;
   is_unlimited: boolean;
+  daily?: boolean;
 };
 
 type Props = {
@@ -42,7 +43,7 @@ export default function AccountOverview({ user, quota, quotaLoading, quotaError,
     <div className={styles.content}>
       <header className={styles.heading}>
         <h1>我的账户</h1>
-        <p>个人信息、解读额度与常用设置</p>
+        <p>个人信息、八字对话次数与常用设置</p>
       </header>
 
       <section className={styles.overview} aria-label="账户概览">
@@ -64,7 +65,7 @@ export default function AccountOverview({ user, quota, quotaLoading, quotaError,
         </div>
 
         <div className={styles.quota} aria-busy={quotaLoading}>
-          <h2 className={styles.sectionTitle}>解读额度</h2>
+          <h2 className={styles.sectionTitle}>{quota?.daily ? '今日八字对话' : '八字对话次数'}</h2>
           <div className={styles.quotaBody} aria-live="polite">
             {quotaLoading ? (
               <div role="status" className={styles.quotaPlaceholder}>
@@ -79,7 +80,7 @@ export default function AccountOverview({ user, quota, quotaLoading, quotaError,
             ) : quota.is_unlimited ? (
               <>
                 <p className={styles.balance}>不限次数</p>
-                <p className={styles.quotaDetail}>当前账户可持续使用解读服务</p>
+                <p className={styles.quotaDetail}>普通八字对话不限次数</p>
               </>
             ) : (
               <>
@@ -88,14 +89,14 @@ export default function AccountOverview({ user, quota, quotaLoading, quotaError,
                   <strong>{remaining.toLocaleString('zh-CN')}</strong>
                   <span className={styles.balanceLabel}>次</span>
                 </p>
-                {quota.total > 0 && <progress className={styles.meter} aria-label="剩余解读次数" value={Math.min(remaining, quota.total)} max={quota.total} />}
-                <p className={styles.quotaDetail}>共 {quota.total.toLocaleString('zh-CN')} 次<span aria-hidden="true"> · </span>已用 {quota.used.toLocaleString('zh-CN')} 次</p>
+                {quota.total > 0 && <progress className={styles.meter} aria-label="剩余八字对话次数" value={Math.min(remaining, quota.total)} max={quota.total} />}
+                <p className={styles.quotaDetail}>共 {quota.total.toLocaleString('zh-CN')} 次<span aria-hidden="true"> · </span>已用 {quota.used.toLocaleString('zh-CN')} 次{quota.daily && ' · 北京时间 0 点恢复'}</p>
               </>
             )}
           </div>
           <div className={styles.quotaFooter}>
-            <Link href="/pricing" className={styles.purchase}>
-              服务与价格<ArrowUpRight size={16} aria-hidden="true" />
+            <Link href="/membership" className={styles.purchase}>
+              我的权益<ArrowUpRight size={16} aria-hidden="true" />
             </Link>
             {lowQuota && !quotaLoading && !quotaError && <span className={styles.quotaHint}>{remaining === 0 ? '额度已用完' : '剩余次数较少'}</span>}
           </div>

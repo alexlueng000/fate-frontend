@@ -119,6 +119,7 @@ export default function AdminProductsPage() {
             </thead>
             <tbody>
               {products.map((product) => {
+                const retired = product.code === 'READING_QUICK_V1';
                 const changed = yuanToCents(prices[product.id] ?? '') !== product.price_cents;
                 return (
                   <tr key={product.id} className="border-t border-black/5">
@@ -127,12 +128,12 @@ export default function AdminProductsPage() {
                       <p className="mt-1 font-mono text-xs text-[var(--color-text-muted)]">{product.code}</p>
                     </td>
                     <td className="px-5 py-4 text-[var(--color-text-muted)]">{product.kind === 'report' ? '专项报告' : product.kind === 'consultation' ? '单问题解读' : product.kind === 'subscription' ? '套餐' : product.kind === 'topup' ? '加购包' : '单次商品'}</td>
-                    <td className="px-5 py-4">{!product.active ? '已下架' : ['consultation', 'report'].includes(product.kind || '') ? '已配置' : '停止新购'}</td>
+                    <td className="px-5 py-4">{retired ? '历史服务 · 已停售' : !product.active ? '已下架' : ['consultation', 'report'].includes(product.kind || '') ? '已配置' : '停止新购'}</td>
                     <td className="px-5 py-4">
                       <div className="flex items-center gap-2">
                         <span>¥</span>
                         <UiInput
-                          value={prices[product.id] ?? ''}
+                          disabled={retired} value={prices[product.id] ?? ''}
                           onChange={(event) => setPrices((current) => ({ ...current, [product.id]: event.target.value }))}
                           inputMode="decimal"
                           aria-label={`${product.name}价格`}
@@ -141,7 +142,7 @@ export default function AdminProductsPage() {
                       </div>
                     </td>
                     <td className="px-5 py-4">
-                      <UiButton variant="primary" type="button" onClick={() => void savePrice(product)} disabled={!changed || savingId !== null} className="inline-flex min-h-11 items-center gap-2 rounded-lg bg-[var(--color-primary)] px-4 font-medium text-white disabled:cursor-not-allowed disabled:opacity-40">
+                      <UiButton variant="primary" type="button" onClick={() => void savePrice(product)} disabled={retired || !changed || savingId !== null} className="inline-flex min-h-11 items-center gap-2 rounded-lg bg-[var(--color-primary)] px-4 font-medium text-white disabled:cursor-not-allowed disabled:opacity-40">
                         <Save className="h-4 w-4" />{savingId === product.id ? '保存中' : '保存'}
                       </UiButton>
                     </td>

@@ -98,3 +98,25 @@ test('single question OAuth round-trip preserves the selected reading', async ()
   assert.equal(app.calls[2][2].conversation_id, 42);
   assert.equal(app.calls[2][2].expected_price_cents, 990);
 });
+
+test('inline OAuth holds the same question version and rejects a different conversation', async () => {
+  for (const target of [42, 43]) {
+    const app = setup();
+    app.window.location.pathname = '/panel';
+    const entryId = 'a'.repeat(32);
+    await app.startWeChatCheckout('READING_24H_V1', 42, 990, entryId);
+    assert.equal(app.calls[0][2].redirect_uri, 'https://fateinsight.site/panel?conv_id=42');
+    assert.equal(app.calls[0][2].entry_id, entryId);
+    app.window.location.href = 'https://fateinsight.site/panel?conv_id=' + target + '&code=ok&state=nonce';
+    let error;
+    app.useWeChatPaymentReturn(() => {}, value => { error = value; }, target);
+    app.effects[0]();
+    if (target === 42) {
+      assert.equal(app.calls[2][2].entry_id, entryId);
+      assert.equal(app.calls[2][2].conversation_id, 42);
+    } else {
+      assert.match(error, /授权失败/);
+      assert.equal(app.calls.length, 2);
+    }
+  }
+});

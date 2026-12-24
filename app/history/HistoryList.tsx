@@ -111,7 +111,7 @@ export default function HistoryList() {
         <p className={styles.footnote}>按北京时间分组，记录仅自己可见。摘要用于回顾，完整解读保留在原对话中。</p>
       </div>
       <UiDialogSurface ref={dialogRef} className={styles.dialog} aria-labelledby="delete-title" onCancel={(event) => { event.preventDefault(); if (!mutating) setConfirmation(null); }}>
-        <h2 id="delete-title">{confirmation?.title}</h2><p>对应的聊天内容与摘要将一并删除，无法恢复。{confirmation?.type && '此操作包含搜索结果以外的记录。'}</p><div><UiButton variant="plain" ref={cancelRef} onClick={() => setConfirmation(null)} disabled={mutating}>保留记录</UiButton><UiButton variant="danger" className={styles.danger} onClick={remove} disabled={mutating}>{mutating ? '正在删除…' : '确认删除'}</UiButton></div>
+        <h2 id="delete-title">{confirmation?.title}</h2><p>聊天内容与摘要将一并删除，无法恢复。绑定的专业解读将无法继续，已购报告仍可在我的权益回看。{confirmation?.type && '此操作包含搜索结果以外的记录。'}</p><div><UiButton variant="plain" ref={cancelRef} onClick={() => setConfirmation(null)} disabled={mutating}>保留记录</UiButton><UiButton variant="danger" className={styles.danger} onClick={remove} disabled={mutating}>{mutating ? '正在删除…' : '确认删除'}</UiButton></div>
       </UiDialogSurface>
     </div>
   );

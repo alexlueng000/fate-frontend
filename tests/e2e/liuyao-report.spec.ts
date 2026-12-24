@@ -209,3 +209,35 @@ test('retrying a quick question reuses its original operation and request key', 
   await expect(page.getByText('已恢复原快捷问题。')).toBeVisible();
   expect(sends).toBe(2);
 });
+
+test('Liuyao follow-up waits for explicit legacy consent and keeps a cancelled draft', async ({page}) => {
+  const messages = [{id:1, role:'user', content:question}, {id:2, role:'assistant', content}];
+  await page.route('**/api/conversations/9003', r => r.fulfill({ json:{id:9003, type:'liuyao', title:question, hexagram, messages} }));
+  await page.route('**/api/quota/me/all', r => r.fulfill({json:{daily:{
+    liuyao_opening:{remaining:1,source:'daily'}, liuyao_followup:{remaining:0,source:'legacy_confirmation'},
+  }}}));
+  const keys: string[] = [];
+  let consumed = 0;
+  await page.route('**/api/liuyao/fixture-hexagram/chat', r => {
+    keys.push(r.request().postDataJSON().request_key);
+    if (r.request().headers()['x-use-legacy'] !== '1') return r.fulfill({status:429, json:{detail:{code:'LEGACY_CONFIRMATION', remaining:2}}});
+    consumed++;
+    return r.fulfill({ contentType:'text/event-stream', body:'data: {"text":"本次已使用原有余额。","replace":true}\n\ndata: {"meta":{"message_id":4}}\n\ndata: [DONE]\n\n' });
+  });
+  await page.goto('/liuyao?conv_id=9003');
+  await expect(page.getByText(/今日免费六爻追问次数已用完/)).toBeVisible();
+  const input = page.getByRole('textbox',{name:'对话输入框'});
+  const send = page.getByRole('button',{name:'发送',exact:true});
+  await input.fill(followUp);
+  page.once('dialog', d => d.dismiss());
+  await send.click();
+  await expect(input).toHaveValue(followUp);
+  await expect(page.getByText(/已保留原有余额/)).toBeVisible();
+  expect(consumed).toBe(0);
+  page.once('dialog', d => d.accept());
+  await send.click();
+  await expect(page.getByText('本次已使用原有余额。')).toBeVisible();
+  expect(consumed).toBe(1);
+  expect(keys).toHaveLength(3);
+  expect(new Set(keys).size).toBe(1);
+});

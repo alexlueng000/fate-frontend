@@ -3,6 +3,7 @@ export type Msg = {
   content: string;
   streaming?: boolean; // 新增（可选）
   meta?: {
+    passId?: number;
     kind?: string;  // 改为可选
     messageId?: number;  // 关联后端消息ID，用于评价功能
   };

@@ -285,7 +285,7 @@ function EditProfileContent() {
             <div className={styles.submitArea}>
               <p className={styles.review} aria-live="polite">保存前核对 · {gender} · {calendarType} {birthDate || '未选日期'} {birthTime.slice(0, 5) || '未选时间'} · {birthLocation.trim() || '未填地点'}</p>
               <UiButton variant="primary" type="submit" disabled={submitting} className={styles.primaryButton}>{submitting ? '正在保存…' : '保存修改'}</UiButton>
-              <p>保存后将重新生成命盘与报告</p>
+              <p>同一命盘可回看原画像。启用每日次数后，修改出生资料每天可免费重算一次画像。</p>
             </div>
           </form>
 

@@ -6,9 +6,10 @@ import { api, authHeaders, getJSON, postJSON } from '@/app/lib/api';
 import { useUser } from '@/app/lib/auth';
 
 const products = [
-  ['READING_QUICK_V1','一事一问'], ['READING_24H_V1','单问题深度解读'],
+  ['READING_24H_V1','单问题深度解读'],
   ['REPORT_CAREER_V1','事业专项报告'], ['REPORT_LOVE_V1','感情专项报告'],
   ['REPORT_PAIR_V1','双人合盘'], ['REPORT_YEAR_2027','2027 年度报告'], ['REPORT_BOOK_V1','个人完整命书'],
+  ['READING_QUICK_V1','历史服务 · 一事一问（停止新购）'],
 ];
 type Prompt = { edition?: number; content: string; guidance: string; keywords: string; followup?: string };
 type Config = { version: number; current: Prompt; recommended: Prompt; sections: string[]; limits: number[] | null;

@@ -4,6 +4,7 @@ import { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { useUser, fetchMe, getAuthToken, logout } from '@/app/lib/auth';
 import Footer from '@/app/components/Footer';
+import { api, type MyQuotas } from '@/app/lib/api';
 import AccountOverview, { type AccountQuota } from './AccountOverview';
 import styles from './account.module.css';
 import { useHydrated } from '@/app/lib/useHydrated';
@@ -37,15 +38,15 @@ export default function AccountPage() {
     const token = getAuthToken();
     setQuotaLoading(true);
     setQuotaError('');
-    fetch('/api/quota/me', {
+    fetch(api('/quota/me/all'), {
       headers: token ? { Authorization: `Bearer ${token}` } : {},
       credentials: 'include',
       signal: controller.signal,
     })
       .then(async (response) => {
         if (!response.ok) throw new Error('暂时无法获取额度，请重试');
-        const data: AccountQuota = await response.json();
-        if (!controller.signal.aborted) setQuota(data);
+        const data: MyQuotas = await response.json();
+        if (!controller.signal.aborted) setQuota({ ...data.chat, daily: !!data.daily });
       })
       .catch(() => {
         if (!controller.signal.aborted) setQuotaError('暂时无法获取额度，请重试');

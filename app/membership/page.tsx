@@ -1,10 +1,12 @@
 'use client';
 
+import { readingHref } from '@/app/components/consultation/ReadingLink';
+import type { Pass } from '@/app/components/consultation/ReadingComposer';
 import { ReportArchive } from '@/app/components/ReportArchive';
 import Link from 'next/link';
 import { useEffect, useState } from 'react';
 import { RefreshCw } from 'lucide-react';
-import { api, authHeaders, getJSON, getMyMembership, getMyQuotas, type MembershipMe, type MyQuotas, type Order } from '@/app/lib/api';
+import { dailyLabels, type DailyBucket, api, authHeaders, getJSON, getMyMembership, getMyQuotas, type MembershipMe, type MyQuotas, type Order } from '@/app/lib/api';
 import { useUser } from '@/app/lib/auth';
 import { useRouteGuard } from '@/app/lib/useRouteGuard';
 
@@ -18,6 +20,16 @@ export default function MembershipPage() {
   const { user } = useUser();
   const [revision, setRevision] = useState(0);
   const [data, setData] = useState<{ membership: MembershipMe; quotas: MyQuotas; orders: Order[] | null }>();
+  const [passes, setPasses] = useState<Pass[]>([]);
+  useEffect(() => {
+    let alive = true;
+    setPasses([]);
+    if (!loading && user?.id) {
+      getJSON<Pass[]>(api('/consultations/passes/my'), {headers:authHeaders()})
+        .then(rows => { if (alive && Array.isArray(rows)) setPasses(rows); }).catch(() => {});
+    }
+    return () => { alive = false; };
+  }, [loading, user?.id, revision]);
   const [error, setError] = useState(false);
   useEffect(() => {
     if (loading) return;
@@ -30,6 +42,14 @@ export default function MembershipPage() {
     return () => { alive = false; };
   }, [loading, revision, user?.id]);
 
+  useEffect(() => {
+    if (!data?.quotas.resets_at) return;
+    const wait = Date.parse(data.quotas.resets_at) - Date.now();
+    if (!(wait > 0)) return;
+    const timer = setTimeout(() => setRevision(n => n + 1), wait + 500);
+    return () => clearTimeout(timer);
+  }, [data?.quotas.resets_at]);
+
   return <main className="mx-auto max-w-4xl px-5 py-12">
     <header className="mb-6 flex items-center justify-between">
       <h1 className="font-serif text-3xl">我的权益</h1>
@@ -40,14 +60,40 @@ export default function MembershipPage() {
       <Link className="btn btn-primary" href="/history">回到解读记录，查看单问题权益</Link>
       <Link className="btn btn-secondary" href="/pricing">查看服务与价格</Link>
     </div>
+    {!!passes.length && <section className="mb-8 space-y-3">
+      <h2 className="font-serif text-xl">可继续的专业解读</h2>
+      {passes.map(p => <article key={p.id} className="rounded-xl border border-[var(--color-border)] p-4">
+        <p>{p.name} · 剩余 {p.remaining} 次 {p.expires_at && ' · 截止 ' + new Date(p.expires_at).toLocaleString('zh-CN', {hour12:false})}</p>
+        {p.question && <p className="my-2 line-clamp-2">{p.question_source === 'title' ? '原会话标题' : '本题'} · {p.question}</p>}
+        <Link className="underline" href={p.conversation_id ? readingHref(p.type || 'bazi',p.conversation_id,p.id) : '/history'}>{p.conversation_id ? '继续本题解读' : '选择原记录绑定权益'}</Link>
+      </article>)}
+    </section>}
     {!loading && user && <ReportArchive key={user.id} revision={revision} />}
     {error ? <p role="alert">暂时无法读取账户权益，请刷新重试。</p> : !data ? <p role="status">正在查询账户…</p> : <>
+      {data.quotas.daily && <section className="mb-8">
+        <h2 className="font-serif text-xl">今日免费次数</h2>
+        <p className="my-3 text-sm leading-6">每天北京时间 0 点恢复，未用次数不累积。成功保存回复才计次。个人首次画像、排盘和回看记录不计次。</p>
+        <div className="grid gap-4 sm:grid-cols-3">
+          {(Object.keys(dailyLabels) as DailyBucket[]).map(bucket => {
+            const q = data.quotas.daily?.[bucket];
+            return q && <div key={bucket} className="rounded-xl border border-[var(--color-border)] p-5">
+              <h3>{dailyLabels[bucket]}</h3>
+              <p className="mt-3 font-serif text-xl">{q.source === 'unlimited' ? '不限次数' : '剩余 ' + q.remaining + ' / ' + q.total + ' 次'}</p>
+              {!!q.reserved && <p className="text-sm">正在生成 {q.reserved} 次</p>}
+            </div>;
+          })}
+        </div>
+        <h2 className="mt-8 font-serif text-xl">原有权益</h2>
+        <p className="mt-3 text-sm leading-6">优先使用不限次权益，再用每日免费次数。用完后，经你确认才会使用原有余额。六爻原有余额可用于首次解读和追问。</p>
+      </section>}
       <section className="grid gap-4 sm:grid-cols-3">
         {(['chat', 'liuyao_chat'] as const).map(type => {
-          const q = data.quotas[type];
+          const q = data.quotas.legacy?.[type] ?? data.quotas[type];
           return <div key={type} className="rounded-xl border border-[var(--color-border)] bg-[var(--color-bg-card)] p-5">
             <h2>{type === 'chat' ? '八字对话' : '六爻问事'}</h2>
             <p className="mt-3 font-serif text-xl">{!q ? '暂未获取' : q.is_unlimited || q.total === -1 ? '不限次数' : `剩余 ${q.remaining} / ${q.total} 次`}</p>
+            {data.quotas.legacy?.[type].period === 'monthly' && <p>按原月周期恢复</p>}
+            {data.quotas.legacy?.[type].period === 'daily' && <p>按原日周期恢复</p>}
           </div>;
         })}
         <div className="rounded-xl border border-[var(--color-border)] bg-[var(--color-bg-card)] p-5">

@@ -46,11 +46,13 @@ async function requestState(cid: number, key?: string): Promise<RequestState | n
 /** Paid retries follow their own API: failed keys require a new key, unknown
  * or missing requests retain the original key. Reads never call the model.
  */
-export function usePaidReadingTurn({ owner, cid, input, setInput, setMessages, onRestored, onSettled }: {
+export function usePaidReadingTurn({ owner, cid, input, setInput, setMessages, onRestored, onSettled, initialQuestion, scopePass }: {
+  initialQuestion?: string; scopePass?: number;
   owner?: number; cid: number; input: string; setInput: Dispatch<SetStateAction<string>>;
   setMessages: Dispatch<SetStateAction<Msg[]>>; onRestored: (detail: ConversationDetailResp) => void;
   onSettled: () => Promise<void>;
 }) {
+  const seed = useRef(initialQuestion);
   const [pending, setPending] = useState<Pending | null>(null);
   const [remote, setRemote] = useState<RequestState | null>(null);
   const [checking, setChecking] = useState(true);
@@ -75,15 +77,16 @@ export function usePaidReadingTurn({ owner, cid, input, setInput, setMessages, o
   useEffect(() => {
     const version = ++generation.current;
     controller.current?.abort(); lock.current = false; setBusy(false); setSending(false); setRemote(null); setNotice(null);
-    const saved = owner ? read(owner, cid) : null;
+    const attempt = owner ? read(owner, cid) : null;
+    const saved = !scopePass || attempt?.passId === scopePass ? attempt : null;
     pendingRef.current = saved; setPending(saved); setChecking(true);
     setError(saved?.retry === 'none' ? '上次解读的保存结果尚未确认，问题草稿已保留。' : null);
-    setInput(saved?.question || readEntry(owner, cid)?.question || '');
+    setInput(saved?.question ?? seed.current ?? readEntry(owner, cid)?.question ?? '');
     if (owner && Number.isSafeInteger(cid) && cid > 0) {
       void requestState(cid).then(result => {
         if (generation.current !== version) return;
         setRemote(result);
-        if (result && !pendingRef.current) {
+        if (result && !pendingRef.current && (!scopePass || scopePass === result.pass_id)) {
           const adopted: Pending = { key: result.request_key, passId: result.pass_id, original: result.message, question: result.message,
             retry: result.status === 'PENDING' ? 'none' : 'new' };
           update(adopted); setInput(adopted.question);
@@ -94,7 +97,7 @@ export function usePaidReadingTurn({ owner, cid, input, setInput, setMessages, o
         .finally(() => { if (generation.current === version) setChecking(false); });
     }
     return () => { generation.current = version + 1; controller.current?.abort(); };
-  }, [owner, cid, update, setInput]);
+  }, [owner, cid, update, setInput, scopePass]);
 
   const onInputChange = (value: string) => {
     setInput(value);
@@ -108,7 +111,8 @@ export function usePaidReadingTurn({ owner, cid, input, setInput, setMessages, o
       && !detail.messages.some(message => message.id === result.message_id && message.role === 'assistant' && message.content === result.reply)) {
       throw new Error('请求已完成，但当前记录尚未包含对应回复，请稍后重新加载。');
     }
-    setMessages(detail.messages.filter(m => m.role === 'user' || m.role === 'assistant').map(restoreStoredMessage));
+    setMessages(detail.messages.filter((m, index) => (m.role === 'user' || m.role === 'assistant') &&
+      !(index === 0 && m.role === 'user' && !m.pass_id && /^(我的命盘信息如下|请基于以下卦象做第一次解读)/.test(m.content))).map(restoreStoredMessage));
     callbacks.current.onRestored(detail);
     return true;
   };
@@ -124,7 +128,7 @@ export function usePaidReadingTurn({ owner, cid, input, setInput, setMessages, o
       if (current?.status === 'PENDING' && (!saved || current.request_key !== saved.key)) {
         setError('另一个页面的解读仍在生成，当前草稿已保留，请稍后重新加载。'); return;
       }
-      if (!saved && current) {
+      if (!saved && current && (!scopePass || current.pass_id === scopePass)) {
         saved = { key: current.request_key, passId: current.pass_id, original: current.message, question: input || current.message, retry: 'none' };
         update(saved);
       }
@@ -150,7 +154,11 @@ export function usePaidReadingTurn({ owner, cid, input, setInput, setMessages, o
     if (!owner || lock.current || checking || error || remote?.status === 'PENDING' || pendingRef.current?.retry === 'none') return;
     question = question.trim();
     if (!question || question.length > 4000) return;
+    if (scopePass && scopePass !== passId) return;
     const previous = pendingRef.current;
+    if (previous && previous.passId !== passId && previous.original === question) {
+      setError('此草稿属于另一份权益，请先核对原问题。'); return;
+    }
     const reuse = previous?.retry === 'same' && previous.original === question && previous.passId === passId;
     const attempt: Pending = { key: reuse ? previous.key : crypto.randomUUID(), passId, original: question, question, retry: 'none' };
     update(attempt); clearEntry(owner, cid); setInput(''); setNotice(null); setError(null);
@@ -158,8 +166,8 @@ export function usePaidReadingTurn({ owner, cid, input, setInput, setMessages, o
     const version = generation.current;
     const marker = `paid:${attempt.key}`;
     const current = () => generation.current === version;
-    const before: Msg = { role: 'user', content: question, meta: { kind: marker } };
-    setMessages(messages => [...messages, before, { role: 'assistant', content: '', streaming: true, meta: { kind: marker } }]);
+    const before: Msg = { role: 'user', content: question, meta: { kind: marker, passId } };
+    setMessages(messages => [...messages, before, { role: 'assistant', content: '', streaming: true, meta: { kind: marker, passId } }]);
     controller.current = new AbortController();
     try {
       await trySSE(api(`/consultations/${cid}/messages`), { pass_id: passId, request_key: attempt.key, message: question },

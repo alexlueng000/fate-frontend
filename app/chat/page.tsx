@@ -17,6 +17,7 @@ import Markdown from '@/app/components/Markdown';
 import { ChatHeader } from '@/app/components/chat/ChatHeader';
 import { QuickActions } from '@/app/components/chat/QuickActions';
 import { MessageList } from '@/app/components/chat/MessageList';
+import { ReadingComposer } from '@/app/components/consultation/ReadingComposer';
 import { InputArea } from '@/app/components/chat/InputArea';
 
 import {
@@ -30,8 +31,7 @@ import {
   savePaipanLocal, repairCorruptedConversations, clearActiveConversationId,
 } from '@/app/lib/chat/storage';
 import { historyApi, ConversationUnavailableError, type TaskContext } from '@/app/lib/history/api';
-import { QuotaChip } from '@/app/components/QuotaChip';
-import QuotaExhaustedDialog from '@/app/components/QuotaExhaustedDialog';
+import DailyQuotaHint from '@/app/components/DailyQuotaHint';
 import { useSavedBaziTurn } from '@/app/lib/chat/useSavedBaziTurn';
 import { useBaziOpening } from '@/app/lib/chat/useBaziOpening';
 import { TurnRecovery } from '@/app/components/chat/TurnRecovery';
@@ -45,6 +45,7 @@ export default function ChatPage() {
   // ===== State =====
   const [conversationId, setConversationId] = useState<string | null>(null);
   const [taskContext, setTaskContext] = useState<TaskContext | null>(null);
+  const [professional, setProfessional] = useState(false);
   const [msgs, setMsgs] = useState<Msg[]>([]);
   const [input, setInput] = useState('');
   const [sending, setSending] = useState(false);
@@ -58,8 +59,7 @@ export default function ChatPage() {
   const regenerationLockRef = useRef(false);
   const chatViewTrackedRef = useRef(false);
   const firstMessageTrackedRef = useRef(false);
-  const [quotaDialogOpen, setQuotaDialogOpen] = useState(false);
-  const [quotaDialogMessage, setQuotaDialogMessage] = useState('');
+  const [quotaNotice, setQuotaNotice] = useState('');
   const [viewingHistory, setViewingHistory] = useState(false);
   const [browserOnlyHistory, setBrowserOnlyHistory] = useState(false);
   const [scrollJumpDirection, setScrollJumpDirection] = useState<'top' | 'bottom'>('bottom');
@@ -68,8 +68,8 @@ export default function ChatPage() {
   const bottomAnchorRef = useRef<HTMLDivElement>(null);
   const opening = useBaziOpening({ owner: me?.id,
     onQuotaExhausted: detail => {
-      trackEvent('quota_paywall_shown', { payload: { surface: 'chat', type: 'chat' } });
-      setQuotaDialogMessage(detail); setQuotaDialogOpen(true); setQuotaRefreshKey(key => key + 1);
+      trackEvent('daily_quota_notice', { payload: { surface: 'chat', type: 'chat' } });
+      setQuotaNotice(detail); setQuotaRefreshKey(key => key + 1);
     },
     onSource: status => {
       if (status.paipan) setPaipan(status.paipan);
@@ -85,6 +85,7 @@ export default function ChatPage() {
     },
     onMessages: setMsgs,
     onSaved: detail => {
+      setQuotaNotice('');
       setBrowserOnlyHistory(false); setErr(null); setTaskContext(detail.task_context ?? null);
       setMsgs(detail.messages.filter((message, index) => (message.role === 'user' || message.role === 'assistant')
         && !(index === 0 && message.role === 'user' && message.content.startsWith('我的命盘信息如下'))).map(restoreStoredMessage));
@@ -156,7 +157,6 @@ export default function ChatPage() {
     scrollRef.current?.scrollTo({ top: scrollRef.current.scrollHeight, behavior: 'smooth' });
   }, [msgs, sending, booting]);
 
-  // 触发顶部 QuotaChip 重取（每次发送/购买后调用）
   const refreshQuota = async () => {
     setQuotaRefreshKey((k) => k + 1);
   };
@@ -229,7 +229,7 @@ export default function ChatPage() {
           sessionStorage.setItem('conversation_id', cid);
           if (displayMsgs.length > 0) {
             saveConversation(cid, displayMsgs);
-          } else {
+          } else if (!searchParams.has('pass') && !searchParams.has('state') && !searchParams.has('tools')) {
             setErr('这条记录没有可显示的解读内容，可能是生成过程中页面关闭或网络中断。');
             await loadOpening({ cid }, false);
           }
@@ -325,13 +325,14 @@ export default function ChatPage() {
   const sendStream = async (content: string, displayMessage?: string) => {
     if (regenerationLockRef.current || browserOnlyHistory || opening.blocked || turn.blocked || turn.busy) return;
     regenerationLockRef.current = true;
+    setQuotaNotice('');
     try { await turn.run(content, displayMessage); }
     finally { regenerationLockRef.current = false; void refreshQuota(); }
   };
 
   const handleQuotaExhausted = (e: QuotaExhaustedError) => {
     setErr(null);
-    trackEvent('quota_paywall_shown', {
+    trackEvent('daily_quota_notice', {
       payload: { surface: 'chat', type: 'chat' },
     });
     // 移除正在 streaming 的助手消息
@@ -345,9 +346,7 @@ export default function ChatPage() {
       }
       return next;
     });
-    // 显示弹窗
-    setQuotaDialogMessage(e.detail);
-    setQuotaDialogOpen(true);
+    setQuotaNotice(e.detail);
     void refreshQuota();
   };
 
@@ -385,6 +384,7 @@ export default function ChatPage() {
   };
 
   const regenerate = async () => {
+    if (professional) return;
     if (!conversationId || sending || regenerationLockRef.current || browserOnlyHistory || opening.blocked || turn.blocked || turn.busy) return;
     const lastAssistantIdx = [...msgs].map((m, i) => ({ m, i })).reverse().find(x => x.m.role === 'assistant')?.i;
     if (lastAssistantIdx == null) return;
@@ -419,6 +419,7 @@ export default function ChatPage() {
   };
 
   const sendQuick = async (label: string, fullPrompt: string) => {
+    if (professional) return;
     if (!conversationId || opening.blocked || regenerationLockRef.current || turn.blocked || turn.busy) {
       if (conversationId) return;
       setErr('缺少会话，请刷新页面重试');
@@ -450,6 +451,7 @@ export default function ChatPage() {
   };
 
   const handleQuestionClick = async (question: string) => {
+    if (professional) return;
     if (!conversationId || opening.blocked || sending || regenerationLockRef.current || turn.blocked || turn.busy) return;
     setErr(null);
     setSending(true);
@@ -596,7 +598,6 @@ export default function ChatPage() {
                 <ImageDown className="h-3.5 w-3.5" aria-hidden="true" />
                 保存分享图
               </UiButton>
-              <QuotaChip type="chat" refreshKey={quotaRefreshKey} />
             </>
           )}
         />
@@ -611,8 +612,8 @@ export default function ChatPage() {
           onRated={handleRated}
           onSimplify={handleSimplify}
           onSimplifyToggle={handleSimplifyToggle}
-          onQuestionClick={handleQuestionClick}
-          onRegenerate={regenerate}
+          onQuestionClick={professional ? undefined : handleQuestionClick}
+          onRegenerate={professional ? undefined : regenerate}
           loading={booting || opening.blocked || sending || browserOnlyHistory || turn.blocked || turn.busy}
           emptyText={booting ? '正在读取解读记录…' : '这条记录暂无解读内容'}
           emptyTitle={historyRecordMissing ? '这条记录暂时没有可显示的解读内容' : undefined}
@@ -664,34 +665,32 @@ export default function ChatPage() {
             {opening.phase === 'retryable' && <UiButton variant="primary" type="button" className="btn btn-primary" onClick={() => void opening.retry()}>重试生成完整报告</UiButton>}
           </div>
         </section>}
-        {!opening.blocked && <TurnRecovery {...turn} />}
-        <QuickActions
+        {!professional && !opening.blocked && <TurnRecovery {...turn} />}
+        {!professional && <QuickActions
           disabled={sending || booting || opening.blocked || !conversationId || historyRecordMissing || browserOnlyHistory || turn.blocked || turn.busy}
           buttons={quickButtons}
           onClick={sendQuick}
-        />
+        />}
 
-        <InputArea
-          value={input}
-          onChange={turn.onInputChange}
-          onKeyDown={onKeyDown}
-          canSend={canSend}
-          sending={sending}
-          disabled={booting || opening.blocked || !conversationId || historyRecordMissing || browserOnlyHistory || (turn.busy && !sending)}
-          onSend={send}
-          onRegenerate={regenerate}
-          showRegenerate={false}
-          onStop={turn.stop}
-        />
+        {!professional && <DailyQuotaHint owner={me?.id} bucket="bazi_chat" refreshKey={quotaRefreshKey} notice={quotaNotice} setNotice={setQuotaNotice} />}
+        <ReadingComposer owner={me?.id} conversationId={conversationId} messages={msgs} setMessages={setMsgs}
+          setProfessional={setProfessional} blocked={booting || sending || opening.blocked || historyRecordMissing || browserOnlyHistory || turn.busy || turn.blocked}>
+          <InputArea
+            value={input}
+            onChange={turn.onInputChange}
+            onKeyDown={onKeyDown}
+            canSend={canSend}
+            sending={sending}
+            disabled={booting || opening.blocked || !conversationId || historyRecordMissing || browserOnlyHistory || (turn.busy && !sending)}
+            onSend={send}
+            onRegenerate={regenerate}
+            showRegenerate={false}
+            onStop={turn.stop}
+          />
+        </ReadingComposer>
         <div ref={bottomAnchorRef} aria-hidden="true" />
       </div>
 
-      <QuotaExhaustedDialog
-        open={quotaDialogOpen}
-        onClose={() => setQuotaDialogOpen(false)}
-        title="八字次数已用完"
-        message={quotaDialogMessage}
-      />
 
       <ShareImageDialog
         open={shareDialogOpen}

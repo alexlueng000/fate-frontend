@@ -21,14 +21,24 @@ test('public pages have individual URLs and fit narrow screens', async ({ page, 
   await expect(page).toHaveURL('/');
 });
 
-test('plans can recover from an error into an empty list', async ({ page }) => {
+test('pricing describes current services and recovers after an offer outage', async ({ page }) => {
   let failed = true;
-  await page.route('**/api/membership/plans*', route => route.fulfill(failed ? { status: 503, json: {} } : { json: [] }));
+  const offer = {
+    name: '单问题深度解读', code: 'READING_24H_V1', enabled: false,
+    duration_hours: 24, reply_limit: 6, price_cents: 990, channels: [],
+  };
+  await page.route('**/api/consultations/offer', route => route.fulfill(failed
+    ? { status: 503, json: {} } : { json: { ...offer, offers: [offer] } }));
   await page.goto('/pricing');
-  await expect(page.locator('#main-content').getByRole('alert')).toContainText('套餐加载失败');
+  await expect(page).toHaveTitle('专业解读与专项报告价格 | 易凡文化');
+  await expect(page.locator('meta[name=description]')).toHaveAttribute('content', /单问题深度解读.*双人合盘.*完整命书/);
+  await expect(page.getByText(/购买已暂停/)).toBeVisible();
+  await expect(page.getByRole('link', { name: '开始免费分析' })).toBeVisible();
   failed = false;
-  await page.getByRole('button', { name: '重新加载' }).click();
-  await expect(page.getByText(/暂无可购买的套餐/)).toBeVisible();
+  await page.reload();
+  await expect(page.getByRole('heading', { name: offer.name })).toBeVisible();
+  await expect(page.getByText(/¥9.90/)).toBeVisible();
+  await expect(page.getByText(/购买已暂停/)).toHaveCount(0);
 });
 
 test('a guest can resume a chapter after login without sending it automatically', async ({ page }) => {

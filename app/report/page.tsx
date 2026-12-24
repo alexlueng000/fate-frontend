@@ -16,7 +16,7 @@ import Link from 'next/link';
 import styles from './report.module.css';
 import { getWuxing, wuxingColor, type Wuxing } from '@/app/components/WuXing';
 import { Paipan } from '@/app/lib/chat/types';
-import { trySSE } from '@/app/lib/chat/sse';
+import { QuotaExhaustedError, trySSE } from '@/app/lib/chat/sse';
 import { savePaipanLocal, saveConversation } from '@/app/lib/chat/storage';
 import { DetailedPaipanTable } from '@/app/components/chat/DetailedPaipanTable';
 
@@ -163,6 +163,7 @@ export default function ReportPage() {
         } catch (sseError) {
           if (controller.signal.aborted) return;
           setAiReport('');
+          if (sseError instanceof QuotaExhaustedError) throw sseError;
           // Query only: a duplicate tab waits for the existing generation;
           // an interrupted connection can recover a committed report. Never
           // send another generation request as part of automatic recovery.
@@ -488,11 +489,9 @@ export default function ReportPage() {
 function ReadingServices() {
   const offer = useReadingOffer();
   const items = (offer?.offers ?? []).filter(item => Number.isSafeInteger(item.price_cents) && item.price_cents > 0);
-  const quick = items.find(item => item.code === 'READING_QUICK_V1');
   const deep = items.find(item => item.code === 'READING_24H_V1');
   const [lowestReport] = items.filter(item => item.kind === 'report').sort((a, b) => a.price_cents - b.price_cents);
   const services = [
-    { title: '一事一问', description: '就一件具体的事，获得简明解答。', price: quick && readingPrice(quick) },
     { title: '深度解读', description: '围绕一个难题，比较不同选择和下一步行动。', price: deep && readingPrice(deep) },
     { title: '专项报告', description: '深入了解事业方向、感情关系或年度趋势。', price: lowestReport && readingPrice(lowestReport) + ' 起' },
   ];
@@ -500,7 +499,7 @@ function ReadingServices() {
   return (
     <section aria-labelledby="services-heading" className="border-t border-[var(--color-border)] py-8">
       <h2 id="services-heading" className="font-serif text-2xl">想进一步了解自己？</h2>
-      <p className="mt-2 leading-7 text-[var(--color-text-secondary)]">根据你的命盘，选择适合你的付费解读服务。</p>
+      <p className="mt-2 leading-7 text-[var(--color-text-secondary)]">这份画像可以随时回看。想继续聊，可以直接在日常对话中提问。</p>
       <dl className="my-5 divide-y divide-[var(--color-border)]">
         {services.map(({ title, description, price }) => (
           <div key={title} className="py-4">
@@ -513,7 +512,7 @@ function ReadingServices() {
         ))}
       </dl>
       <Link href="/pricing" className="btn btn-primary inline-flex min-h-11 items-center justify-center gap-2">
-        查看全部解读服务 <span aria-hidden="true">→</span>
+        查看专业解读和专项报告 <span aria-hidden="true">→</span>
       </Link>
     </section>
   );

@@ -84,7 +84,7 @@ test('connection interrupted after commit recovers the saved report through stat
   await page.goto('/report');
   await expect(page.getByRole('navigation', { name: '报告章节目录' })).toBeVisible();
   await expect(page.getByRole('button', { name: '重新加载报告' })).toHaveCount(0);
-  await expect(page.getByRole('link', { name: '查看全部解读服务' })).toHaveAttribute('href', '/pricing');
+  await expect(page.getByRole('link', { name: '查看专业解读和专项报告' })).toHaveAttribute('href', '/pricing');
   expect(generated).toBe(1);
 });
 
@@ -93,5 +93,5 @@ test('an unlinked legacy report stays readable without inventing a follow-up con
   await page.goto('/report');
   await expect(page.getByRole('navigation', { name: '报告章节目录' }).getByRole('button')).toHaveCount(7);
   await expect(page.getByText(/自己写问题|针对这一节提问|缺少关联会话|没有可核实的关联会话/)).toHaveCount(0);
-  await expect(page.getByRole('link', { name: '查看全部解读服务' })).toBeVisible();
+  await expect(page.getByRole('link', { name: '查看专业解读和专项报告' })).toBeVisible();
 });

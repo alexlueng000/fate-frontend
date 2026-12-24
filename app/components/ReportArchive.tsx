@@ -8,7 +8,7 @@ import { api, authHeaders, getJSON, postJSON } from '@/app/lib/api';
 
 type Status = 'RUNNING' | 'READY' | 'RETRY' | 'NEW';
 type Summary = { trial?: boolean; order_id: number; name: string; status: Status; conversation_id: number };
-type Detail = { personalized?: boolean; status: Status; body?: string; partners?: { id: number; title: string }[] };
+type Detail = { focus?: string; partner_id?: number; personalized?: boolean; status: Status; body?: string; partners?: { id: number; title: string }[] };
 const labels = { RUNNING: '生成中', READY: '查看报告', RETRY: '重新生成', NEW: '待生成' };
 
 export function ReportArchive({ conversationId, revision, focusOrder }: { conversationId?: number; revision: number; focusOrder?: number }) {
@@ -28,6 +28,21 @@ export function ReportArchive({ conversationId, revision, focusOrder }: { conver
     <h2 className="mb-3 font-serif text-xl">我的报告</h2>
     {reports.map(item => <Report key={item.order_id} item={item} focus={item.order_id === focusOrder} />)}
   </section>;
+}
+
+function ReportChapters({body}: {body:string}) {
+  const parts = body.split(/^###\s+(.+)$/gm);
+  const markdown = (content:string) => <ReactMarkdown skipHtml disallowedElements={['img']}>{content}</ReactMarkdown>;
+  if (parts.length < 5) return markdown(body);
+  return <>
+    {parts[0].trim() && markdown(parts[0])}
+    {parts.map((title, index) => index % 2 === 1 && (
+      <details key={index} open={index === 1} className="border-b border-[var(--color-border)] py-3">
+        <summary className="cursor-pointer font-medium">{title}</summary>
+        <div className="pt-3">{markdown(parts[index + 1])}</div>
+      </details>
+    ))}
+  </>;
 }
 
 function Report({ item, focus }: { item: Summary; focus: boolean }) {
@@ -52,7 +67,11 @@ function Report({ item, focus }: { item: Summary; focus: boolean }) {
         const result = await getJSON<Detail>(url, { headers: authHeaders() });
         if (!alive) return;
         const draft = focus && !picked.current ? readEntry(user?.id, item.conversation_id) : undefined;
-        if (draft?.code === 'REPORT_PAIR_V1' && result.partners?.some(row => row.id === draft.partner)) {
+        if (!picked.current && result.focus != null) setContext(result.focus);
+        if (!picked.current && result.partner_id && result.partners?.some(row => row.id === result.partner_id)) {
+          setPartner(String(result.partner_id));
+          setConsent(true);
+        } else if (draft?.code === 'REPORT_PAIR_V1'  && result.partners?.some(row => row.id === draft.partner)) {
           setPartner(String(draft.partner));
           setConsent(true);
         }
@@ -71,7 +90,7 @@ function Report({ item, focus }: { item: Summary; focus: boolean }) {
     try {
       await postJSON(url, {
         ...(partner ? { partner_id: Number(partner), consent } : {}),
-        ...(context.trim() ? { focus: context.trim() } : {}),
+        ...(detail?.personalized ? { focus: context.trim() } : {}),
       }, { headers: authHeaders() });
       if (partner) clearEntry(user?.id, item.conversation_id);
       setDetail({ status: 'RUNNING' });
@@ -89,7 +108,7 @@ function Report({ item, focus }: { item: Summary; focus: boolean }) {
     {open && <div className="space-y-4 py-3 leading-7">
       {error ? <p role="alert">{error}</p> : !detail ? <p>读取中…</p> :
         detail.status === 'READY' ? <article className="space-y-3 break-words [&_h3]:pt-4 [&_h3]:font-bold">
-          <ReactMarkdown skipHtml disallowedElements={['img']}>{detail.body}</ReactMarkdown>
+          <ReportChapters body={detail.body || ''} />
           <p className="text-sm">AI 解读仅供文化交流和自我反思。</p></article> :
         detail.status === 'RUNNING' ? <p role="status">正在生成，可以离开，稍后从我的权益回看。</p> : <>
           {detail.status === 'RETRY' && <p>上次未生成完整报告，可以免费重试。</p>}

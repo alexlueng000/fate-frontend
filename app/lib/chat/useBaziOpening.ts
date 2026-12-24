@@ -117,7 +117,12 @@ export function useBaziOpening({ owner, onSource, onMessages, onSaved, onQuotaEx
       await generate(selected, version, abort.signal);
     } catch (failure) {
       if (version === sequence.current) {
-        if (failure instanceof QuotaExhaustedError) callbacks.current.onQuotaExhausted(failure.detail);
+        if (failure instanceof QuotaExhaustedError) {
+          callbacks.current.onQuotaExhausted(failure.detail);
+          callbacks.current.onMessages([]);
+          setPhase('retryable');
+          return;
+        }
         callbacks.current.onMessages([]);
         setPhase('unknown'); setError(failure instanceof Error ? failure.message : '首次解读暂未确认，请重新加载。');
       }
@@ -146,7 +151,12 @@ export function useBaziOpening({ owner, onSource, onMessages, onSaved, onQuotaEx
       await generate(resumed, version, abort.signal);
     } catch (failure) {
       if (version === sequence.current) {
-        if (failure instanceof QuotaExhaustedError) callbacks.current.onQuotaExhausted(failure.detail);
+        if (failure instanceof QuotaExhaustedError) {
+          callbacks.current.onQuotaExhausted(failure.detail);
+          callbacks.current.onMessages([]);
+          setPhase('retryable');
+          return;
+        }
         callbacks.current.onMessages([]); setPhase('unknown');
         setError(failure instanceof Error ? failure.message : '本次报告暂未完成，请重新加载。');
       }

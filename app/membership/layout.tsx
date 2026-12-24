@@ -1,4 +1,4 @@
-export const metadata = { title: '我的套餐' };
+export const metadata = { title: '我的权益' };
 
 export default function Layout({ children }: { children: React.ReactNode }) {
   return children;

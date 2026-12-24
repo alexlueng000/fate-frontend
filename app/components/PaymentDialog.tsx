@@ -6,24 +6,23 @@ import { useEffect, useId, useRef } from 'react';
 import { Check, LoaderCircle, MessageCircle, ScanLine, ShieldCheck, X } from 'lucide-react';
 import type { WeChatCheckout } from '@/app/lib/wechat-payment';
 import WeChatPaymentAction from './WeChatPaymentAction';
+import type { Order } from '@/app/lib/api';
+import { useCheckoutStatus } from './useCheckoutStatus';
 import styles from './commerce.module.css';
 
 type Props = {
   checkout: WeChatCheckout;
   productName: string;
-  qrDataUrl: string | null;
-  error?: string | null;
-  onCheck?: () => void;
-  checking?: boolean;
-  qrError?: boolean;
-  retryQr?: () => void;
-  closedMessage?: string;
+  onOrderChange: (order: Order) => void;
   success?: { title: string; description: string; actionLabel: string };
   onClose: () => void;
   onComplete: () => void;
 };
 
-export default function PaymentDialog({ checkout, productName, qrDataUrl, error, success, onClose, onComplete, closedMessage, onCheck, checking, qrError, retryQr }: Props) {
+export default function PaymentDialog({ checkout, productName, success, onClose, onComplete, onOrderChange }: Props) {
+  const {
+    qrDataUrl, error, closedMessage, onCheck, checking, awaitingConfirmation, qrError, retryQr,
+  } = useCheckoutStatus(checkout, onOrderChange);
   const dialog = useRef<HTMLDialogElement>(null);
   const titleId = useId();
   const closeRef = useRef(onClose);
@@ -101,9 +100,10 @@ export default function PaymentDialog({ checkout, productName, qrDataUrl, error,
               </>
             )}
             {error && <p role="alert" className="mt-4 rounded-xl bg-red-50 p-3 text-sm leading-5 text-red-700">{error}</p>}
-            {onCheck && <button className={styles.retry} type="button" onClick={onCheck} disabled={checking}>
+            {!error && awaitingConfirmation && <p role="status" className="mt-3 text-sm">尚未收到支付确认。若已扣款，请勿重复付款。</p>}
+            <button className={styles.retry} type="button" onClick={onCheck} disabled={checking}>
               {checking ? '正在查询订单…' : '已付款？查询支付结果'}
-            </button>}
+            </button>
             <div className="mt-2 border-t border-dashed border-[var(--color-border)] pt-4">
               <p className="flex items-center justify-center gap-1.5 text-xs text-[var(--color-text-secondary)]"><ShieldCheck size={14} />付款后自动开通权益，无需重复下单</p>
             </div>

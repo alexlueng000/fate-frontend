@@ -1,6 +1,6 @@
 // trySSE.ts
 
-/** 配额耗尽错误。前端可按 instanceof 分支显示充值引导。 */
+/** 次数不足时由输入区保留草稿并就地提示。 */
 export class QuotaExhaustedError extends Error {
   status = 429;
   detail: string;
@@ -99,26 +99,30 @@ async function readSSE(
     headers['Authorization'] = `Bearer ${token}`;
   }
 
-  const res = await fetch(url, {
-    method: 'POST',
-    headers,
-    body: JSON.stringify(body),
-    signal: opts?.signal,            // ✅ 透传 signal
+  const post = () => fetch(url, {
+    method: 'POST', headers, body: JSON.stringify(body), signal: opts?.signal,
   });
-
-  // 配额耗尽：抛出可识别的错误，避免被一次性兜底覆盖
-  if (res.status === 429) {
-    let detail = '配额已用完';
+  let res = await post();
+  while (res.status === 429) {
+    const text = await res.text();
+    let detail;
     try {
-      const txt = await res.text();
-      try {
-        const obj = JSON.parse(txt);
-        detail = (obj && (obj.detail || obj.message)) || txt || detail;
-      } catch {
-        detail = txt || detail;
+      const data = JSON.parse(text);
+      detail = data.detail ?? data.message;
+    } catch { detail = text; }
+    if (detail?.code === 'LEGACY_CONFIRMATION' && !headers['X-Use-Legacy']) {
+      opts?.signal?.throwIfAborted();
+      if (typeof window !== 'undefined' && window.confirm(
+        '今日免费次数已用完。原有余额还剩 ' + detail.remaining + ' 次，是否使用 1 次？仅回复成功保存后扣除。'
+      )) {
+        headers['X-Use-Legacy'] = '1';
+        res = await post();
+        continue;
       }
-    } catch { /* ignore */ }
-    throw new QuotaExhaustedError(typeof detail === 'string' ? detail : '配额已用完');
+      throw new QuotaExhaustedError('本次未发送，已保留原有余额。明天北京时间 0 点恢复免费次数。');
+    }
+    const message = typeof detail === 'string' ? detail : detail?.message;
+    throw new QuotaExhaustedError(message || '请求过于频繁，请稍后再试。');
   }
 
   const ct = res.headers.get('content-type') || '';
@@ -278,6 +282,10 @@ async function readSSE(
     if (t[0] === '{' || t[0] === '[') {
       try {
         const obj: Record<string, unknown> = JSON.parse(t);
+        if (obj.status === 429 && obj.error && typeof obj.error === 'object' && 'message' in obj.error) {
+          streamError = new QuotaExhaustedError(String(obj.error.message));
+          return;
+        }
         if (typeof obj.error === 'string') {
           streamError = obj.status === 429 ? new QuotaExhaustedError(obj.error) : new ReplyNotSavedError(obj.error);
           return;

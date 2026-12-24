@@ -107,7 +107,7 @@ export default function LandingPage() {
         ['八字和六爻，我该选哪一个？', '想了解长期特点、做事方式或关系倾向，选择八字；想围绕具体机会、合作或近期事项讨论，选择六爻。不需要对同一件事反复起卦。'],
         ['不知道准确出生时间怎么办？', '不要为了完成表单随意填写时间。出生时间会影响时柱等结果，目前八字入口需要填写时间，建议先确认资料。若关注一件具体的事，可以选择六爻入口。'],
         ['解读可以当作确定的预测吗？', '不可以。传统命理是文化参考，AI 解读也可能出错。请结合现实信息核对，不依靠解读作投资、医疗、婚姻或职业等重大决定。'],
-        ['使用前需要付费吗？', '首次八字分析免费。普通对话使用账户额度，单问题问答和个人报告按项提供，开放情况请查看服务与价格。'],
+        ['使用前需要付费吗？', '首次八字分析免费。日常对话可以直接问具体问题，按账户次数使用。想围绕同一件事深入追问或单独生成报告时，可自行选择专业服务。'],
         ['出生资料和问题会公开吗？', '首页展示的是固定示例，不是用户真实资料。个人信息的收集、使用和管理方式请查看隐私政策；避免在问题中填写不必要的敏感信息。'],
       ].map(([question, answer]) => <details key={question} className={styles.faq}><summary>{question}</summary><p>{answer}</p></details>)}
       <p className={styles.note}><Link href="/privacy" className="underline underline-offset-4">隐私政策</Link> · <Link href="/pricing" className="underline underline-offset-4">服务与价格</Link> · <Link href="/faq" className="underline underline-offset-4">更多常见问题</Link></p>

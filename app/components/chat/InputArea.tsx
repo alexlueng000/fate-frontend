@@ -11,6 +11,8 @@ type QuotaInfo = {
 };
 
 type InputAreaProps = {
+  tools?: React.ReactNode;
+  sendLabel?: string;
   value: string;
   onChange: (v: string) => void;
   onKeyDown?: (ev: React.KeyboardEvent<HTMLTextAreaElement>) => void;
@@ -38,7 +40,7 @@ type InputAreaProps = {
 };
 
 export function InputArea({
-  value, onChange, onKeyDown,
+  tools, sendLabel = '发送', value, onChange, onKeyDown,
   canSend, sending, disabled,
   onSend, onRegenerate,
   onStop,
@@ -115,7 +117,8 @@ export function InputArea({
     return (
       <div className="px-1">
         <div className="flex items-end gap-2">
-          <div className="flex-1 relative">
+          {tools}
+          <div className="min-w-0 flex-1 relative">
             <UiTextarea
               ref={ref}
               value={value}
@@ -142,11 +145,11 @@ export function InputArea({
             <UiButton variant="primary"
               onClick={onSend}
               disabled={!canSend || disabled || Boolean(countInfo?.warn)}
-              aria-label="发送"
-              title="发送"
-              className="flex-shrink-0 w-11 h-11 rounded-full bg-[var(--color-primary)] text-white flex items-center justify-center hover:opacity-90 disabled:opacity-40 disabled:cursor-not-allowed transition-opacity focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-primary)]/24"
+              aria-label={sendLabel}
+              title={sendLabel}
+              className={"flex-shrink-0 h-11 rounded-full bg-[var(--color-primary)] text-white flex items-center justify-center hover:opacity-90 disabled:opacity-40 disabled:cursor-not-allowed transition-opacity focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-primary)]/24 " + (sendLabel === "发送" ? "w-11" : "px-3 text-sm")}
             >
-              <Send className="w-4 h-4" />
+              {sendLabel === "发送" ? <Send className="w-4 h-4" /> : sendLabel}
             </UiButton>
           ) : (
             <UiButton variant="icon"
@@ -175,6 +178,7 @@ export function InputArea({
   return (
     <div className="rounded-[24px] border border-[var(--color-border)] bg-[var(--color-bg-card)] p-2 sm:p-3">
       <div className="flex gap-2">
+        {tools}
         {/* Input */}
         <div className="flex-1 relative">
           <UiTextarea
@@ -205,11 +209,11 @@ export function InputArea({
             <UiButton variant="primary"
               onClick={onSend}
               disabled={!canSend || disabled || Boolean(countInfo?.warn)}
-              aria-label="发送"
+              aria-label={sendLabel}
               className="h-11 px-4 rounded-2xl bg-[var(--color-primary)] text-white font-medium flex items-center gap-1.5 hover:opacity-90 disabled:opacity-50 disabled:cursor-not-allowed transition-all shadow-md shadow-[var(--color-primary)]/20"
             >
               <Send className="w-3.5 h-3.5" />
-              <span className="hidden sm:inline">发送</span>
+              <span className={sendLabel === '发送' ? 'hidden sm:inline' : 'text-xs'}>{sendLabel}</span>
             </UiButton>
           ) : (
             <UiButton variant="icon"

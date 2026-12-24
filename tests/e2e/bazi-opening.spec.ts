@@ -154,17 +154,17 @@ test('stopping first generation removes the partial answer and refresh does not 
   expect(calls).toBe(1);
 });
 
-test('first generation quota exhaustion keeps the purchase dialog and never archives an error', async ({ page }) => {
+test('first generation quota exhaustion shows an inline notice without a purchase dialog and never archives an error', async ({ page }) => {
   const server = await fixture(page, 'idle');
   let calls = 0;
   await page.route('**/api/chat/start', route => {
     calls++;
-    return route.fulfill({ status: 429, json: { detail: '八字次数已用完，请查看套餐。' } });
+    return route.fulfill({ status: 429, json: { detail: { code: 'DAILY_LIMIT', message: '今天的免费回复已用完，明天 0 点恢复。' } } });
   });
   await page.goto('/chat');
-  await expect(page.getByRole('heading', { name: '八字次数已用完', exact: true })).toBeVisible();
-  await expect(page.getByRole('button', { name: '查看服务说明', exact: true })).toBeVisible();
-  await page.getByRole('button', { name: '关闭', exact: true }).last().click();
+  await expect(page.getByText('今天的免费回复已用完，明天 0 点恢复。')).toBeVisible();
+  await expect(page.getByRole('button', { name: '查看服务说明' })).toHaveCount(0);
+  await page.getByRole('button', { name: '关闭次数提示' }).click();
   await expect(page.getByRole('button', { name: '重新加载首次报告' })).toBeVisible();
   await page.reload();
   await expect(page.getByRole('button', { name: '重试生成完整报告' })).toBeVisible();

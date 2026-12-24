@@ -233,7 +233,7 @@ export default function GuestAnalysisResultPage() {
 
         <section className={styles.action} aria-labelledby="continue-reading-title">
           <h2 id="continue-reading-title">不用从头说，我们可以接着聊。</h2>
-          <p>登录后，这份分析会被保存。之后每天的提醒和后续对话，都会基于这张命盘展开。它也会记得你关注过的事。</p>
+          <p>登录后，这份分析会被保存。你可以在日常对话里直接问具体问题。如果想围绕同一件事深入追问，或生成专项报告，可在输入框旁点击「＋」查看。</p>
           <div className={styles.buttons}>
             <UiButton variant="primary" type="button" onClick={() => void bindAndContinue()} disabled={binding} className="btn btn-primary">
               {binding ? <Loader2 className="h-4 w-4 animate-spin" aria-hidden /> : <ArrowRight className="h-4 w-4" aria-hidden />}

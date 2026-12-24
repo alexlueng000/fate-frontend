@@ -106,7 +106,7 @@ export default function HistoryRecord({ item, type, onContinue, onChange, onDele
       <p className={styles.preview}>{digest?.question || item.hexagram?.question || '展开查看当时的问题与解读，或直接接着聊。'}</p>
       <div className={styles.actions}>
         {item.report_source_message_id && <Link className={styles.continue} href={`/reports/${item.id}`}>查看报告<ArrowRight size={16} aria-hidden="true" /></Link>}
-        <ReadingLink conversationId={item.id} />
+        <ReadingLink conversationId={item.id} type={type} reading={item.reading} />
         <UiButton variant="plain" className={styles.textButton} aria-expanded={expanded} aria-controls={`digest-${item.id}`} onClick={() => {
           const opening = !expanded; setExpanded(opening); setError('');
           if (opening) {

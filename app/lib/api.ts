@@ -98,7 +98,19 @@ export type QuotaItem = {
   is_unlimited: boolean;
 };
 
+export const dailyLabels = {
+  bazi_chat: '八字对话', liuyao_opening: '六爻首次解读', liuyao_followup: '六爻追问',
+} as const;
+export type DailyBucket = keyof typeof dailyLabels;
+export type DailyItem = QuotaItem & {
+  reserved: number;
+  source: 'daily' | 'unlimited' | 'legacy_confirmation' | 'exhausted';
+};
+
 export type MyQuotas = {
+  daily?: Record<DailyBucket, DailyItem>;
+  resets_at?: string;
+  legacy?: Record<'chat' | 'liuyao_chat', QuotaItem & { period: string; reserved: number }>;
   chat: QuotaItem;
   liuyao_chat: QuotaItem;
 };
@@ -282,10 +294,10 @@ export type WeChatNativeCheckoutResult = {
   code_url: string;
 };
 
-export async function createWeChatNativeCheckout(productCode: string, conversationId?: number, expectedPrice?: number): Promise<WeChatNativeCheckoutResult> {
+export async function createWeChatNativeCheckout(productCode: string, conversationId?: number, expectedPrice?: number, entryId?: string): Promise<WeChatNativeCheckoutResult> {
   return postJSON<WeChatNativeCheckoutResult>(
     api('/payments/wechat/native'),
-    { product_code: productCode, conversation_id: conversationId, expected_price_cents: expectedPrice },
+    { product_code: productCode, conversation_id: conversationId, expected_price_cents: expectedPrice, entry_id: entryId },
     { headers: authHeaders() },
   );
 }

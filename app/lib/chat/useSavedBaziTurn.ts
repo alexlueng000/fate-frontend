@@ -5,7 +5,7 @@ import { api } from '@/app/lib/api';
 import { historyApi, type ConversationDetailResp, type TaskContext } from '@/app/lib/history/api';
 import { parseSuggestedQuestions, restoreStoredMessage } from './parser';
 import { normalizeMarkdown, type Msg } from './types';
-import { trySSE } from './sse';
+import { trySSE, QuotaExhaustedError } from './sse';
 import { newTurnKey, savedTurnStatus } from './turns';
 import type { ConversationTurn } from './turns';
 import { useTurnDiscovery } from './useTurnDiscovery';
@@ -162,6 +162,11 @@ export function useSavedBaziTurn({ owner, cid, input, setMessages, setInput, tas
       setMessages(messages => messages.filter(message => message.meta?.kind !== marker));
       const saved = draftRef.current || attempt;
       setInput(saved.prompt);
+      if (failure instanceof QuotaExhaustedError) {
+        update({ ...saved, retryable: true });
+        setError(null);
+        throw failure;
+      }
       setError('这次回复未能确认完成。请先重新加载保存记录，问题草稿已保留。');
       throw failure;
     } finally {

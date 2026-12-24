@@ -13,17 +13,17 @@ test('chapter navigation stays read-only and services use current prices', async
   const deep = { code: 'READING_24H_V1', price_cents: 1230, duration_hours: 24, reply_limit: 6, channels: [] };
   await page.route('**/api/consultations/offer', route => route.fulfill({ json: {
     ...deep, offers: [deep, { code: 'READING_QUICK_V1', price_cents: 480 },
-      { kind: 'report', price_cents: 2980 }, { kind: 'report', price_cents: 1680 }],
+      { code: 'REPORT_BOOK_V1', kind: 'report', price_cents: 2980 }, { code: 'REPORT_CAREER_V1', kind: 'report', price_cents: 1680 }],
   } }));
   await page.goto('/report');
   await page.getByText('全部收起', { exact: true }).click();
   await page.getByRole('navigation', { name: '报告章节目录' }).getByText(/性格特点/).click();
   await expect(page.getByText('原报告内容：性格特点。')).toBeVisible();
   await expect(page.getByText(/自己写问题|针对这一节提问|发送追问|继续讨论报告/)).toHaveCount(0);
-  await expect(page.getByText('¥4.80')).toBeVisible();
+  await expect(page.getByText(/一事一问|¥4.80/)).toHaveCount(0);
   await expect(page.getByText('¥12.30')).toBeVisible();
   await expect(page.getByText('¥16.80 起')).toBeVisible();
-  await page.getByRole('link', { name: '查看全部解读服务' }).click();
+  await page.getByRole('link', { name: '查看专业解读和专项报告' }).click();
   await expect(page).toHaveURL(/\/pricing$/);
 });
 

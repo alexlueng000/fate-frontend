@@ -6,14 +6,14 @@ import { ContextDrawer } from '@/app/components/consultation/primitives';
 import { api, authHeaders, getJSON, postJSON } from '@/app/lib/api';
 import { useUser } from '@/app/lib/auth';
 import { paymentRoute, readingPrice, type ReadingOffer } from '@/app/lib/reading-offer';
-import { saveEntry } from '@/app/lib/reading-entry';
+import { saveEntry, type Entry } from '@/app/lib/reading-entry';
 
 type RecordOption = { id: number; title: string; bazi: boolean; dayun: boolean };
 type Options = {
   profile: { id: number; gender: string; calendar_type: string; birth_date: string; birth_time: string; birth_location: string } | null;
   records: RecordOption[];
 };
-type Prepared = { conversation_id: number; partner_id: number | null; trial_order?: number };
+type Prepared = { entry_id?: string; conversation_id: number; partner_id: number | null; trial_order?: number };
 const field = 'mt-1 block min-h-11 min-w-0 w-full rounded-lg border border-[var(--color-border)] bg-transparent p-2 text-base';
 const empty: Options = { profile: null, records: [] };
 
@@ -84,24 +84,26 @@ export function ServiceEntry({ offer, trial }: { offer: ReadingOffer; trial: boo
   </ContextDrawer>;
 }
 
-function EntryForm({ owner, offer, trial, available, busy, setBusy }: {
+export function EntryForm({ owner, offer, trial, available, busy, setBusy, inline }: {
+  inline?: { cid: number; draft: string; recent: string; cached?: Entry; prepared: (entry: Entry) => Promise<void> };
   owner?: number; offer: ReadingOffer; trial: boolean; available: boolean; busy: boolean; setBusy: (v: boolean) => void;
 }) {
   const [options, setOptions] = useState<Options>();
   const [method, setMethod] = useState('bazi');
-  const [primaryId, setPrimaryId] = useState(0);
+  const [primaryId, setPrimaryId] = useState(inline?.cid || 0);
+  const [questionText, setQuestionText] = useState(inline?.cached?.question ?? inline?.draft ?? '');
   const [error, setError] = useState('');
   const [retry, setRetry] = useState(0);
   const report = offer.kind === 'report';
   const pair = offer.code === 'REPORT_PAIR_V1';
   useEffect(() => {
-    if (!owner) { setOptions(empty); return; }
+    if (!owner || (inline?.cid && !pair)) { setOptions(empty); return; }
     let alive = true;
     getJSON<Options>(api('/consultations/entry/options'), {headers:authHeaders()})
       .then(value => { if (alive) setOptions(value); })
       .catch(() => { if (alive) setError('暂时无法加载档案，可重试或直接填写。'); });
     return () => { alive = false; };
-  }, [owner, retry]);
+  }, [owner, retry, inline?.cid, pair]);
   if (!options) return error ? <div role="alert">{error}
     <button className="btn btn-secondary" onClick={() => { setError(''); setRetry(n => n+1); }}>重试</button>
     <button className="btn btn-secondary" onClick={() => { setError(''); setOptions(empty); }}>直接填写</button>
@@ -115,17 +117,23 @@ function EntryForm({ owner, offer, trial, available, busy, setBusy }: {
     const data = new FormData(event.currentTarget);
     const question = String(data.get('question') || '').trim();
     const background = String(data.get('background') || '').trim();
+    if (question.length > 500) { setError('请将问题精简至 500 字以内，其他内容可以放在详细背景。'); return; }
     if (!report && !question) { setError('请填写具体问题'); return; }
-    const source = method === 'bazi' ? chart(data,'self',profile) : data.get('hexagram')
+    const focus = String(data.get('focus') || '').trim();
+    const source = inline ? {kind:'history', id:inline.cid} : method === 'bazi' ? chart(data,'self',profile) : data.get('hexagram')
       ? {kind:'history',id:Number(data.get('hexagram'))} : {kind:'liuyao'};
     setBusy(true); setError('');
     try {
       const result = await postJSON<Prepared>(api('/consultations/entry/prepare'), {
         code: offer.code, price_cents: offer.price_cents, trial, channel: trial ? null : paymentRoute(offer),
-        source, question, partner: pair ? chart(data,'partner',null) : null, consent: data.has('consent'),
+        source, question, background, focus, partner: pair ? chart(data,'partner',null) : null, consent: data.has('consent'),
       }, {headers:authHeaders()});
       const id = result.conversation_id;
-      saveEntry(owner, id, { question: question + (background ? '\n背景：'+background : ''), partner: result.partner_id, code: offer.code });
+      if (inline && (id !== inline.cid || !result.entry_id)) throw new Error('无法确认原问题，请刷新记录。');
+      const entry = { entryId: result.entry_id, question: trial && background ? question + '\n背景：' + background : question,
+        background, focus, partner: result.partner_id, code: offer.code };
+      saveEntry(owner, id, entry);
+      if (inline) { await inline.prepared(entry); setBusy(false); return; }
       const query = new URLSearchParams();
       if (result.trial_order) {
         query.set('trial', String(result.trial_order));
@@ -140,26 +148,28 @@ function EntryForm({ owner, offer, trial, available, busy, setBusy }: {
   return <form onSubmit={submit} className="text-sm leading-6">
     <fieldset disabled={busy} className="min-w-0 space-y-5">
     {!report && <>
-      <label className="block">你的问题<textarea className={field} required rows={3} name="question" maxLength={500} placeholder="例如，我该留在原岗位还是接受新机会？" /></label>
-      {offer.code === 'READING_24H_V1' && <label className="block">详细背景（选填）<textarea className={field} rows={3} maxLength={3400} name="background" placeholder="你的处境、选择和顾虑" /></label>}
-      <fieldset><legend>解读方式</legend>
+      {inline?.recent && !inline.draft && <button type="button" className="underline" onClick={() => setQuestionText(inline.recent)}>带入最近一次提问</button>}
+      <label className="block">你的问题<textarea value={questionText} onChange={e => setQuestionText(e.target.value)} className={field} required rows={3} name="question" maxLength={500} placeholder="例如，我该留在原岗位还是接受新机会？" /></label>
+      {offer.code === 'READING_24H_V1' && <label className="block">详细背景（选填）<textarea className={field} rows={3} maxLength={3400} name="background" defaultValue={inline?.cached?.background} placeholder="目前的处境、备选方案和时间范围" /></label>}
+      {!inline && <fieldset><legend>解读方式</legend>
         {['bazi','liuyao'].map(value => <label className="mr-6 inline-flex min-h-11 items-center gap-2" key={value}>
           <input type="radio" name="method" checked={method===value} onChange={() => setMethod(value)} />{value==='bazi'?'八字':'六爻'}
         </label>)}
-      </fieldset>
+      </fieldset>}
     </>}
     {offer.code === 'REPORT_YEAR_2027' && <p>报告年份 · 2027 年（1 月至 12 月）</p>}
-    {method === 'bazi' ? <ChartFields prefix="self" profile={profile} records={records} onPick={setPrimaryId} />
+    {report && <label className="block">报告关注点（选填）<textarea name="focus" rows={2} maxLength={500} className={field} defaultValue={inline?.cached?.focus} /></label>}
+    {!inline && (method === 'bazi' ? <ChartFields prefix="self" profile={profile} records={records} onPick={setPrimaryId} />
       : <label className="block">起卦方式<select className={field} name="hexagram"><option value="">按当前北京时间起卦</option>
         {hexagrams.map(row => <option key={row.id} value={row.id}>历史卦象 · #{row.id} {row.title}</option>)}
-      </select></label>}
+      </select></label>)}
     {pair && <>
       <ChartFields key={primaryId} prefix="partner" profile={null} records={records.filter(r => r.id !== primaryId)} />
       <label className="block"><input type="checkbox" name="consent" required /> 已获得对方授权，同意保存命盘并用于 AI 合盘。</label>
     </>}
     {available && <p>确认后将保存解读记录，个人档案保持不变。{report ? '进入报告页后点击生成。' : '问题可在发送前修改。'}</p>}
     {error && <p role="alert">{error}</p>}
-    {available ? <button className="btn btn-primary w-full" disabled={busy}>{busy?'正在准备…':trial?'确认并开始体验':'确认资料，前往付款'}</button>
+    {available ? <button className="btn btn-primary w-full" disabled={busy}>{busy?'正在准备…':trial?'确认并开始体验':inline?'确认资料并付款':'确认资料，前往付款'}</button>
       : <Link href={report?'/membership':'/history'} className="btn btn-secondary w-full">使用已有权益</Link>}
     </fieldset>
   </form>;

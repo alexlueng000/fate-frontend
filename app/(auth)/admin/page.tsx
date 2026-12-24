@@ -74,7 +74,7 @@ const SECTIONS: MenuSection[] = [
         href: '/admin/products',
         icon: BadgeDollarSign,
         title: '商品价格',
-        description: '配置套餐与加购包价格',
+        description: '配置深度解读与专项报告价格',
         tone: 'primary',
       },
     ],
@@ -118,10 +118,17 @@ const SECTIONS: MenuSection[] = [
         tone: 'primary',
       },
       {
+        href: '/admin/config/daily_quota',
+        icon: MessageSquare,
+        title: '每日免费次数',
+        description: '八字对话、六爻首解与追问',
+        tone: 'primary',
+      },
+      {
         href: '/admin/config/readings',
         icon: FileText,
         title: '付费解读提示词',
-        description: '七款服务、知识库检索及版本恢复',
+        description: '解读服务、知识库检索及版本恢复',
         tone: 'primary',
       },
       {

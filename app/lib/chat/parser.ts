@@ -6,6 +6,7 @@ export interface SuggestedQuestions {
 }
 
 export type StoredChatMessage = {
+  pass_id?: number | null;
   id?: number;
   role: string;
   content: string;
@@ -85,7 +86,7 @@ export function parseSuggestedQuestions(content: string): SuggestedQuestions {
 
 export function restoreStoredMessage(message: StoredChatMessage): Msg {
   const role = message.role as 'user' | 'assistant';
-  const meta = message.id ? { messageId: message.id } : undefined;
+  const meta = message.id ? { messageId: message.id, ...(message.pass_id ? { passId: message.pass_id } : {}) } : undefined;
 
   if (role !== 'assistant') {
     return {
