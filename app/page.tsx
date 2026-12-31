@@ -25,7 +25,7 @@ function StructuredData() {
         name: "易凡文化",
         url: SITE_URL,
         description:
-          "融合传统文化与 AI 技术的八字排盘、性格分析与情绪记录平台。",
+          "融合传统文化与 AI 技术的八字排盘、性格分析与六爻文化参考平台。",
       },
       {
         "@type": "WebSite",

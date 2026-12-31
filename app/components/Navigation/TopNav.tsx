@@ -10,9 +10,6 @@ export default function TopNav() {
           <NavLink href="/panel" icon="💬">
             八字对话
           </NavLink>
-          <NavLink href="/xinji" icon="📖">
-            心镜灯
-          </NavLink>
           <NavLink href="/liuyao" icon="🎲">
             六爻玄机
           </NavLink>

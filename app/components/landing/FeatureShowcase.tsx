@@ -3,7 +3,6 @@
 import MotionScene from "@/app/components/landing/MotionScene";
 import FeatureCard from "./FeatureCard";
 import BaziPreview from "./BaziPreview";
-import EmotionChart from "./EmotionChart";
 import HexagramPreview from "./HexagramPreview";
 
 const FEATURES = [
@@ -30,32 +29,6 @@ const FEATURES = [
     ctaLink: "/analysis/start",
     themeColor: "var(--color-feature-bazi)",
     reversed: false,
-  },
-  {
-    id: "feature-xinji",
-    hidden: true,
-    title: "情绪出现时，先把它照亮。",
-    subtitle: "心镜灯 · 看懂你的情绪",
-    painPoints: [
-      "为什么我总是莫名烦躁？",
-      "我的情绪模式是什么？",
-      "如何更好地理解自己的感受？",
-    ],
-    solution: {
-      intro: "每日情绪记录 + AI 对话分析：",
-      points: [
-        "追踪情绪变化趋势",
-        "发现情绪触发模式",
-        "结合传统文化视角的性格观察",
-        "整理可尝试的日常行动",
-      ],
-    },
-    value: "记录不是为了评判自己，而是让你慢慢看见情绪背后的节奏。",
-    visual: <EmotionChart />,
-    ctaText: "开始情绪追踪",
-    ctaLink: "/xinji",
-    themeColor: "var(--color-feature-xinji)",
-    reversed: true,
   },
   {
     id: "feature-liuyao",
@@ -85,8 +58,6 @@ const FEATURES = [
 ];
 
 export default function FeatureShowcase() {
-  const visibleFeatures = FEATURES.filter((f) => !f.hidden);
-
   return (
     <section
       className="px-6 py-20 md:py-28"
@@ -111,7 +82,7 @@ export default function FeatureShowcase() {
           </header>
         </MotionScene>
 
-        {visibleFeatures.map((f) => (
+        {FEATURES.map((f) => (
           <FeatureCard key={f.id} {...f} />
         ))}
       </div>

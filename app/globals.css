@@ -56,7 +56,6 @@
 
   /* === Landing 功能主题色（向后兼容） === */
   --color-feature-bazi: var(--color-primary);
-  --color-feature-xinji: var(--color-mist-deep);
   --color-feature-liuyao: var(--color-gold-dark);
 }
 
