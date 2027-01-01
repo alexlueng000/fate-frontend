@@ -331,3 +331,37 @@ test('Alipay return waits for a matching paid order and report', async ({page})=
   await page.getByRole('button',{name:'重新查单'}).click();
   await expect(page).toHaveURL(/reading\/9001\?report=91$/);
 });
+
+test('payment demo switches methods and resets without creating orders', async ({ page }) => {
+  const writes: string[] = [];
+  await page.goto('/pricing');
+  const order = page.getByRole('button', { name: '确认订单' }).first();
+  await order.click();
+  const dialog = page.getByRole('dialog');
+  const demo = dialog.getByRole('button', { name: /进入支付演示/ });
+  page.on('request', req => {
+    if (req.method() !== 'GET' && req.url().includes('/api/')) writes.push(req.url());
+  });
+  await demo.click();
+  const pay = dialog.getByRole('button', { name: '模拟支付 ¥9.90' });
+  await expect(pay).toBeDisabled();
+  for (const method of ['支付宝', '微信支付']) {
+    await dialog.getByRole('radio', { name: new RegExp(method) }).check();
+    await pay.click();
+    await expect(dialog.getByRole('status')).toContainText('模拟支付成功');
+    await expect(dialog.getByRole('status')).toContainText(method + '演示');
+    await expect(dialog.getByRole('status')).toContainText('实际扣款 ¥0.00');
+    if (method === '支付宝') {
+      await dialog.getByRole('button', { name: '重新演示' }).click();
+      await expect(pay).toBeDisabled();
+    }
+  }
+  await dialog.getByRole('button', { name: '完成' }).click();
+  await order.click();
+  await expect(demo).toBeVisible();
+  await demo.click();
+  await expect(pay).toBeDisabled();
+  await dialog.getByRole('button', { name: '退出演示' }).click();
+  await expect(dialog.getByRole('radio').first()).toBeDisabled();
+  expect(writes).toEqual([]);
+});

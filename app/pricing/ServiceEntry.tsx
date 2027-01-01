@@ -5,6 +5,7 @@ import { useEffect, useState, type FormEvent } from 'react';
 import { ContextDrawer } from '@/app/components/consultation/primitives';
 import { api, authHeaders, getJSON, postJSON } from '@/app/lib/api';
 import { useUser } from '@/app/lib/auth';
+import { PaymentDemo } from './PaymentDemo';
 import { PaymentChoices } from './PaymentChoices';
 import { paymentOptions, paymentHint, readingPrice, type PayChannel, type ReadingOffer } from '@/app/lib/reading-offer';
 import { saveEntry, type Entry } from '@/app/lib/reading-entry';
@@ -68,16 +69,26 @@ export function ServiceEntry({ offer, trial }: { offer: ReadingOffer; trial: boo
   const [open, setOpen] = useState(false);
   const [busy, setBusy] = useState(false);
   const available = trial || paymentOptions(offer).length > 0;
+  const [demo, setDemo] = useState(false);
+  const canDemo = !trial && !offer.channels.length &&
+    (process.env.NODE_ENV === 'development' || process.env.NEXT_PUBLIC_PAYMENT_DEMO === '1');
+  const showingDemo = canDemo && demo;
+  function changeOpen(value: boolean) {
+    if (busy) return;
+    setOpen(value);
+    if (!value) setDemo(false);
+  }
   const report = offer.kind === 'report';
   useEffect(() => {
     if (user && new URLSearchParams(window.location.search).get('service') === offer.code) setOpen(true);
   }, [offer.code, user]);
   const label = trial ? '管理员免费体验' : !available ? '确认订单' : report ? '确认报告资料' : '填写我的问题';
-  return <ContextDrawer open={open} onOpenChange={value => { if (!busy) setOpen(value); }}
+  return <ContextDrawer open={open} onOpenChange={changeOpen}
     title={offer.name || '单问题深度解读'}
-    description={trial ? 'Stage 管理员体验免付款。实际使用 AI 会产生模型费用。' : '确认订单 · 一次付清，不自动续费'}
+    description={showingDemo ? '支付演示 · 不会扣款、生成订单或开通权益' : trial ? 'Stage 管理员体验免付款。实际使用 AI 会产生模型费用。' : '确认订单 · 一次付清，不自动续费'}
     trigger={<button className="btn btn-primary w-full">{label}</button>}>
-    {open && <>
+    {open && showingDemo && <PaymentDemo offer={offer} onFinish={() => changeOpen(false)} onExit={() => setDemo(false)}/>}
+    {open && !showingDemo && <>
       {!trial && <div className="text-sm leading-7">
         <p>{report ? 'AI 专项报告 × 1 · 支付后在我的权益生成和回看，不含追问。'
           : '单问题深度解读 × 1 · 支付后 '+offer.duration_hours+' 小时内有效，含首问和 '+(offer.reply_limit-1)+' 次追问。'}</p>
@@ -88,7 +99,9 @@ export function ServiceEntry({ offer, trial }: { offer: ReadingOffer; trial: boo
       </div>}
       {!available ? <div className="space-y-3">
           <button className="btn btn-primary w-full yf-pay-disabled" disabled>支付 {readingPrice(offer)}</button>
-          <Link href={report?'/membership':'/history'} className="btn btn-secondary w-full">使用已有权益</Link></div>
+          <Link href={report?'/membership':'/history'} className="btn btn-secondary w-full">使用已有权益</Link>
+          {canDemo && <button type="button" className="w-full min-h-11 text-sm underline" onClick={() => setDemo(true)}>进入支付演示（不扣款）</button>}
+        </div>
         : !user ? <Link className="btn btn-primary" href={'/login?redirect='+encodeURIComponent('/pricing?service='+offer.code)}>登录后继续</Link>
         : <EntryForm key={String(user.id)+trial} owner={user.id} offer={offer} trial={trial} available={available} busy={busy} setBusy={setBusy} />}
     </>}
