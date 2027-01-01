@@ -7,12 +7,10 @@ import { useEffect, useState } from 'react';
 import { BookOpen, MessagesSquare } from 'lucide-react';
 import { Tiers, FAQ } from '../components/yifan/Public';
 import { questions } from '../components/yifan/questions';
-import { api, authHeaders, postJSON } from '@/app/lib/api';
 import { trackEvent } from '@/app/lib/analytics/track';
 import {
   RETIRED_QUICK,
   type ReadingOffer,
-  paymentHint,
   paymentRoute,
   readingPrice,
   useReadingOffer,
@@ -199,12 +197,7 @@ function OfferCard({
 }) {
   const report = offer.kind === 'report';
   const Icon = report ? BookOpen : MessagesSquare;
-  const [interest, setInterest] = useState<
-    'idle' | 'sending' | 'saved' | 'error'
-  >('idle');
-  const route = offer && paymentRoute(offer);
-  const open = route === 'native' || route === 'jsapi';
-
+  const route = paymentRoute(offer);
   useEffect(() => {
     if (offer)
       trackEvent('reading_offer_view', {
@@ -212,30 +205,6 @@ function OfferCard({
         payload: { code: offer.code, route },
       });
   }, [offer, route]);
-
-  async function recordInterest() {
-    if (!offer || interest === 'sending' || interest === 'saved') return;
-    setInterest('sending');
-    try {
-      await postJSON(
-        api('/events/track'),
-        {
-          event_name: 'reading_offer_interest',
-          event_source: 'web',
-          page_path: '/pricing',
-          payload: {
-            product_code: offer.code,
-            price_cents: offer.price_cents,
-            route,
-          },
-        },
-        { headers: authHeaders() },
-      );
-      setInterest('saved');
-    } catch {
-      setInterest('error');
-    }
-  }
 
   return (
     <section className="yf-product">
@@ -246,10 +215,7 @@ function OfferCard({
         </h2>
         <p className="ml-auto text-xl">
           {readingPrice(offer)}{' '}
-          <span className="text-sm">
-            {route === 'closed' ? '拟定价 · ' : ''}
-            {report ? '每份' : '每个问题'}
-          </span>
+          <span className="text-sm">{report ? '每份' : '每个问题'}</span>
         </p>
       </div>
       <p className="leading-7">
@@ -287,32 +253,7 @@ function OfferCard({
         </details>
       )}
       <div className="mt-auto pt-4">
-        {!trials && (
-          <p className="mb-3 text-sm leading-6 text-[var(--color-primary)]">
-            {paymentHint(offer)}
-          </p>
-        )}
         <ServiceEntry offer={offer} trial={!!trials} />
-        {!trials && !open && (
-          <div className="mt-3">
-            <button
-              className="btn btn-secondary w-full"
-              disabled={interest === 'sending' || interest === 'saved'}
-              onClick={recordInterest}
-            >
-              {interest === 'saved'
-                ? '已记录意向'
-                : interest === 'sending'
-                  ? '正在提交…'
-                  : '我对这项服务感兴趣'}
-            </button>
-            <p role="status" className="mt-2 text-center text-xs leading-5">
-              {interest === 'error'
-                ? '提交失败，请稍后重试。'
-                : '仅作需求调研，不下单、不扣费。'}
-            </p>
-          </div>
-        )}
       </div>
     </section>
   );

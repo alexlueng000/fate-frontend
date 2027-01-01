@@ -5,7 +5,8 @@ import { useEffect, useState, type FormEvent } from 'react';
 import { ContextDrawer } from '@/app/components/consultation/primitives';
 import { api, authHeaders, getJSON, postJSON } from '@/app/lib/api';
 import { useUser } from '@/app/lib/auth';
-import { paymentRoute, readingPrice, type ReadingOffer } from '@/app/lib/reading-offer';
+import { PaymentChoices } from './PaymentChoices';
+import { paymentOptions, paymentHint, readingPrice, type PayChannel, type ReadingOffer } from '@/app/lib/reading-offer';
 import { saveEntry, type Entry } from '@/app/lib/reading-entry';
 
 type RecordOption = { id: number; title: string; bazi: boolean; dayun: boolean };
@@ -66,21 +67,31 @@ export function ServiceEntry({ offer, trial }: { offer: ReadingOffer; trial: boo
   const { user } = useUser();
   const [open, setOpen] = useState(false);
   const [busy, setBusy] = useState(false);
-  const route = paymentRoute(offer);
-  const available = trial || route === 'native' || route === 'jsapi';
+  const available = trial || paymentOptions(offer).length > 0;
   const report = offer.kind === 'report';
   useEffect(() => {
     if (user && new URLSearchParams(window.location.search).get('service') === offer.code) setOpen(true);
   }, [offer.code, user]);
-  const label = trial ? '管理员免费体验' : !available ? '预览使用流程' : report ? '确认报告资料' : '填写我的问题';
+  const label = trial ? '管理员免费体验' : !available ? '确认订单' : report ? '确认报告资料' : '填写我的问题';
   return <ContextDrawer open={open} onOpenChange={value => { if (!busy) setOpen(value); }}
     title={offer.name || '单问题深度解读'}
-    description={!available ? '仅预览，不提交填写的资料。已有权益请从原记录或我的权益进入。'
-      : trial ? 'Stage 管理员体验免付款。实际使用 AI 会产生模型费用。' : readingPrice(offer)+' · 核对资料后再确认付款。'}
+    description={trial ? 'Stage 管理员体验免付款。实际使用 AI 会产生模型费用。' : '确认订单 · 一次付清，不自动续费'}
     trigger={<button className="btn btn-primary w-full">{label}</button>}>
-    {open && (available && !user
-      ? <Link className="btn btn-primary" href={'/login?redirect='+encodeURIComponent('/pricing?service='+offer.code)}>登录后继续</Link>
-      : <EntryForm key={String(user?.id)+trial} owner={user?.id} offer={offer} trial={trial} available={available} busy={busy} setBusy={setBusy} />)}
+    {open && <>
+      {!trial && <div className="text-sm leading-7">
+        <p>{report ? 'AI 专项报告 × 1 · 支付后在我的权益生成和回看，不含追问。'
+          : '单问题深度解读 × 1 · 支付后 '+offer.duration_hours+' 小时内有效，含首问和 '+(offer.reply_limit-1)+' 次追问。'}</p>
+        <div className="yf-total"><span>应付金额</span><strong>{readingPrice(offer)}</strong></div>
+        {!available && <PaymentChoices offer={offer}/>}
+        <p>{paymentHint(offer)}</p>
+        <p className="my-3"><Link className="underline" href="/terms">服务条款</Link>　<Link className="underline" href="/contact">联系客服</Link></p>
+      </div>}
+      {!available ? <div className="space-y-3">
+          <button className="btn btn-primary w-full yf-pay-disabled" disabled>支付 {readingPrice(offer)}</button>
+          <Link href={report?'/membership':'/history'} className="btn btn-secondary w-full">使用已有权益</Link></div>
+        : !user ? <Link className="btn btn-primary" href={'/login?redirect='+encodeURIComponent('/pricing?service='+offer.code)}>登录后继续</Link>
+        : <EntryForm key={String(user.id)+trial} owner={user.id} offer={offer} trial={trial} available={available} busy={busy} setBusy={setBusy} />}
+    </>}
   </ContextDrawer>;
 }
 
@@ -89,6 +100,7 @@ export function EntryForm({ owner, offer, trial, available, busy, setBusy, inlin
   owner?: number; offer: ReadingOffer; trial: boolean; available: boolean; busy: boolean; setBusy: (v: boolean) => void;
 }) {
   const [options, setOptions] = useState<Options>();
+  const [channel, setChannel] = useState<PayChannel | undefined>(()=>paymentOptions(offer)[0]);
   const [method, setMethod] = useState('bazi');
   const [primaryId, setPrimaryId] = useState(inline?.cid || 0);
   const [questionText, setQuestionText] = useState(inline?.cached?.question ?? inline?.draft ?? '');
@@ -125,12 +137,12 @@ export function EntryForm({ owner, offer, trial, available, busy, setBusy, inlin
     setBusy(true); setError('');
     try {
       const result = await postJSON<Prepared>(api('/consultations/entry/prepare'), {
-        code: offer.code, price_cents: offer.price_cents, trial, channel: trial ? null : paymentRoute(offer),
+        code: offer.code, price_cents: offer.price_cents, trial, channel: trial ? null : channel,
         source, question, background, focus, partner: pair ? chart(data,'partner',null) : null, consent: data.has('consent'),
       }, {headers:authHeaders()});
       const id = result.conversation_id;
       if (inline && (id !== inline.cid || !result.entry_id)) throw new Error('无法确认原问题，请刷新记录。');
-      const entry = { entryId: result.entry_id, question: trial && background ? question + '\n背景：' + background : question,
+      const entry = { channel, entryId: result.entry_id, question: trial && background ? question + '\n背景：' + background : question,
         background, focus, partner: result.partner_id, code: offer.code };
       saveEntry(owner, id, entry);
       if (inline) { await inline.prepared(entry); setBusy(false); return; }
@@ -167,6 +179,7 @@ export function EntryForm({ owner, offer, trial, available, busy, setBusy, inlin
       <ChartFields key={primaryId} prefix="partner" profile={null} records={records.filter(r => r.id !== primaryId)} />
       <label className="block"><input type="checkbox" name="consent" required /> 已获得对方授权，同意保存命盘并用于 AI 合盘。</label>
     </>}
+    {available && !trial && <PaymentChoices offer={offer} selected={channel} onSelect={setChannel}/>}
     {available && <p>确认后将保存解读记录，个人档案保持不变。{report ? '进入报告页后点击生成。' : '问题可在发送前修改。'}</p>}
     {error && <p role="alert">{error}</p>}
     {available ? <button className="btn btn-primary w-full" disabled={busy}>{busy?'正在准备…':trial?'确认并开始体验':inline?'确认资料并付款':'确认资料，前往付款'}</button>

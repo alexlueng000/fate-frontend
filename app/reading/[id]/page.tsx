@@ -7,7 +7,10 @@ import { useParams } from 'next/navigation';
 import { ArrowLeft, History } from 'lucide-react';
 import Link from 'next/link';
 import { ReportArchive } from "@/app/components/ReportArchive";
-import { RETIRED_QUICK, type ReadingOffer, paymentHint, paymentRoute, readingPrice, useReadingOffer } from '@/app/lib/reading-offer';
+import AlipayReturn from '@/app/components/AlipayReturn';
+import {isAlipay, payWithAlipay} from '@/app/lib/alipay';
+import {PaymentChoices} from '@/app/pricing/PaymentChoices';
+import { RETIRED_QUICK, type PayChannel, type ReadingOffer, paymentHint, paymentOptions, readingPrice, useReadingOffer } from '@/app/lib/reading-offer';
 import { trackEvent } from '@/app/lib/analytics/track';
 import PaymentErrorDialog from '@/app/components/PaymentErrorDialog';
 import { api, authHeaders, getJSON, postJSON, type Order } from '@/app/lib/api';
@@ -45,6 +48,7 @@ export default function ReadingPage() {
   const [passes, setPasses] = useState<Pass[]>([]);
   const [trialOrder, setTrialOrder] = useState(0);
   const [selected, setSelected] = useState<number | null>(null);
+  const [methods, setMethods] = useState<Record<string, PayChannel>>({});
   const catalog = useReadingOffer();
   const offers = catalog?.offers ?? (catalog ? [catalog] : []);
   const [loadedIdentity, setLoadedIdentity] = useState('');
@@ -149,12 +153,21 @@ export default function ReadingPage() {
     catch (reason) { setError(reason instanceof Error ? reason.message : '权益关联失败'); }
     finally { setBusy(false); }
   }
-  async function buy(offer: ReadingOffer, entryId?: string) {
-    const route = paymentRoute(offer);
-    if (busy || checkout || !offer || (route !== 'native' && route !== 'jsapi') || loadedIdentity !== identity) return;
+  function selectedPayment(offer: ReadingOffer) {
+    const options = paymentOptions(offer);
+    const choice = methods[offer.code] || (cached?.code === offer.code ? cached.channel : undefined);
+    return choice && options.includes(choice) ? choice : options[0];
+  }
+  async function buy(offer: ReadingOffer, entryId?: string, route = selectedPayment(offer)) {
+    if (busy || checkout || !offer || !paymentOptions(offer).includes(route) || loadedIdentity !== identity) return;
     setBusy(true); setError('');
     trackEvent('reading_checkout_click', { pagePath: '/reading', payload: { code: offer.code, route } });
     try {
+      if (isAlipay(route)) {
+        if (!entryId) throw new Error('请重新确认订单资料。');
+        await payWithAlipay(route, offer.code, id, offer.price_cents, entryId);
+        return;
+      }
       const response = await startWeChatCheckout(offer.code, id, offer.price_cents, entryId);
       if (response && identityRef.current === identity) setCheckout(response);
     } catch (reason) {
@@ -181,7 +194,8 @@ export default function ReadingPage() {
       <h1>{reportOrder?'专项报告':'深度解读'}</h1>
       <Link href="/history" aria-label="返回解读记录">记录<History size={16} /></Link>
     </div>
-        {title && messages[0]?.content.trim() !== title.trim() && (
+    {!authLoading && <AlipayReturn cid={id} />}
+    {title && messages[0]?.content.trim() !== title.trim() && (
       <p className="yf-reading-question">{title}</p>
     )}
     {reportOrder > 0 && <p className="mb-4 text-sm leading-7 text-[var(--color-text-secondary)]">在下方生成或查看报告，也可以稍后从「我的权益」回看。</p>}
@@ -207,7 +221,7 @@ export default function ReadingPage() {
           {offers.filter(item => !requested || item.code === requested).map(offer => {
             const report = offer.kind === 'report';
             if (report ? kind === 'liuyao' : passes.some(pass => pass.available)) return null;
-            const route = paymentRoute(offer);
+            const route = selectedPayment(offer);
             const entry = cached?.code === offer.code ? cached : undefined;
             return <section key={offer.code} className="mt-6 space-y-3 border-t border-[var(--color-border)] pt-5">
             <h3 className="font-serif text-lg">{offer.name || '单问题深度解读'}</h3>
@@ -215,13 +229,15 @@ export default function ReadingPage() {
             {entry?.focus && <p className="whitespace-pre-wrap text-sm">关注点 · {entry.focus}</p>}
             {report ? <p className="text-sm leading-7">{offer.description} 按当前命盘生成一份 AI 报告，在我的权益中生成和回看，不含追问。每条记录限购一份同款报告。报告独立保存，删除对话后仍可回看。</p> :
               <p className="text-sm leading-7">仅用于「{entry?.question || title}」，绑定后不能换到其他问题。支付成功起 {offer.duration_hours} 小时内，含首次回复和 {offer.reply_limit - 1} 次追问。失败不计次，未删除的记录到期可回看。</p>}
-              <p className="text-sm">{route === 'closed' && '拟定价 '}<strong className="text-xl">{readingPrice(offer)}</strong> · 一次付清，不自动续费</p>
+              <p className="text-sm"><strong className="text-xl">{readingPrice(offer)}</strong> · 一次付清，不自动续费</p>
               <p className="text-sm leading-6">{paymentHint(offer)}</p>
               {turn.blocked && <p role="alert">请先关闭面板并确认上一次回复的保存状态。</p>}
-              {route === 'native' || route === 'jsapi'
-                ? offer.entry_required && !entry?.entryId
+              {route && entry?.entryId && <PaymentChoices offer={offer} selected={route}
+                onSelect={channel=>setMethods(old=>({...old,[offer.code]:channel}))}/>}
+              {route
+                ? (offer.entry_required || isAlipay(route)) && !entry?.entryId
                   ? <EntryForm owner={user?.id} offer={offer} trial={false} available={!turn.busy && !turn.blocked && loadedIdentity === identity} busy={busy} setBusy={setBusy}
-                      inline={{cid:id, draft:input, recent:[...messages].reverse().find(m => m.role === 'user' && !m.meta?.passId)?.content || '', prepared:val => buy(offer,val.entryId)}} />
+                      inline={{cid:id, draft:input, recent:[...messages].reverse().find(m => m.role === 'user' && !m.meta?.passId)?.content || '', prepared:val => buy(offer,val.entryId,val.channel)}} />
                   : <UiButton variant="plain" disabled={busy || turn.busy || turn.blocked || loadedIdentity !== identity} className="consult-primary mt-4" onClick={() => void buy(offer,entry?.entryId)}>{busy ? '正在处理…' : report ? '确认使用当前命盘并付款' : '确认用于当前问题并付款'}</UiButton>
                 : <Link className="inline-block underline" href="/pricing">查看样例与服务说明</Link>}
           </section>;

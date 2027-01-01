@@ -7,7 +7,8 @@ import { api, authHeaders, getJSON, getOrder, type Order } from '@/app/lib/api';
 import { usePaidReadingTurn } from '@/app/lib/chat/usePaidReadingTurn';
 import { type Msg } from '@/app/lib/chat/types';
 import { readEntry, type Entry } from '@/app/lib/reading-entry';
-import { paymentHint, paymentRoute, readingPrice, useReadingOffer, type ReadingOffer } from '@/app/lib/reading-offer';
+import { isAlipay, payWithAlipay } from '@/app/lib/alipay';
+import { paymentHint, paymentOptions, readingPrice, useReadingOffer, type ReadingOffer } from '@/app/lib/reading-offer';
 import { startWeChatCheckout, useWeChatPaymentReturn, type WeChatCheckout } from '@/app/lib/wechat-payment';
 import { trackEvent } from '@/app/lib/analytics/track';
 import { EntryForm } from '@/app/pricing/ServiceEntry';
@@ -162,13 +163,16 @@ function Workspace({ owner, cid, liuyao, messages, setMessages, blocked, childre
   const pending = data?.pending?.find(item => item.order_id === waiting);
   async function resume(item: PendingOrder) {
     const original = catalog?.offers?.find(o => o.code === item.code);
-    if (!original || original.price_cents !== item.price_cents || 'WECHAT_' + paymentRoute(original).toUpperCase() !== item.channel) {
+    const channel = original && paymentOptions(original).find(c =>
+      (isAlipay(c) ? c.toUpperCase() : 'WECHAT_' + c.toUpperCase()) === item.channel);
+    if (!original || original.price_cents !== item.price_cents || !channel) {
       fail('原支付渠道或价格已变化，请先核对原订单，勿重复付款。'); return;
     }
     setBusy(true);
     try {
       const order = await getOrder(item.order_id);
       if (order.status !== 'CREATED') { await check(item.order_id, order); return; }
+      if (isAlipay(channel)) return await payWithAlipay(channel, item.code, cid, item.price_cents, item.entry_id);
       const result = await startWeChatCheckout(item.code, cid, item.price_cents, item.entry_id);
       if (result && result.order.id === item.order_id) receive(result);
     } catch { fail('无法恢复原单，请刷新查单，勿重复付款。'); }
@@ -178,6 +182,9 @@ function Workspace({ owner, cid, liuyao, messages, setMessages, blocked, childre
   async function prepared(entry: Entry) {
     if (!offer || !entry.entryId || waiting || blocked) return;
     local(key + ':ordinary', draft);
+    if (entry.channel && isAlipay(entry.channel)) {
+      return payWithAlipay(entry.channel, offer.code, cid, offer.price_cents, entry.entryId);
+    }
     const response = await startWeChatCheckout(offer.code, cid, offer.price_cents, entry.entryId);
     if (response) receive(response);
   }
@@ -230,7 +237,7 @@ function Workspace({ owner, cid, liuyao, messages, setMessages, blocked, childre
           <button type="button" className="underline" onClick={() => void check(waiting)}>刷新查单</button>
           {checkout?.order.status === 'CREATED' && <button type="button" className="ml-4 underline" onClick={() => showDialog(true)}>查看原单</button>}
         </div> : unavailable || !data ? <button type="button" className="underline" onClick={() => void update()}>刷新原记录与权益</button> :
-        <EntryForm key={offer.code} owner={owner} offer={offer} available={!waiting && ['native','jsapi'].includes(paymentRoute(offer))} busy={busy} setBusy={setBusy} trial={false}
+        <EntryForm key={offer.code} owner={owner} offer={offer} available={!waiting && paymentOptions(offer).length > 0} busy={busy} setBusy={setBusy} trial={false}
           inline={{cid, draft, recent:latest, cached:cached?.code === offer.code ? cached : undefined, prepared}}/>}
       </>}
       {screen === 'archive' && <ReportArchive conversationId={cid} revision={report} focusOrder={report}/>}

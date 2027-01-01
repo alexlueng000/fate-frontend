@@ -1925,3 +1925,63 @@ body
   box-shadow: none;
   font-weight: 500;
 }
+.yf-product .btn.btn-primary {
+  width: auto;
+  min-width: 200px;
+  border-radius: 4px;
+  box-shadow: none;
+}
+.yf-pay {
+  min-width: 0;
+  margin: 18px 0;
+}
+.yf-pay legend {
+  margin-bottom: 8px;
+  font-size: 15px;
+  font-weight: 500;
+}
+.yf-pay label {
+  min-height: 50px;
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  padding: 10px 14px;
+  border: 1px solid #dfdbcf;
+  border-radius: 4px;
+  margin: 6px 0;
+  cursor: pointer;
+}
+.yf-pay label:has(:checked) {
+  background: #f8eee6;
+  border-color: #a43b27;
+}
+.yf-pay label:has(:disabled) {
+  cursor: default;
+  color: #706c65;
+}
+.yf-pay input {
+  accent-color: #a43b27;
+}
+.yf-pay small {
+  margin-left: auto;
+  font-size: 13px;
+  color: #706c65;
+}
+.yf-total {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  border-block: 1px solid #dfdbcf;
+  padding: 16px 0;
+  margin: 16px 0;
+}
+.yf-total strong {
+  color: #a43b27;
+  font-size: 24px;
+}
+@media (max-width: 600px) {
+  .yf-product .btn.btn-primary {
+    width: 100%;
+  }
+}
+.btn.yf-pay-disabled:disabled {opacity: .55; cursor: not-allowed; box-shadow: none;}

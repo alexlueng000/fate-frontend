@@ -1,19 +1,21 @@
 import { test, expect } from '@playwright/test';
 
-test('closed sales support feedback without an order and preserve existing balances', async ({ page }, info) => {
+test('unconfigured payment methods show the live total without an order and preserve existing balances', async ({ page }, info) => {
   const payments: string[] = [];
   page.on('request', req => {
     if (req.method() === 'POST' && /\/api\/(payments|orders)/.test(req.url())) payments.push(req.url());
   });
   await page.goto('/pricing');
-  await expect(page.getByText(/暂未开放购买/).first()).toBeVisible();
+  await expect(page.getByRole('button',{name:'确认订单'})).toHaveCount(6);
   await expect(page.getByRole('link', { name: '开始免费分析' })).toHaveAttribute('href', '/analysis/start');
   await page.getByText(/查看示例/).click();
-  const event = page.waitForRequest(r => r.url().endsWith('/events/track') && r.postDataJSON().event_name === 'reading_offer_interest');
-  await expect(page.getByRole('button', { name: '我对这项服务感兴趣' })).toHaveCount(6);
-  await page.locator('section').filter({ hasText: '单问题深度解读' }).getByRole('button',{name:'我对这项服务感兴趣'}).click();
-  expect((await event).postDataJSON().payload.price_cents).toBe(990);
-  await expect(page.getByRole('button', { name: '已记录意向' })).toBeDisabled();
+  await page.getByRole('button',{name:'确认订单'}).first().click();
+  const dialog = page.getByRole('dialog');
+  await expect(dialog.getByRole('button',{name:'支付 ¥9.90'})).toBeDisabled();
+  await expect(dialog.getByRole('radio')).toHaveCount(2);
+  await expect(dialog.getByRole('radio').first()).toBeDisabled();
+  await expect(dialog.getByRole('radio').last()).toBeDisabled();
+  await expect(dialog.locator('textarea')).toHaveCount(0);
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
   await page.screenshot({ path: '/tmp/sales-' + info.project.name + '.png', fullPage: true });
   await page.goto('/membership');
@@ -182,8 +184,8 @@ test('both homepages lead to samples and existing benefits without an order', as
   await expect(nav.getByText('专项报告与我的权益')).toHaveAttribute('href', '/membership');
   await nav.getByText('查看问答与报告样例').click();
   await expect(examples).toHaveCount(6);
-  await page.getByRole('button',{name:'预览使用流程'}).first().click();
-  await page.getByLabel('你的问题').fill('仅在本机预览');
+  await page.getByRole('button',{name:'确认订单'}).first().click();
+  await expect(page.getByText('应付金额')).toBeVisible();
   await expect(page.getByRole('dialog').getByText('使用已有权益')).toBeVisible();
   await expect(page.getByText('确认资料，前往付款')).toHaveCount(0);
   expect(writes).toEqual([]);
@@ -279,4 +281,53 @@ test('prepared pair opens the report with the authorized partner, changing partn
   await page.getByLabel('第二份八字记录').selectOption('9003');
   await expect(page.getByText('生成报告',{exact:true})).toBeDisabled();
   await expect(page.locator('textarea')).toHaveCount(0);
+});
+
+test('Alipay uses the confirmed product, device and price without sending data to a live gateway', async ({page,isMobile})=>{
+  const channel = isMobile ? 'alipay_h5' : 'alipay_pc';
+  const code = 'READING_24H_V1';
+  const entry = 'a'.repeat(32);
+  await page.addInitScript(mobile=>Object.defineProperty(navigator,'userAgent',{value:mobile?'iPhone Mobile Safari':'desktop'}),isMobile);
+  await page.route('**/api/consultations/admin/trials',r=>r.fulfill({status:403,json:{}}));
+  await page.route('**/api/consultations/offer',r=>r.fulfill({json:{
+    enabled:true,channels:['native','alipay_pc','alipay_h5'],entry_required:true,code,name:'单问题深度解读',price_cents:990,duration_hours:24,reply_limit:6,
+  }}));
+  await page.route('**/api/consultations/entry/prepare',r=>{
+    expect(r.request().postDataJSON()).toMatchObject({channel,code,price_cents:990,trial:false});
+    return r.fulfill({json:{conversation_id:9001,entry_id:entry}});
+  });
+  await page.route('**/api/consultations/9001/request', r => r.fulfill({json:{status:'IDLE',conversation_id:9001}}));
+  await page.route('**/api/consultations/9001', r => r.fulfill({json:{passes:[]}}));
+  await page.route('**/api/conversations/9001', r => r.fulfill({json:{id:9001,title:'转岗',type:'bazi',messages:[]}}));
+  await page.route('**/api/payments/alipay/'+channel,r=>{
+    expect(r.request().postDataJSON()).toEqual({product_code:code,conversation_id:9001,entry_id:entry,expected_price_cents:990});
+    return r.fulfill({json:{order_id:12,fields:{charset:'utf-8',sign:'test-only',biz_content:'{}'}}});
+  });
+  await page.route('https://openapi.alipay.com/**',r=>r.fulfill({body:'intercepted',contentType:'text/plain'}));
+  await page.goto('/pricing');
+  await page.getByRole('button',{name:'填写我的问题'}).click();
+  await page.getByLabel('你的问题').fill('如何转岗？');
+  await page.getByRole('radio',{name:/支付宝/}).check();
+  await page.getByText('确认资料，前往付款').click();
+  await expect(page.getByRole('radio',{name:/支付宝/})).toBeChecked();
+  const gateway = page.waitForRequest(r=>r.url().startsWith('https://openapi.alipay.com/'));
+  await page.getByText('确认用于当前问题并付款').click();
+  const request=await gateway;
+  expect(request.method()).toBe('POST');
+  expect(request.postData()).toContain('sign=test-only');
+  expect(request.postData()).not.toContain('question');
+});
+
+test('Alipay return waits for a matching paid order and report', async ({page})=>{
+  let paid = false;
+  await page.route('**/api/orders/91',r=>r.fulfill({json:{id:91,status:paid?'PAID':'CREATED'}}));
+  await page.route('**/api/consultations/9001',r=>r.fulfill({json:{passes:[],reports:paid?[{order_id:91,conversation_id:9001}]:[]}}));
+  await page.route('**/api/consultations/9001/request',r=>r.fulfill({json:{status:'IDLE',conversation_id:9001}}));
+  await page.route('**/api/conversations/9001',r=>r.fulfill({json:{id:9001,title:'事业',type:'bazi',messages:[]}}));
+  await page.goto('/reading/9001?ali_order=91&trade_status=TRADE_SUCCESS');
+  await expect(page.getByText(/正在核对支付宝订单/)).toBeVisible();
+  await expect(page).toHaveURL(/ali_order=91/);
+  paid=true;
+  await page.getByRole('button',{name:'重新查单'}).click();
+  await expect(page).toHaveURL(/reading\/9001\?report=91$/);
 });

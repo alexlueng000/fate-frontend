@@ -5,6 +5,7 @@ import { api, getJSON } from './api';
 
 export const RETIRED_QUICK = 'READING_QUICK_V1';
 
+export type PayChannel = 'native' | 'jsapi' | 'alipay_pc' | 'alipay_h5';
 export type ReadingOffer = {
   offers?: ReadingOffer[];
   kind?: 'consultation' | 'report';
@@ -18,7 +19,7 @@ export type ReadingOffer = {
   price_cents: number;
   duration_hours: number;
   reply_limit: number;
-  channels: ('native' | 'jsapi')[];
+  channels: PayChannel[];
 };
 
 export function useReadingOffer() {
@@ -37,19 +38,29 @@ export function useReadingOffer() {
   return offer;
 }
 
-export function paymentRoute(offer: ReadingOffer) {
+export function paymentOptions(offer: ReadingOffer): PayChannel[] {
+  if (offer.code === RETIRED_QUICK || !offer.enabled || typeof navigator === 'undefined') return [];
+  const mobile = /Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent) ||
+    (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+  const supported: PayChannel[] = /MicroMessenger/i.test(navigator.userAgent)
+    ? ['jsapi'] : mobile ? ['alipay_h5'] : ['native', 'alipay_pc'];
+  return supported.filter(channel => offer.channels.includes(channel));
+}
+
+export function paymentRoute(offer: ReadingOffer): PayChannel | 'closed' | 'unsupported' {
   if (offer.code === RETIRED_QUICK || !offer.enabled || !offer.channels.length) return 'closed';
-  if (/MicroMessenger/i.test(navigator.userAgent)) return offer.channels.includes('jsapi') ? 'jsapi' : 'unsupported';
-  if (/Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1)) return 'unsupported';
-  return offer.channels.includes('native') ? 'native' : 'unsupported';
+  return paymentOptions(offer)[0] ?? 'unsupported';
 }
 
 export function paymentHint(offer: ReadingOffer) {
+  if (paymentOptions(offer).length > 1) return '可使用微信扫码或支付宝付款。';
   switch (paymentRoute(offer)) {
-    case 'closed': return '暂未开放购买，已有权益可继续使用。';
+    case 'closed': return '当前没有可用的支付渠道，尚未下单或扣款。';
     case 'native': return '使用手机微信扫描电脑上的二维码付款。';
     case 'jsapi': return '在当前微信窗口确认付款。';
-    case 'unsupported': return offer.channels.includes('jsapi')
+    case 'alipay_h5':
+    case 'alipay_pc': return '确认后将前往支付宝收银台。';
+    case 'unsupported': return offer.channels.includes('alipay_h5') && /MicroMessenger/i.test(navigator.userAgent) ? '请在手机系统浏览器中打开本页使用支付宝。' : offer.channels.includes('jsapi')
       ? '当前浏览器不支持付款。请在微信中打开网站，登录同一账号后从解读记录继续。'
       : '暂不支持在此设备付款。可在电脑浏览器登录同一账号，从解读记录继续。';
   }
