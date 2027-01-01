@@ -14,6 +14,20 @@ async function handle(request: NextRequest, context: { params: Promise<{ path?: 
   if (!LOCAL_PREVIEW) return NextResponse.json({ detail: 'Not found' }, { status: 404 });
   const path = '/' + ((await context.params).path ?? []).join('/');
   const method = request.method;
+  // Fixed, non-persistent local preview. No birth data or question is stored on the server.
+  if (method === 'POST' && path === '/guest/analysis/start') {
+    return json({ public_id: 'local-example', status: 'succeeded' });
+  }
+  if (method === 'GET' && path === '/guest/analysis/local-example') {
+    return json({ ...previewUser.profile_brief, public_id: 'local-example', calendar_type: 'solar',
+      status: 'succeeded', bazi_result: { mingpan: previewChart },
+      analysis_result: { overview: '本地示例命盘，未使用填写的出生信息。', personality: '这是一段固定示例，仅供检查排版和追问流程。',
+        answer: '这是本地演示回复，未调用 AI。可以先把面前的选择写下来，列出已知条件和仍需确认的信息。' } });
+  }
+  if (method === 'POST' && path === '/guest/analysis/local-example/bind') return json({ ok: true, demo: true });
+  if (method === 'POST' && path === '/chat/init/reading') return json({ conversation_id: 'bazi_conv_99001' });
+  if (method === 'GET' && path === '/conversations/99001') return json({ id: 99001, type: 'bazi', profile: previewProfile, messages: [] });
+  if (method === 'GET' && path === '/chat/conversations/bazi_conv_99001/request') return json({ conversation_id: 'bazi_conv_99001', state: 'idle' });
   // Fixed archived first report for the isolated UI preview. This is not a
   // generated/saved result and the production guard above is mandatory.
   const previewOpening = { state: 'succeeded', conversation_id: 'bazi_conv_9000', message_id: 2,
@@ -59,6 +73,7 @@ async function handle(request: NextRequest, context: { params: Promise<{ path?: 
     if (path === '/orders/my') return json([]);
     if (path === '/me') return json(previewUser);
     if (path === '/profile/me') return json(previewProfile);
+    if (path === '/config/liuyao_quick_buttons') return json([]);
     if (path === '/config/quick_buttons') return json(QUICK_BUTTONS);
     if (path === '/config/bazi_intro') return json({ content: '已载入演示命盘。你想先了解自己，还是讨论最近的一件具体事情？发送后将看到固定演示回复。' });
     if (path === '/bazi/today_reminder') return json({ lunar_display: '本地示例', theme: '先整理，再行动', title: '给重要的事情留一点空间', suitable_actions: ['梳理计划', '补充资料', '耐心沟通'], caution_actions: ['冲动承诺', '一次定死'], reminder: '先理清条件，再做选择。', closing_sentence: '把今天最重要的一件事写下来，从小处开始。', basis: '固定演示文案，未运行每日计算' });
@@ -107,6 +122,7 @@ async function handle(request: NextRequest, context: { params: Promise<{ path?: 
     if (path === '/bazi/calc_paipan') return json({ mingpan: previewChart, demo: true, time_correction_note: '固定演示命盘，未根据输入重新计算' });
     if (path === '/chat/init') return json({ conversation_id: 'local-preview-chat' });
     if (['/chat', '/chat/start', '/chat/simplify', '/chat/regenerate'].includes(path)) {
+      const previewId = (await request.json().catch(() => null))?.conversation_id === 'bazi_conv_99001' ? 'bazi_conv_99001' : 'local-preview-chat';
       if (!request.headers.get('accept')?.includes('text/event-stream')) return json({ conversation_id: 'local-preview-chat', reply: previewReply });
       const encoder = new TextEncoder();
       const chunks = previewReply.match(/[\s\S]{1,18}/g) ?? [];
@@ -115,7 +131,7 @@ async function handle(request: NextRequest, context: { params: Promise<{ path?: 
         async pull(controller) {
           if (request.signal.aborted) { controller.close(); return; }
           if (position === -1) {
-            controller.enqueue(encoder.encode('event: meta\ndata: {"conversation_id":"local-preview-chat","demo":true}\n\n'));
+            controller.enqueue(encoder.encode('event: meta\ndata: {"conversation_id":"' + previewId + '","demo":true}\n\n'));
             position = 0;
           } else if (position < chunks.length) {
             await new Promise(resolve => setTimeout(resolve, 45));

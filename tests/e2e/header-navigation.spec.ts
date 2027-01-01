@@ -1,18 +1,17 @@
 import { test, expect } from '@playwright/test';
 
-test('navigation menu follows the viewport', async ({ page }, info) => {
+test('public and account navigation follow the viewport', async ({ page }, info) => {
   await page.goto('/faq');
-  const menu = page.getByRole('button', { name: '导航菜单', exact: true });
+  const pages = page.locator('.sitebar > nav');
   if (info.project.name === 'desktop') {
-    await expect(menu).toBeHidden();
-    return;
+    await expect(pages.getByRole('link', { name: '官网首页' })).toBeVisible();
+    await expect(pages.getByRole('link', { name: '服务与价格' })).toBeVisible();
+  } else {
+    await expect(pages).toBeHidden();
   }
-  await expect(menu).toBeVisible();
-  await menu.click();
-  await expect(menu).toHaveAttribute('aria-expanded', 'true');
+  await page.getByRole('button', { name: '打开菜单' }).click();
   const navigation = page.getByRole('navigation', { name: '移动端导航' });
-  await expect(navigation).toBeVisible();
   await expect(navigation.getByRole('link', { name: '八字对话', exact: true })).toBeVisible();
-  await menu.click();
+  await page.getByRole('button', { name: '关闭', exact: true }).click();
   await expect(navigation).toBeHidden();
 });

@@ -77,10 +77,15 @@ test('clear switches to an empty conversation without caching old answers under 
   await page.goto('/panel');
   await expect(page.getByText('原报告的观察。')).toBeVisible();
   delayedIntro = true;
-  await page.getByRole('button', { name: '清空对话', exact: true }).click();
+  if (test.info().project.name === 'mobile') {
+    await page.getByRole('button', { name: '更多操作' }).click();
+    await page.getByRole('menuitem', { name: '清空对话' }).click();
+  } else {
+    await page.getByRole('button', { name: '清空对话', exact: true }).click();
+  }
   await expect(page.getByText(/原对话与报告保留/)).toBeVisible();
   await page.getByRole('button', { name: '确认清空' }).click();
-  await expect(page.getByRole('heading', { name: '最近，有什么事放在心上？' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: /想继续聊上次的事/ })).toBeVisible();
   await expect(page.getByText('原报告的观察。')).toHaveCount(0);
   const saved = await page.evaluate(() => ({ active: localStorage.getItem('chat:active:bazi'),
     old: localStorage.getItem('chat:conv:bazi_conv_9001'), fresh: localStorage.getItem('chat:conv:bazi_conv_9002') }));
@@ -88,6 +93,6 @@ test('clear switches to an empty conversation without caching old answers under 
   expect(saved.old).toContain('原报告'); expect(saved.fresh).not.toContain('原报告');
   delayedIntro = false;
   await page.reload();
-  await expect(page.getByRole('heading', { name: '最近，有什么事放在心上？' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: /想继续聊上次的事/ })).toBeVisible();
   expect(clearCalls).toBe(1);
 });

@@ -17,7 +17,7 @@ type LoginTab = 'email' | 'phone';
 export default function LoginClient() {
   const router = useRouter();
   const searchParams = useSearchParams();
-  const { user } = useUser();
+  const userId = useUser().user?.id;
   const redirect = searchParams.get('redirect');
   const redirectTarget = redirect && redirect.startsWith('/') && !redirect.startsWith('//')
     ? redirect === '/' ? '/dashboard' : redirect
@@ -32,14 +32,14 @@ export default function LoginClient() {
   const [err, setErr] = useState<string | null>(null);
   const [loginSuccess, setLoginSuccess] = useState(false);
 
-  // 当用户状态更新后，根据是否有档案决定跳转目标
+  // checkProfileStatus 会刷新用户对象，按 ID 触发以免重复跳转。
   useEffect(() => {
-    if (!loginSuccess || !user) return;
+    if (!loginSuccess || !userId) return;
     (async () => {
       const status = await checkProfileStatus();
       router.replace(resolvePostAuthRedirect(status, redirectTarget));
     })();
-  }, [loginSuccess, redirectTarget, user, router]);
+  }, [loginSuccess, redirectTarget, userId, router]);
 
   // Validations
   function validateEmail(v: string): boolean {

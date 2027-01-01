@@ -21,7 +21,12 @@ const { resolvePostAuthRedirect, safePostAuthTarget, profileReturnTarget, profil
 const { parseProfileDraft, EMPTY_PROFILE, DRAFT_LIFETIME, draftKey } = loadTypescript('app/profile/create/profileDraft.ts');
 const newUser = { hasProfile: false };
 
-for (const destination of [null, '/', '/dashboard', '/analysis/start', '/analysis/start/']) {
+for (const destination of [null, '/', '/dashboard']) {
+  test(`new users can explore before entering birth data: ${destination}`, () => {
+    assert.equal(resolvePostAuthRedirect(newUser, destination), '/dashboard');
+  });
+}
+for (const destination of ['/analysis/start', '/analysis/start/']) {
   test(`a new Bazi user sees the welcome step: ${destination}`, () => {
     assert.equal(resolvePostAuthRedirect(newUser, destination), '/profile/create');
   });

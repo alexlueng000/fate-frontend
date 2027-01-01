@@ -1,11 +1,11 @@
 .result { display: grid; gap: 24px; font-family: 'PingFang SC', 'Microsoft YaHei', 'Noto Sans CJK SC', system-ui, sans-serif; font-size: 1rem; line-height: 1.75; color: var(--color-text-primary); overflow-wrap: anywhere; }
 /* Keep UI text in the local sans stack, even inside typography wrappers. */
 .result :is(p, li, dt, dd, summary, button) { font-family: inherit; }
-.result h1, .result h2, .result h3 { font-family: inherit; }
+.result h1, .result h2, .result h3 { font-family: var(--font-display); }
 .result h2 { font-size: 20px; font-weight: 600; margin: 0 0 16px; }
 .result h3 { font-size: 16px; margin: 16px 0 8px; }
 .section, .overview { padding: 24px; border: 1px solid var(--color-border); background: var(--color-bg-elevated); border-radius: 4px; scroll-margin-top: 88px; }
-.overview { display: flex; align-items: center; gap: 40px; background: #f3e7cf; border-color: #d5bb87; box-shadow: 0 3px 14px rgb(114 80 32 / 6%); }
+.overview { display: flex; align-items: center; gap: 40px; background: #f4f1e9; border-color: var(--color-border); }
 .overview p { font-size: 13px; margin: 0 0 8px; }
 .overview h1 { font-size: 32px; margin: 0; white-space: nowrap; color: #784c23; }
 .overview dd { color: #625c54; }
@@ -96,8 +96,8 @@
 }
 
 .result { --color-primary:#a53825; --color-border:#ddd0bb; min-width:0; grid-template-columns:minmax(0,1fr); }
-.result h2, .result .overview h1 { color:#104f4b; font-family:var(--font-display); }
-.result .overview { background:#f8efda; box-shadow:none; }
+.result h2, .result .overview h1 { color:#243c39; font-family:var(--font-display); }
+.result .overview { background:#f3efe5; box-shadow:none; }
 .result .section { min-width:0; background:#fffdf8; }
 .result .timeline { scroll-snap-type:x proximity; scrollbar-color:#b9a589 transparent; }
 .result .timeline button { scroll-snap-align:start; font-variant-numeric:tabular-nums; }

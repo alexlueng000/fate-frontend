@@ -4,6 +4,7 @@ import { Button as UiButton } from '@/app/components/ui';
 
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { useParams } from 'next/navigation';
+import { ArrowLeft, History } from 'lucide-react';
 import Link from 'next/link';
 import { ReportArchive } from "@/app/components/ReportArchive";
 import { RETIRED_QUICK, type ReadingOffer, paymentHint, paymentRoute, readingPrice, useReadingOffer } from '@/app/lib/reading-offer';
@@ -174,10 +175,16 @@ export default function ReadingPage() {
     setCheckout(null);
     void refresh().catch(e => setError(String(e)));
   }
-  return <article ref={pageRef} className="consult-page">
-    <Link className="inline-flex min-h-11 items-center text-sm underline underline-offset-4" href="/history">返回解读记录</Link>
-    <p className="consult-eyebrow mt-6">解读与报告</p><h1>{title}</h1>
-    <p className="mt-4 mb-6 text-sm leading-7 text-[var(--color-text-secondary)]">{reportOrder ? '在下方生成或查看报告，也可以稍后从「我的权益」回看。' : '这份权益只用于当前问题。更换主题请开始新的解读。历史内容在到期后仍可查看。'}</p>
+  return <article ref={pageRef} className="consult-page yf-reading reading-workspace">
+    <div className="yf-reading-head">
+      <Link href="/dashboard"><ArrowLeft size={16} />首页</Link>
+      <h1>{reportOrder?'专项报告':'深度解读'}</h1>
+      <Link href="/history" aria-label="返回解读记录">记录<History size={16} /></Link>
+    </div>
+        {title && messages[0]?.content.trim() !== title.trim() && (
+      <p className="yf-reading-question">{title}</p>
+    )}
+    {reportOrder > 0 && <p className="mb-4 text-sm leading-7 text-[var(--color-text-secondary)]">在下方生成或查看报告，也可以稍后从「我的权益」回看。</p>}
     {loadedIdentity === identity && (trialOrder > 0 || active?.status === 'PREVIEW') && <div className="mb-4 rounded-xl border p-4 text-sm">
       {active?.status === 'PREVIEW' ? '管理员免费体验 · ' + (active.reply_limit === 3 ? '一事一问' : '单问题深度解读') :
         active ? '当前使用正式问答权益' : '请在下方查看体验报告或解读权益'}
@@ -225,11 +232,12 @@ export default function ReadingPage() {
       <MessageList conversationId={id} messages={messages} Markdown={Markdown} loading={sending} onQuestionClick={turn.onInputChange} containerClassName="bg-transparent" emptyTitle="原问题已准备好" emptyDescription="选择权益后，可以围绕同一问题继续深入。" />
       <div ref={endRef} style={{ scrollMarginBottom: 260 }} />
       {taskContext && <ReviewNotes conversationId={id} context={taskContext} />}
-      <div className="sticky bottom-0 border-t border-[var(--color-border)] bg-[var(--color-bg)] py-4">
+      <div className="yf-deep-dock sticky bottom-0 bg-[var(--color-bg)] py-3">
         {awayFromBottom && <UiButton variant="plain" className="mb-2 min-h-11 text-sm underline" onClick={() => { followRef.current = true; endRef.current?.scrollIntoView({ block: 'end' }); }}>回到最新回复</UiButton>}
         {error && <p role="alert" className="mb-3 text-sm leading-6 text-[var(--color-primary)]">{error}</p>}
         <TurnRecovery {...turn} />
-        <InputArea value={input} onChange={turn.onInputChange} canSend={Boolean(active && input.trim() && !turn.busy && !turn.blocked)} sending={sending} disabled={(!active && !sending) || (turn.busy && !sending)} onSend={() => void send()} onRegenerate={() => {}} onStop={turn.stop} showRegenerate={false} showClear={false} maxLength={4000} placeholder={active ? '继续聊聊这个问题…' : '请先查看当前问题的解读权益'} />
+        {active&&<div className="yf-deep-status"><span>本题剩余 {active.remaining} 次回复</span><Link href={`${kind==='liuyao'?'/liuyao':'/chat'}?conv_id=${id}`}>切回日常</Link></div>}
+        <div className="yf-deep-input"><InputArea value={input} onChange={turn.onInputChange} canSend={Boolean(active && input.trim() && !turn.busy && !turn.blocked)} sending={sending} disabled={(!active && !sending) || (turn.busy && !sending)} onSend={() => void send()} onRegenerate={() => {}} onStop={turn.stop} showRegenerate={false} showClear={false} maxLength={4000} placeholder={active ? '围绕这个问题继续追问…' : '请先查看当前问题的解读权益'} /></div>
         <UiButton variant="plain" className="mt-2 min-h-11 text-sm underline" disabled={turn.busy} onClick={() => { setError(''); void turn.recover(); }}>刷新记录与权益</UiButton>
       </div>
     </>}

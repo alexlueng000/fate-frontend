@@ -1,4 +1,5 @@
 'use client';
+import { consumeHomeQuestion } from '@/app/lib/chat/homeQuestion';
 import { takeReadingDraft, type ReadingDraft } from '@/app/lib/chat/readingDraft';
 import { Button as UiButton } from '@/app/components/ui';
 
@@ -164,11 +165,12 @@ export default function PanelPage() {
     if (params.has('reading')) return;
     const context = readDailyContext(params);
     setDailyContext(context);
-    const initialQuestion = params.get('q') || (context ? `今天的主题：${context.theme}。\n今日提醒：${context.reminder}\n想结合我的情况，聊聊这段提醒。` : '');
+    const fromAsk = params.get('from') === 'ask';
+    const initialQuestion = (fromAsk && sessionStorage.getItem('yf.panel')) || params.get('q') || (context ? `今天的主题：${context.theme}。\n今日提醒：${context.reminder}\n想结合我的情况，聊聊这段提醒。` : '');
     if (initialQuestion) {
       setInput(initialQuestion);
       trackEvent('panel_prefill_question', {
-        payload: { source: context ? 'daily_companion' : 'report', length: initialQuestion.length },
+        payload: { source: fromAsk ? 'dashboard' : context ? 'daily_companion' : 'report', length: initialQuestion.length },
       });
     }
     const task = params.get('task');
@@ -298,7 +300,7 @@ export default function PanelPage() {
         return;
       }
       const active = requested || getActiveConversationId() || sessionStorage.getItem('conversation_id');
-      const startingTask = !requested && query.get('auto') === '1';
+      const startingTask = !requested && (query.get('auto') === '1' || query.get('from') === 'ask');
       if (active && !startingTask) {
         try {
           const detail = await historyApi.detail(Number(active.replace(/^(bazi_conv_|conv_)/, '')));
@@ -446,6 +448,7 @@ export default function PanelPage() {
     if (!conversationId || streamingLockRef.current || turn.blocked || turn.busy) return;
     const content = input.trim();
     if (!content) return;
+    try { sessionStorage.removeItem('yf.panel'); } catch { /* Storage is optional. */ }
     setErr(null);
     setReading(null);
     setInput('');
@@ -463,6 +466,17 @@ export default function PanelPage() {
     }
     finally { setLoading(false); }
   };
+
+  useEffect(() => {
+    if (booting || !conversationId || !me?.id || !input || loading || turn.blocked || turn.busy) return;
+    const params = new URLSearchParams(window.location.search);
+    if (params.get('from') !== 'ask' || params.has('reading') || params.has('conv_id') || params.has('task')) return;
+    if (!consumeHomeQuestion(me.id, input)) return;
+    window.history.replaceState(window.history.state, '', '/panel');
+    void send();
+    // send captures this render's input and conversation.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [booting, conversationId, me?.id, input, loading, turn.blocked, turn.busy]);
 
   const sendHiddenTaskPrompt = async (content: string, displayMessage: string) => {
     if (!conversationId || streamingLockRef.current || turn.blocked || turn.busy) return;
@@ -678,8 +692,8 @@ export default function PanelPage() {
       <header className="reading-header">
         <div className="reading-header-inner">
           <div className="min-w-0 flex-1">
-            <p className="consult-eyebrow">{taskContext?.taskType === 'career' ? '接着聊聊事业' : '留一点空间，慢慢说'}</p>
-            <h1 className="font-serif text-xl sm:text-2xl leading-relaxed">{taskContext?.title || '我们接着聊'}</h1>
+            <p className="consult-eyebrow">{taskContext?.taskType === 'career' ? '接着聊聊事业' : '易凡 · 八字'}</p>
+            <h1 className="font-serif text-xl sm:text-2xl leading-relaxed">{taskContext?.title || (professional ? '深度解读' : '日常对话')}</h1>
           </div>
           <div className="reading-tools">
             <ContextDrawer title="命盘与背景" description="查看本次解读使用的档案、排盘说明与现实背景。" trigger={<UiButton variant="plain" className="reading-pill">命盘与背景</UiButton>}>

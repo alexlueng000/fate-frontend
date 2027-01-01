@@ -134,13 +134,13 @@
 .guest .examples button[aria-pressed=true] { background:#155b55; color:#fffaf0; }
 @media(max-width:359px) { .examples { grid-template-columns:1fr 1fr; } }
 
-.page .heading { max-width:768px; padding:30px clamp(18px,4vw,36px); margin-bottom:0; background:linear-gradient(95deg,#0b4044fa,#154d50d9 58%,#1e535350),url('/images/liuyao/blossom.webp') center 46% / cover; }
-.page .heading h1 { color:#fffaf1; font-size:clamp(26px,4vw,36px); }
-.page .heading p { max-width:30em; color:#ffebc4; line-height:1.8; }
+.page .heading { max-width:768px; padding:30px clamp(18px,4vw,36px); margin-bottom:0; background:var(--yf-wash),url('/images/ink/lake-sun.webp') center 55% / cover; }
+.page .heading h1 { color:#253935; font-size:clamp(26px,4vw,36px); }
+.page .heading p { max-width:30em; color:#43504a; line-height:1.8; }
 .page .guest { max-width:768px; }
 .page .questionForm { background:#fffdf8; border:1px solid var(--color-border); padding:clamp(18px,4vw,32px); border-radius:0 0 4px 4px; box-shadow:none; }
 .page .questionForm :is(button,textarea,input,a) { border-radius:4px; box-shadow:none; }
-.page .questionForm textarea { background:#fffaf1; min-height:120px; }
+.page .questionForm textarea { background:#fcfaf5; min-height:120px; }
 .page .questionForm textarea:focus-visible { outline:2px solid #145953; outline-offset:2px; }
 .page .examples button { padding:6px 2px; font-size:14px; color:#185952; background:#e8f0e8; border-color:#adc6bd; }
 .page .examples button[aria-pressed=true] { background:#155b55; color:#fffaf0; }

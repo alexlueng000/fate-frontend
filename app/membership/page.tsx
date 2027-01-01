@@ -50,9 +50,9 @@ export default function MembershipPage() {
     return () => clearTimeout(timer);
   }, [data?.quotas.resets_at]);
 
-  return <main className="mx-auto max-w-4xl px-5 py-12">
+  return <main className="yf-benefits mx-auto max-w-4xl px-5 py-8">
     <header className="mb-6 flex items-center justify-between">
-      <h1 className="font-serif text-3xl">我的权益</h1>
+      <div><p className="text-sm text-[var(--color-primary)]">易凡 · 服务与订单</p><h1 className="font-serif text-3xl">我的权益</h1></div>
       <button className="inline-flex min-h-11 items-center gap-2" onClick={() => setRevision(n => n + 1)}><RefreshCw size={16} />刷新</button>
     </header>
     <p className="mb-6 leading-7">旧套餐和叠加包已停止新购。原有额度、会员有效期与课程权限保持不变。</p>

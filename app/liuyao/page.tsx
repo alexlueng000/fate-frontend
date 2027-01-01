@@ -205,8 +205,6 @@ export default function LiuyaoPage() {
   const refreshLiuyaoQuota = async () => setQuotaRefreshKey((k) => k + 1);
   const [quotaNotice, setQuotaNotice] = useState('');
   const [taskContext, setTaskContext] = useState<LiuyaoTaskContext | null>(null);
-  const autoStarted = useRef(new Set<string>());
-  const [idleOpeningId, setIdleOpeningId] = useState<string | null>(null);
 
   const liuyaoEventPayload = (extra: Record<string, string | number | boolean | null | undefined> = {}) => ({
     funnel: 'liuyao',
@@ -219,7 +217,7 @@ export default function LiuyaoPage() {
 
   useEffect(() => {
     const params = new URLSearchParams(window.location.search);
-    const questionParam = params.get('question');
+    const questionParam = params.get('from') === 'ask' ? sessionStorage.getItem('yf.guest') : params.get('question');
     const scenarioParam = params.get('scenario');
     const taskParam = params.get('task');
     const modeParam = params.get('mode');
@@ -280,19 +278,17 @@ export default function LiuyaoPage() {
   useEffect(() => {
     (async () => {
       try {
-        const resp = await fetch(api('/admin/config?key=liuyao_quick_buttons'), {
+        const resp = await fetch(api('/config/liuyao_quick_buttons'), {
           credentials: 'include',
           cache: 'no-store',
         });
         if (!resp.ok) return;
-        const data = await resp.json();
-        const raw = data?.value_json;
-        const parsed = typeof raw === 'string' ? (JSON.parse(raw) as { items?: unknown }) : raw;
-        const items = Array.isArray(parsed?.items) ? parsed.items : [];
-        const filtered = (items as Array<{ label?: unknown; prompt?: unknown; order?: unknown; active?: unknown }>)
-          .filter((it) => it?.active !== false && typeof it?.label === 'string' && typeof it?.prompt === 'string')
-          .sort((a, b) => ((a?.order as number) ?? 0) - ((b?.order as number) ?? 0))
-          .map((it) => ({ label: it.label as string, prompt: it.prompt as string }));
+        const data: unknown = await resp.json();
+        if (!Array.isArray(data)) return;
+        const filtered = data.filter((it) =>
+          typeof it?.label === 'string' && it.label.trim() &&
+          typeof it?.prompt === 'string' && it.prompt.trim()
+        );
         if (filtered.length > 0) setLiuyaoQuickButtons(filtered);
       } catch { /* keep defaults */ }
     })();
@@ -397,7 +393,6 @@ export default function LiuyaoPage() {
         setOpeningRecovery('pending');
         setChatError('同一卦象的首次解读仍在生成。可以稍后重新加载保存结果，无需再次发送。');
       } else {
-        if (status.state === 'idle') setIdleOpeningId(hexagram.hexagram_id);
         setOpeningRecovery(status.state === 'retryable' ? 'retryable' : null);
         setChatError(null);
         setRecoveryNotice(status.state === 'retryable' ? '已确认首次解读尚未完成，可以手动重试；原卦象和背景会保留。' : null);
@@ -724,7 +719,6 @@ export default function LiuyaoPage() {
     if (isLoggedIn && targetHexagram.hexagram_id === result?.hexagram_id && openingRecovery
       && openingRecovery !== 'retryable') return;
     regenerationLockRef.current = true;
-    autoStarted.current.add(targetHexagram.hexagram_id);
     const controller = new AbortController();
     actionAbortRef.current = controller;
     setBooting(true);
@@ -846,13 +840,6 @@ export default function LiuyaoPage() {
       setBooting(false);
     }
   };
-
-  useEffect(() => {
-    if (!result || idleOpeningId !== result.hexagram_id || restoringFromHistory || loading || booting
-      || conversationId || openingRecovery || autoStarted.current.has(result.hexagram_id)) return;
-    autoStarted.current.add(result.hexagram_id);
-    void handleStartChat(result);
-  });
 
   const sendStream = async (
     runner: (onDelta: (text: string) => void, onMeta: (meta: unknown) => void, requestKey: string) => Promise<void>,
@@ -1649,7 +1636,17 @@ export default function LiuyaoPage() {
                 {booting && <UiButton variant="plain" type="button" className="reading-pill mb-4" onClick={() => actionAbortRef.current?.abort()}>停止生成</UiButton>}
                 {!conversationId && msgs.length === 0 ? (
                   <div className="text-center py-10">
-                    {booting || openingRecovery === 'checking' || openingRecovery === 'pending' ? <ReadingSkeleton /> : <><p className="mb-4 text-sm text-[var(--color-text-secondary)]">卦象已保留，可以继续解读这件事。</p><UiButton variant="primary" type="button" onClick={() => void handleStartChat()} disabled={isLoggedIn && !!openingRecovery && openingRecovery !== 'retryable'} className="btn btn-primary">重试解读</UiButton></>}
+                    {booting || openingRecovery === 'checking' ? <ReadingSkeleton /> : (
+                      <>
+                        <p className="mb-4 text-sm text-[var(--color-text-secondary)]">卦象已保留，可以继续解读这件事。</p>
+                        <UiButton variant="primary" type="button" onClick={() => void handleStartChat()}
+                          disabled={openingRecovery === 'pending' || openingRecovery === 'unknown'} className="btn btn-primary">
+                          {openingRecovery === 'pending' ? '解读正在生成…'
+                            : openingRecovery === 'unknown' ? '先检查保存结果'
+                            : openingRecovery === 'retryable' ? '重试 AI 解卦' : '开始 AI 解卦'}
+                        </UiButton>
+                      </>
+                    )}
                   </div>
                 ) : (
                   <div className="space-y-4">

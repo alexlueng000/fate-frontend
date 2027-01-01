@@ -53,7 +53,7 @@ function passwordStrength(pw: string): { score: number; label: string } {
 function RegisterPageContent() {
   const router = useRouter();
   const searchParams = useSearchParams();
-  const { user } = useUser();
+  const userId = useUser().user?.id;
   const redirect = searchParams.get('redirect');
   const redirectTarget = redirect && redirect.startsWith('/') && !redirect.startsWith('//')
     ? redirect === '/' ? '/dashboard' : redirect
@@ -76,14 +76,14 @@ function RegisterPageContent() {
   const [codeValid, setCodeValid] = useState<boolean | null>(null);
   const [codeError, setCodeError] = useState<string | null>(null);
 
-  // 当用户状态更新后，根据是否有档案决定跳转目标
+  // checkProfileStatus 会刷新用户对象，按 ID 触发以免重复跳转。
   useEffect(() => {
-    if (!registerSuccess || !user) return;
+    if (!registerSuccess || !userId) return;
     (async () => {
       const status = await checkProfileStatus();
       router.replace(resolvePostAuthRedirect(status, redirectTarget));
     })();
-  }, [registerSuccess, redirectTarget, user, router]);
+  }, [registerSuccess, redirectTarget, userId, router]);
 
   const emailOk = useMemo(() => validateEmail(email), [email]);
   const pwStrength = useMemo(() => passwordStrength(password), [password]);

@@ -1,4 +1,5 @@
 'use client';
+import { LOCAL_PREVIEW } from '@/app/lib/local-preview/config';
 import { getWuxing } from '@/app/components/WuXing';
 import { stageReadingDraft } from '@/app/lib/chat/readingDraft';
 import { Button as UiButton } from '@/app/components/ui';
@@ -7,7 +8,7 @@ import { Button as UiButton } from '@/app/components/ui';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import Link from 'next/link';
 import { useParams, useRouter } from 'next/navigation';
-import { ArrowRight, CheckCircle2, Loader2, RefreshCw } from 'lucide-react';
+import { Mountain, Compass, ArrowLeft, History, ArrowRight, CheckCircle2, Loader2, RefreshCw } from 'lucide-react';
 
 import { ReadingSection, overviewSentence, readingText } from '../ReadingSection';
 import styles from '../ReadingResult.module.css';
@@ -18,6 +19,8 @@ import { savePaipanLocal } from '@/app/lib/chat/storage';
 import type { Paipan } from '@/app/lib/chat/types';
 
 type AnalysisResult = {
+  question?: unknown;
+  answer?: unknown;
   overview?: unknown;
   personality?: unknown;
   career?: unknown;
@@ -54,6 +57,8 @@ export default function GuestAnalysisResultPage() {
   const [analysis, setAnalysis] = useState<GuestAnalysis | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
+  const [followUp, setFollowUp] = useState('');
+  const followKey = 'yf.follow:' + publicId;
   const [binding, setBinding] = useState(false);
   const [bound, setBound] = useState(false);
   const [actionError, setActionError] = useState<string | null>(null);
@@ -67,6 +72,9 @@ export default function GuestAnalysisResultPage() {
       try {
         const result = await getGuestAnalysis(publicId);
         if (!cancelled) {
+          if (LOCAL_PREVIEW && publicId === 'local-example' && result.analysis_result) {
+            result.analysis_result.question = sessionStorage.getItem('yf.preview') || '我想了解自己的命盘';
+          }
           setAnalysis(result);
           setBound(Boolean(result.user_id || result.bound_at));
           trackEvent('guest_analysis_result_view', {
@@ -101,6 +109,7 @@ export default function GuestAnalysisResultPage() {
   const chapters = useMemo(() => {
     const data = (analysis?.analysis_result ?? {}) as AnalysisResult;
     return [
+      ['answer', '首次免费解读', data.answer],
       ['personality', "性格底色", data.personality],
       ['current_phase', "当前阶段提醒", data.current_phase],
       ['career', "事业方向", data.career],
@@ -119,6 +128,10 @@ export default function GuestAnalysisResultPage() {
     });
 
     if (!user) {
+      if (section === 'answer') {
+        try { sessionStorage.setItem(followKey, followUp.trim()); }
+        catch { setActionError('请允许浏览器临时存储，以便登录后继续追问。'); return; }
+      }
       const destination = section ? continuePath + '&section=' + encodeURIComponent(section) : continuePath;
       router.push('/login?redirect=' + encodeURIComponent(destination));
       return;
@@ -134,9 +147,11 @@ export default function GuestAnalysisResultPage() {
       const chapter = chapters.find(([key]) => key === section);
       const content = chapter && readingText(chapter[2]);
       if (chapter && content) {
-        const intro = '我想进一步了解「' + chapter[1] + '」这段解读：';
+        const intro = section === 'answer' ? '我之前的问题是「' + readingText(analysis.analysis_result?.question) + '」，想继续讨论这段回答：' : '我想进一步了解「' + chapter[1] + '」这段解读：';
         const { conversation_id } = await initReadingChat(analysis.public_id);
-        const path = stageReadingDraft(conversation_id, { title: chapter[1], content, text: intro + '\n' + content + '\n' });
+        const extra = section === 'answer' ? followUp.trim() || sessionStorage.getItem(followKey) || '' : '';
+        const path = stageReadingDraft(conversation_id, { title: chapter[1], content, text: intro + '\n' + content + '\n' + extra });
+        if (section === 'answer') sessionStorage.removeItem(followKey);
         if (autoBindStartedRef.current) router.replace(path);
         else router.push(path);
       } else {
@@ -153,7 +168,7 @@ export default function GuestAnalysisResultPage() {
     } finally {
       setBinding(false);
     }
-  }, [analysis, bound, chapters, continuePath, router, user]);
+  }, [analysis, bound, chapters, continuePath, router, user, followKey, followUp]);
 
   useEffect(() => {
     if (!analysis || !user || binding || autoBindStartedRef.current) return;
@@ -194,7 +209,21 @@ export default function GuestAnalysisResultPage() {
   return (
     <main className={styles.page}>
       <div className={styles.content}>
-        <header className={styles.intro}>
+        {readingText(result.answer) && <div className="yf yf-first">
+          <div className="bar row"><Link href="/" className="accent"><ArrowLeft/>首页</Link><strong>首次免费解读</strong><Link href="/history" className="accent">记录 <History/></Link></div>
+          <div className="me">{readingText(result.question)}</div>
+          <div className="by"><Mountain/>易凡</div>
+          <div className="answer">{readingText(result.answer)}</div>
+          <div className="box">
+            <textarea value={followUp} maxLength={1000} aria-label="输入追问" placeholder={user?'输入你的追问…':'输入追问，登录后确认发送…'} onChange={e=>setFollowUp(e.target.value)} />
+            <div className="row"><small className="kicker"><Compass/>已关联本次命盘</small>
+              <button className="send guest" disabled={binding} onClick={()=>void bindAndContinue('answer')}>{binding?'正在准备…':user?'继续追问':'登录续聊'}</button>
+            </div>
+          </div>
+          {actionError && <p className="accent" role="alert">{actionError}</p>}
+          <a href="#full-analysis" className="muted">查看完整命盘与分析 ↓</a>
+        </div>}
+        <header id="full-analysis" className={styles.intro}>
           <p className={styles.eyebrow}>写给你的一份解读</p>
           <h1 className={styles.headline}>
             {summary.split(/(?<=[，。！？；])/).map((phrase, index) =>
@@ -222,6 +251,7 @@ export default function GuestAnalysisResultPage() {
             if ((key === 'markdown') === Boolean(hasStructuredResult)) return null;
             const content = readingText(value);
             const showSuggestions = key === 'current_phase' && suggestionItems.length > 0;
+            if (key === 'answer') return null;
             if ((!content && !showSuggestions) || (key === 'overview' && overview === summary)) return null;
             return <ReadingSection key={key} title={title} content={content}
               defaultOpen={key === 'personality' || key === 'current_phase' || key === 'markdown'}
@@ -235,7 +265,7 @@ export default function GuestAnalysisResultPage() {
           <h2 id="continue-reading-title">不用从头说，我们可以接着聊。</h2>
           <p>登录后，这份分析会被保存。你可以在日常对话里直接问具体问题。如果想围绕同一件事深入追问，或生成专项报告，可在输入框旁点击「＋」查看。</p>
           <div className={styles.buttons}>
-            <UiButton variant="primary" type="button" onClick={() => void bindAndContinue()} disabled={binding} className="btn btn-primary">
+            <UiButton variant="primary" type="button" onClick={() => void bindAndContinue(readingText(result.answer) ? 'answer' : undefined)} disabled={binding} className="btn btn-primary">
               {binding ? <Loader2 className="h-4 w-4 animate-spin" aria-hidden /> : <ArrowRight className="h-4 w-4" aria-hidden />}
               {binding ? '正在保存这份解读…' : user ? '保存这份解读，继续聊' : '登录后继续聊'}
             </UiButton>
@@ -243,7 +273,7 @@ export default function GuestAnalysisResultPage() {
           </div>
           <p><Link href="/pricing?source=first_reading" className="underline underline-offset-4">想深入了解一个问题？查看解读示例与价格</Link></p>
           {bound && <p className="flex items-center gap-2"><CheckCircle2 className="h-4 w-4 text-[var(--color-primary)]" aria-hidden />已保存到你的账户</p>}
-          {actionError && <p role="alert">{actionError}</p>}
+          {actionError && !readingText(result.answer) && <p role="alert">{actionError}</p>}
         </section>
         <p className={styles.limit}>游客每天可看一次 · 这份解读仅供参考，不替代现实判断</p>
       </div>

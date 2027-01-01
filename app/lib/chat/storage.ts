@@ -89,11 +89,13 @@ export function clearAllChatData() {
       }
     });
     // 清理 sessionStorage 中的会话 ID
+    sessionStorage.removeItem('yf.panel');
+    sessionStorage.removeItem('yf.guest');
     sessionStorage.removeItem('conversation_id');
     localStorage.removeItem('task:career:latest');
     sessionStorage.removeItem('task:career:pending_bazi_prompt');
     for (const key of Object.keys(sessionStorage)) {
-      if (/^reading:(draft|workspace|pending):/.test(key) || key === 'wechat_payment_oauth') sessionStorage.removeItem(key);
+      if (key.startsWith('yf.follow:') || /^reading:(draft|workspace|pending):/.test(key) || key === 'wechat_payment_oauth') sessionStorage.removeItem(key);
     }
   } catch {}
 }

@@ -3,6 +3,7 @@ import './globals.css';
 import './consultation.css';
 import './ink-theme.css';
 import './companion-theme.css';
+import './yifan.css';
 import ClientLayout from './ClientLayout';
 
 const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL || 'https://fateinsight.site';

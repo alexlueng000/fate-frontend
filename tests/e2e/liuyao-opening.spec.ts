@@ -120,13 +120,18 @@ test('a new cast writes its recovery URL before the first model request', async 
   await page.emulateMedia({ reducedMotion: 'reduce' });
   const starts = await fixture(page, () => 'idle');
   await page.route('**/api/liuyao/paipan', route => route.fulfill({ json: hexagram }));
+  let recoveryUrl = '';
+  await page.route('**/api/liuyao/opening-fixture/chat/start', route => {
+    recoveryUrl = page.url();
+    return route.fulfill({ status: 503, json: { detail: '暂时无法生成' } });
+  });
   await page.goto('/liuyao');
   await page.getByLabel('所问之事').fill(question);
   await page.getByRole('button', { name: /一键起卦/ }).click();
-  await page.getByRole('button', { name: '立即解卦', exact: true }).click();
-  await expect(page).toHaveURL(/hexagram_id=opening-fixture/);
+  await page.getByRole('button', { name: '起卦并解读', exact: true }).click();
+  await expect.poll(() => recoveryUrl).toContain('hexagram_id=opening-fixture');
   await page.reload();
   await expect(page.getByRole('heading', { name: question, exact: true })).toBeVisible();
   await expect(page.getByRole('button', { name: '开始 AI 解卦' })).toBeEnabled();
-  expect(starts()).toBe(0);
+  expect(starts()).toBe(1);
 });

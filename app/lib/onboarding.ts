@@ -55,9 +55,10 @@ export function resolvePostAuthRedirect(
       if (PROFILE_ROUTES.some((route) => pathname === route || pathname.startsWith(`${route}/`))) {
         return profileSetupTarget(target);
       }
-      if (!['/', '/dashboard', '/analysis/start'].includes(pathname)) return target;
+      if (pathname === '/analysis/start') return '/profile/create';
+      if (pathname !== '/') return target;
     }
-    return '/profile/create';
+    return '/dashboard';
   }
 
   return target || '/dashboard';

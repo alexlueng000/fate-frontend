@@ -4,7 +4,7 @@ import { Msg, Paipan } from '@/app/lib/chat/types';
 import { Fragment, ComponentType, ReactNode, useState } from 'react';
 import Image from 'next/image';
 import './reading-messages.css';
-import { UserRound } from 'lucide-react';
+import { Mountain, UserRound } from 'lucide-react';
 import { useUser } from '@/app/lib/auth';
 import { MessageRating } from './MessageRating';
 import { SuggestedQuestions } from './SuggestedQuestions';
@@ -22,6 +22,8 @@ export function MessageList({
   paipanData,
   onRated,
   onQuestionClick,
+  onRegenerate,
+  regenerating,
   loading,
   emptyText = '正在准备中…',
   emptyTitle,
@@ -78,9 +80,7 @@ export function MessageList({
       >
         <div className="flex h-full min-h-[300px] items-center justify-center">
           <div className="mx-auto max-w-md text-center">
-            <div className="mx-auto mb-5 flex h-14 w-14 items-center justify-center overflow-hidden rounded-xl border border-[var(--color-border)] bg-[var(--color-bg)] shadow-sm">
-              <Image src="/images/yifan-assistant-avatar.webp" alt="一帆命理助手" width={56} height={56} className="h-full w-full object-cover" priority />
-            </div>
+            <Mountain className="mx-auto mb-4 text-[var(--color-primary)]" size={30} strokeWidth={1.3} aria-hidden />
             {emptyTitle && (
               <h2 className="text-[1.25rem] font-medium text-[var(--color-text-primary)]" style={{ fontFamily: 'var(--font-display)' }}>
                 {emptyTitle}
@@ -125,10 +125,10 @@ export function MessageList({
             {current ? '专业解读 · 本题' : '回到日常对话'}
             <span className="h-px flex-1 bg-[var(--color-border)]" />
           </div>}
-          <div data-speaker={m.role} aria-label={isAssistant ? '易凡解读' : '我的问题'} role="group" className={`flex gap-2 sm:gap-3 ${isAssistant ? '' : 'flex-row-reverse'}`}>
+          <div data-deep={current ? true : undefined} data-speaker={m.role} aria-label={isAssistant ? '易凡解读' : '我的问题'} role="group" className={`flex gap-2 sm:gap-3 ${isAssistant ? '' : 'flex-row-reverse'}`}>
             <div className="flex h-8 w-8 shrink-0 items-center justify-center overflow-hidden rounded-full border border-[var(--color-border)] bg-[var(--color-bg-alt)] text-[var(--color-text-muted)] sm:h-10 sm:w-10">
               {isAssistant ? (
-                <Image src="/images/yifan-assistant-avatar.webp" alt="一帆命理助手" width={40} height={40} className="h-full w-full object-cover" />
+                <Image src="/images/yifan-assistant-avatar.webp" alt="易凡命理助手" width={40} height={40} className="h-full w-full object-cover" />
               ) : userAvatarUrl && userAvatarUrl !== failedAvatarUrl ? (
                 // Account avatars can use external hosts; load them without image optimization.
                 <Image src={userAvatarUrl} alt="我的头像" width={40} height={40} unoptimized className="h-full w-full object-cover" onError={() => setFailedAvatarUrl(userAvatarUrl)} />
@@ -172,6 +172,12 @@ export function MessageList({
               {isAssistant && !m.streaming && !isIntro && (
                 <div className="flex justify-end items-center gap-1 mt-1 flex-wrap">
                   {i === reportMessageIndex && /^\d+$/.test(savedConversationId) && <Link href={`/reports/${savedConversationId}`} className="reading-pill mr-auto">查看完整报告</Link>}
+                  {onRegenerate && m.meta?.messageId && i === lastRegenerableIdx && (
+                    <button type="button" className="reading-pill" onClick={onRegenerate}
+                      aria-label="重新解读这条回复" disabled={loading || regenerating}>
+                      {regenerating ? '解读中…' : '重新解读'}
+                    </button>
+                  )}
                   {m.meta?.messageId && (
                     <MessageRating
                       key={m.meta.messageId}

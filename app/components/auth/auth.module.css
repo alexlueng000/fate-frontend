@@ -67,7 +67,7 @@
 
 
 .page {
-  --color-primary:#a53825;
+  --color-primary:#a43b27;
   --color-primary-hover:#852d1e;
   --color-border:#daccb7;
   --color-border-strong:#bcac95;
@@ -82,11 +82,11 @@
 }
 .heading {
   margin:0 calc(-1 * var(--inset)) 24px; padding:26px var(--inset);
-  color:#fffaf1; background:linear-gradient(95deg,#093e42fa,#104c50da 60%,#16484988),url('/images/ink/bamboo.webp') right center / cover;
+  color:#253935; background:var(--yf-wash),url('/images/ink/plum-landscape.webp') right center / cover;
 }
-.brand { font-family:var(--font-display); color:#ffe0a5; margin-bottom:10px; }
+.brand { font-family:var(--font-display); color:#a43b27; margin-bottom:10px; }
 .heading h1 { color:inherit; }
-.description { margin-top:8px; font-size:14px; color:#fff2d8; }
+.description { margin-top:8px; font-size:14px; color:#43504a; }
 .panel :is(.input,.primary,.sendButton,.eye) { border-radius:4px; box-shadow:none; }
 .panel .primary { color:#fffaf1; background:var(--color-primary); }
 .panel .primary:disabled { background:#9a766a; opacity:1; }

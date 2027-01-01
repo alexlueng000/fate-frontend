@@ -1,27 +1,26 @@
 .page {
-  --color-primary:#a53825;
+  --color-primary:#a43b27;
   --color-text-secondary:#65584d;
   --color-border:#ddcfb8;
   --gutter:clamp(18px,5.5vw,32px);
   min-height:100%;
   padding:0 var(--gutter) max(44px,env(safe-area-inset-bottom));
-  background:#fffaf1;
+  background:#fcfaf5;
   color:#302e2b;
 }
 .content { max-width:680px; margin:auto; }
 .intro {
   margin-inline:calc(-1 * var(--gutter));
   padding:30px var(--gutter) 28px;
-  color:#fffaf0;
+  color:#253935;
   background:
-    linear-gradient(90deg,#093e42f5 0%,#104c50ed 45%,#125252ae 69%,transparent 100%),
-    linear-gradient(0deg,#103f46aa, transparent 52%),
+    var(--yf-wash),
     url('/images/ink/lake-sun.webp') 78% 54% / cover;
 }
-.eyebrow { display:flex; align-items:center; gap:12px; color:#ffdc9e; font-size:13px; letter-spacing:.14em; }
+.eyebrow { display:flex; align-items:center; gap:12px; color:#a43b27; font-size:13px; letter-spacing:.14em; }
 .eyebrow::before { content:""; width:26px; height:1px; background:currentColor; }
-.headline { margin:16px 0 20px; text-shadow:0 1px 5px #0a35386b; font:500 clamp(23px,6.8vw,34px)/1.6 var(--font-display); overflow-wrap:anywhere; }
-.info { display:flex; flex-wrap:wrap; gap:4px 12px; font-size:13px; line-height:1.8; color:#fff5de; text-shadow:0 1px 3px #113f41; }
+.headline { margin:16px 0 20px;  font:500 clamp(23px,6.8vw,34px)/1.6 var(--font-display); overflow-wrap:anywhere; }
+.info { display:flex; flex-wrap:wrap; gap:4px 12px; font-size:13px; line-height:1.8; color:#43504a;  }
 .pillars {
   display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); margin:0 calc(-1 * var(--gutter));
   background:#f8efda; border-block:1px solid #d7b980; padding:17px 0;

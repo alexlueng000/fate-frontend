@@ -1,5 +1,5 @@
 // 六爻快捷分析按钮：默认值仅用于管理后台配置加载失败时的兜底。
-// 正常情况下从 /admin/config?key=liuyao_quick_buttons 拉取动态配置。
+// 正常情况下从 /config/liuyao_quick_buttons 拉取动态配置。
 export const LIUYAO_QUICK_BUTTONS: Array<{ label: string; prompt: string }> = [
   {
     label: '人物画像分析',

@@ -71,11 +71,11 @@
 @media (prefers-reduced-motion: reduce) { .page *, .content * { animation: none !important; transition: none !important; } }
 
 .page {
-  --color-primary:#a53825;
+  --color-primary:#a43b27;
   --color-text-secondary:#61594e;
   --color-border:#ddcfb8;
   --radius-md:4px;
-  background:#fffaf1;
+  background:#fcfaf5;
 }
 .heading { margin-bottom:20px; }
 .heading h1,.actions .sectionTitle { color:#124f4d; }
@@ -84,11 +84,11 @@
 .identity {
   margin:0 -24px 8px;
   padding:24px;
-  color:#fffaf0;
-  background:linear-gradient(90deg,#093e42fa,#104c50ed 48%,#1648499c 78%),url('/images/ink/bamboo.webp') right 28% / cover;
+  color:#253935;
+  background:var(--yf-wash),url('/images/ink/plum-landscape.webp') right 28% / cover;
 }
 .identity h2 { color:inherit; font:500 23px/1.45 var(--font-display); }
-.role { color:#ffe3a9; }
+.role { color:#a43b27; }
 .avatar { background:#f8efda; color:#94472a; border:1px solid #d6ae6d; }
 .details { margin-top:8px; }
 .quota { background:#f8efda; }
@@ -110,7 +110,7 @@
   .details dt { flex-shrink:0; }
 }
 
-.identity .username { color:#fff1d6; }
+.identity .username { color:#43504a; }
 .page .identityText { min-width:0; overflow-wrap:anywhere; }
 .page .action { min-height:68px; }
 .page .details dd { overflow-wrap:anywhere; min-width:0; }

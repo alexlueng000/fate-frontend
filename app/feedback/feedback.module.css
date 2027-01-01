@@ -74,3 +74,16 @@
 .form,.success{border-radius:18px;background-color:var(--color-bg-elevated);background-image:linear-gradient(rgba(255,252,248,.96),rgba(255,252,248,.96)),url('/images/ink/plum-landscape.webp');background-position:right bottom;background-size:auto,320px auto;background-repeat:no-repeat;box-shadow:var(--shadow-md)}
 .lead{font-family:var(--font-display);color:var(--color-primary)}
 .required{color:var(--color-primary)}
+
+.page {
+  --color-bg: #fcfaf5;
+  --color-bg-elevated: #fffefa;
+  --color-border: #dfdbcf;
+  --color-primary: #a43b27;
+  --color-text-secondary: #65665e;
+  --radius-md: 4px;
+}
+.intro {
+  background: linear-gradient(90deg,#fcfaf5 18%,transparent), url('/images/ink/plum-landscape.webp') right top / auto 160px no-repeat;
+}
+.form, .success, .page :is(button,textarea) { border-radius: 4px; box-shadow: none; }

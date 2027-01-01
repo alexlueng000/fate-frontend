@@ -120,6 +120,7 @@ export async function getMyQuotas(): Promise<MyQuotas> {
 }
 
 export type GuestAnalysisStartPayload = {
+  question?: string;
   guest_session_id: string;
   display_name?: string | null;
   gender: 'male' | 'female';

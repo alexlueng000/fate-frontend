@@ -1,10 +1,10 @@
-.report { --color-primary:#a53825; --color-text-secondary:#65584d; --color-border:#dacfb9; background:#fffaf1; overflow-wrap:anywhere; }
+.report { --color-primary:#a43b27; --color-text-secondary:#65584d; --color-border:#dacfb9; background:#fcfaf5; overflow-wrap:anywhere; }
 .cover {
   padding:clamp(22px,5vw,44px); margin-bottom:26px;
-  background:linear-gradient(90deg,#093e42fa,#104c50d9 52%,#154d5045),url('/images/ink/mountain-mist.webp') center / cover;
+  background:var(--yf-wash),url('/images/ink/mountain-mist.webp') center / cover;
 }
-.cover h1 { color:#fffaf1; font:500 clamp(25px,4vw,36px)/1.5 var(--font-display); }
-.cover p { color:#ffe5b2; line-height:1.9; }
+.cover h1 { color:#253935; font:500 clamp(25px,4vw,36px)/1.5 var(--font-display); }
+.cover p { color:#43504a; line-height:1.9; }
 .report :global(.report-directory) { background:#f8efda; border-radius:4px; box-shadow:none; }
 .report :global(.report-directory) button { min-height:44px; white-space:normal; color:#115650; border-radius:4px; }
 .report :global(.report-chapter) { border:0; border-radius:0; border-top:1px solid var(--color-border); background:transparent; box-shadow:none; margin-bottom:0; }

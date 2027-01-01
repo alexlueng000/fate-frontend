@@ -112,7 +112,7 @@ test('stopping Liuyao generation cancels the request while preserving the origin
 
 test('failed quick action keeps its full prompt as the editable recovery draft', async ({ page }) => {
   const prompt = '请列出入职前需要向招聘方核实的职责、试用期和待遇条件。';
-  await page.route('**/api/admin/config?key=liuyao_quick_buttons', route => route.fulfill({ json: { value_json: { items: [{ label: '核对条件', prompt }] } } }));
+  await page.route('**/api/config/liuyao_quick_buttons', route => route.fulfill({ json: [{ label: '核对条件', prompt }] }));
   await page.route('**/api/conversations/9003', route => route.fulfill({ json: { id: 9003, type: 'liuyao', title: question, hexagram,
     messages: [{ id: 1, role: 'user', content: question }, { id: 2, role: 'assistant', content }] } }));
   await page.route('**/api/liuyao/fixture-hexagram/chat/quick', route => {
@@ -186,7 +186,7 @@ test('retrying a quick question reuses its original operation and request key', 
   const prompt = '请核对入职岗位的职责、试用期及待遇条件。';
   let sends = 0;
   let firstKey = '';
-  await page.route('**/api/admin/config?key=liuyao_quick_buttons', route => route.fulfill({ json: { value_json: { items: [{ label: '核对条件', prompt }] } } }));
+  await page.route('**/api/config/liuyao_quick_buttons', route => route.fulfill({ json: [{ label: '核对条件', prompt }] }));
   await page.route('**/api/conversations/9003', route => route.fulfill({ json: { id: 9003, type: 'liuyao', title: question, hexagram,
     messages: [{ id: 1, role: 'user', content: question }, { id: 2, role: 'assistant', content }] } }));
   await page.route('**/api/liuyao/fixture-hexagram/chat/quick', route => {
