@@ -40,21 +40,7 @@ export function PaymentDemo({
         <span>模拟金额</span>
         <strong>{readingPrice(offer)}</strong>
       </div>
-      <fieldset className="yf-pay">
-        <legend>支付方式</legend>
-        {['微信支付', '支付宝'].map(label => (
-          <label key={label}>
-            <input
-              type="radio"
-              name="demoMethod"
-              checked={method === label}
-              onChange={() => setMethod(label)}
-            />
-            {label}
-            <small>仅演示</small>
-          </label>
-        ))}
-      </fieldset>
+      <DemoMethods method={method} onSelect={setMethod} />
       <button type="button" className="btn btn-primary w-full yf-pay-disabled"
         disabled={!method} onClick={() => setDone(true)}>
         模拟支付 {readingPrice(offer)}
@@ -63,5 +49,31 @@ export function PaymentDemo({
         退出演示
       </button>
     </div>
+  );
+}
+
+
+export function DemoMethods({ method, onSelect }: {
+  method: string;
+  onSelect: (method: string) => void;
+}) {
+  return (
+    <fieldset className="yf-pay">
+      <legend>支付方式</legend>
+      {['微信支付', '支付宝'].map(label => (
+        <label key={label}>
+          <input
+            type="radio"
+            name="demoMethod"
+            value={label}
+            required
+            checked={method === label}
+            onChange={() => onSelect(label)}
+          />
+          {label}
+          <small>模拟支付</small>
+        </label>
+      ))}
+    </fieldset>
   );
 }

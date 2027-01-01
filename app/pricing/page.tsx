@@ -82,7 +82,7 @@ export default function PricingPage() {
             <h2 className="font-serif text-xl">Stage · 管理员免费体验</h2>
             <p className="text-sm leading-6">
               使用真实
-              AI，可能产生模型费用。体验不收款、不扣普通额度。直接填写问题或确认出生信息即可开始，也可以选用历史记录。
+              AI，可能产生模型费用。体验不收款、不扣普通额度。专项报告确认资料并模拟支付后自动生成，也可以选用历史记录。
             </p>
             {trials.deep_error && (
               <div className="space-y-2">
@@ -227,7 +227,7 @@ function OfferCard({
       </p>
       {report ? (
         <p className="mt-3 text-sm leading-6 text-[var(--color-text-secondary)]">
-          确认资料后生成一份 AI
+          支付成功后自动生成一份 AI
           报告，可在我的权益回看。生成失败可免费重试，不含追问。
         </p>
       ) : (

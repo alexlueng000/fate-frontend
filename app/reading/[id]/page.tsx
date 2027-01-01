@@ -198,7 +198,7 @@ export default function ReadingPage() {
     {title && messages[0]?.content.trim() !== title.trim() && (
       <p className="yf-reading-question">{title}</p>
     )}
-    {reportOrder > 0 && <p className="mb-4 text-sm leading-7 text-[var(--color-text-secondary)]">在下方生成或查看报告，也可以稍后从「我的权益」回看。</p>}
+    {reportOrder > 0 && <p className="mb-4 text-sm leading-7 text-[var(--color-text-secondary)]">在下方查看报告进度和内容，也可以稍后从「我的权益」回看。</p>}
     {loadedIdentity === identity && (trialOrder > 0 || active?.status === 'PREVIEW') && <div className="mb-4 rounded-xl border p-4 text-sm">
       {active?.status === 'PREVIEW' ? '管理员免费体验 · ' + (active.reply_limit === 3 ? '一事一问' : '单问题深度解读') :
         active ? '当前使用正式问答权益' : '请在下方查看体验报告或解读权益'}
@@ -227,7 +227,7 @@ export default function ReadingPage() {
             <h3 className="font-serif text-lg">{offer.name || '单问题深度解读'}</h3>
             {entry?.background && <p className="whitespace-pre-wrap text-sm">已确认背景 · {entry.background}</p>}
             {entry?.focus && <p className="whitespace-pre-wrap text-sm">关注点 · {entry.focus}</p>}
-            {report ? <p className="text-sm leading-7">{offer.description} 按当前命盘生成一份 AI 报告，在我的权益中生成和回看，不含追问。每条记录限购一份同款报告。报告独立保存，删除对话后仍可回看。</p> :
+            {report ? <p className="text-sm leading-7">{offer.description} 按当前命盘生成一份 AI 报告，付款后自动生成，可在我的权益回看，不含追问。每条记录限购一份同款报告。报告独立保存，删除对话后仍可回看。</p> :
               <p className="text-sm leading-7">仅用于「{entry?.question || title}」，绑定后不能换到其他问题。支付成功起 {offer.duration_hours} 小时内，含首次回复和 {offer.reply_limit - 1} 次追问。失败不计次，未删除的记录到期可回看。</p>}
               <p className="text-sm"><strong className="text-xl">{readingPrice(offer)}</strong> · 一次付清，不自动续费</p>
               <p className="text-sm leading-6">{paymentHint(offer)}</p>
@@ -261,7 +261,7 @@ export default function ReadingPage() {
     {checkoutError && <PaymentErrorDialog message={checkoutError} onClose={() => setCheckoutError('')} />}
     {checkout && <PaymentDialog key={checkout.order.id} checkout={checkout} productName={checkoutName}
       onOrderChange={updateOrder} onClose={() => setCheckout(null)} onComplete={finishCheckout}
-      success={paid ? { title: '支付已确认', description: purchased?.kind === 'report' ? '报告已购买，请从当前页面或我的权益生成和回看。' : passes.some(pass => pass.order_id === checkout.order.id && pass.available && pass.conversation_id === id)
+      success={paid ? { title: '支付已确认', description: purchased?.kind === 'report' ? '报告将自动生成，可从当前页面或我的权益回看。' : passes.some(pass => pass.order_id === checkout.order.id && pass.available && pass.conversation_id === id)
         ? '权益已关联当前问题，可以开始提问。' : '权益正在确认，请刷新记录，勿重复付款。', actionLabel: purchased?.kind === 'report' ? '查看报告' : '返回当前问题' } : undefined} />}
   </article>;
 }

@@ -5,7 +5,7 @@ import { useEffect, useState, type FormEvent } from 'react';
 import { ContextDrawer } from '@/app/components/consultation/primitives';
 import { api, authHeaders, getJSON, postJSON } from '@/app/lib/api';
 import { useUser } from '@/app/lib/auth';
-import { PaymentDemo } from './PaymentDemo';
+import { DemoMethods, PaymentDemo } from './PaymentDemo';
 import { PaymentChoices } from './PaymentChoices';
 import { paymentOptions, paymentHint, readingPrice, type PayChannel, type ReadingOffer } from '@/app/lib/reading-offer';
 import { saveEntry, type Entry } from '@/app/lib/reading-entry';
@@ -90,7 +90,7 @@ export function ServiceEntry({ offer, trial }: { offer: ReadingOffer; trial: boo
     {open && showingDemo && <PaymentDemo offer={offer} onFinish={() => changeOpen(false)} onExit={() => setDemo(false)}/>}
     {open && !showingDemo && <>
       {!trial && <div className="text-sm leading-7">
-        <p>{report ? 'AI 专项报告 × 1 · 支付后在我的权益生成和回看，不含追问。'
+        <p>{report ? 'AI 专项报告 × 1 · 支付成功后自动生成，可在我的权益回看，不含追问。'
           : '单问题深度解读 × 1 · 支付后 '+offer.duration_hours+' 小时内有效，含首问和 '+(offer.reply_limit-1)+' 次追问。'}</p>
         <div className="yf-total"><span>应付金额</span><strong>{readingPrice(offer)}</strong></div>
         {!available && <PaymentChoices offer={offer}/>}
@@ -114,6 +114,7 @@ export function EntryForm({ owner, offer, trial, available, busy, setBusy, inlin
 }) {
   const [options, setOptions] = useState<Options>();
   const [channel, setChannel] = useState<PayChannel | undefined>(()=>paymentOptions(offer)[0]);
+  const [simulation, setSimulation] = useState('');
   const [method, setMethod] = useState('bazi');
   const [primaryId, setPrimaryId] = useState(inline?.cid || 0);
   const [questionText, setQuestionText] = useState(inline?.cached?.question ?? inline?.draft ?? '');
@@ -138,7 +139,7 @@ export function EntryForm({ owner, offer, trial, available, busy, setBusy, inlin
   const hexagrams = options.records.filter(row => !row.bazi);
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    if (!available || !owner || busy) return;
+    if (!available || !owner || busy || (trial && report && !simulation)) return;
     const data = new FormData(event.currentTarget);
     const question = String(data.get('question') || '').trim();
     const background = String(data.get('background') || '').trim();
@@ -151,6 +152,7 @@ export function EntryForm({ owner, offer, trial, available, busy, setBusy, inlin
     try {
       const result = await postJSON<Prepared>(api('/consultations/entry/prepare'), {
         code: offer.code, price_cents: offer.price_cents, trial, channel: trial ? null : channel,
+        simulated_method: trial && report ? (simulation === '支付宝' ? 'alipay' : 'wechat') : undefined,
         source, question, background, focus, partner: pair ? chart(data,'partner',null) : null, consent: data.has('consent'),
       }, {headers:authHeaders()});
       const id = result.conversation_id;
@@ -192,10 +194,15 @@ export function EntryForm({ owner, offer, trial, available, busy, setBusy, inlin
       <ChartFields key={primaryId} prefix="partner" profile={null} records={records.filter(r => r.id !== primaryId)} />
       <label className="block"><input type="checkbox" name="consent" required /> 已获得对方授权，同意保存命盘并用于 AI 合盘。</label>
     </>}
+    {trial && report && <>
+      <div className="yf-total"><span>模拟金额</span><strong>{readingPrice(offer)}</strong></div>
+      <DemoMethods method={simulation} onSelect={setSimulation} />
+      <p>仅限 Stage 管理员。模拟支付不扣款，自动生成真实 AI 报告会产生模型费用。</p>
+    </>}
     {available && !trial && <PaymentChoices offer={offer} selected={channel} onSelect={setChannel}/>}
-    {available && <p>确认后将保存解读记录，个人档案保持不变。{report ? '进入报告页后点击生成。' : '问题可在发送前修改。'}</p>}
+    {available && <p>确认后将保存解读记录，个人档案保持不变。{report ? '支付确认后自动生成报告。' : '问题可在发送前修改。'}</p>}
     {error && <p role="alert">{error}</p>}
-    {available ? <button className="btn btn-primary w-full" disabled={busy}>{busy?'正在准备…':trial?'确认并开始体验':inline?'确认资料并付款':'确认资料，前往付款'}</button>
+    {available ? <button className="btn btn-primary w-full" disabled={busy || (trial && report && !simulation)}>{busy?'正在准备…':trial && report?'模拟支付并生成报告':trial?'确认并开始体验':inline?'确认资料并付款':'确认资料，前往付款'}</button>
       : <Link href={report?'/membership':'/history'} className="btn btn-secondary w-full">使用已有权益</Link>}
     </fieldset>
   </form>;

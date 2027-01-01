@@ -227,7 +227,7 @@ function Workspace({ owner, cid, liuyao, messages, setMessages, blocked, childre
       })}
       {screen === 'review' && offer && <>
         <p className="font-serif text-2xl">{readingPrice(offer)}</p>
-        <p className={muted}>{offer.kind === 'report' ? '独立生成一份报告，长期回看，不含追问。' :
+        <p className={muted}>{offer.kind === 'report' ? '支付成功后自动生成一份报告，长期回看，不含追问。' :
           '支付确认起 ' + offer.duration_hours + ' 小时内共 ' + offer.reply_limit + ' 次成功回复，含首问和 ' + (offer.reply_limit-1) + ' 次追问，仅用于本题。'}</p>
         <ReadingExample code={offer.code}/>
         <p className={muted}>{paymentHint(offer)}</p>
@@ -267,7 +267,7 @@ function Workspace({ owner, cid, liuyao, messages, setMessages, blocked, childre
         showDialog(false);
         if (checkout.order.status !== 'PAID') { go(offer ? 'review' : 'menu'); setOpen(true); }
       }} onComplete={() => showDialog(false)}
-      success={checkout.order.status === 'PAID' ? {title:'支付已确认', description:waiting ? '正在确认权益，请勿重复付款。' : '请核对内容后主动开始解读或生成报告。', actionLabel:'返回当前问题'} : undefined}/>}
+      success={checkout.order.status === 'PAID' ? {title:'支付已确认', description:waiting ? '正在确认权益，请勿重复付款。' : '专项报告将自动生成。若购买的是问题解读，请核对内容后开始提问。', actionLabel:'返回当前问题'} : undefined}/>}
   </>;
 }
 

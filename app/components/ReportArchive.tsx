@@ -106,6 +106,7 @@ function Report({ item, focus }: { item: Summary; focus: boolean }) {
       <span className="shrink-0 text-[var(--color-primary)]">{open ? '收起' : labels[detail?.status ?? item.status]}</span>
     </button>
     {open && <div className="space-y-4 py-3 leading-7">
+      {focus && item.trial && <p className="text-sm">Stage 模拟支付成功 · 实际扣款 ¥0.00</p>}
       {error ? <p role="alert">{error}</p> : !detail ? <p>读取中…</p> :
         detail.status === 'READY' ? <article className="space-y-3 break-words [&_h3]:pt-4 [&_h3]:font-bold">
           <ReportChapters body={detail.body || ''} />

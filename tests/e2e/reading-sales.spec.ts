@@ -124,6 +124,7 @@ test('stage admin selects the requested trial without checkout or falling back t
   await page.route('**/api/consultations/entry/prepare', route => {
     const body = route.request().postDataJSON();
     expect(body.trial).toBe(true);
+    if (body.code !== 'READING_24H_V1') expect(body.simulated_method).toBe('alipay');
     expect(body.source.kind).toBe('profile');
     return route.fulfill({json:{conversation_id:9001,trial_order:body.code === 'READING_24H_V1' ? 101 : 102}});
   });
@@ -134,9 +135,13 @@ test('stage admin selects the requested trial without checkout or falling back t
     {id:2, order_id:101, status:'PREVIEW', reply_limit:6, available:true, remaining:6, conversation_id:9001},
   ]}}));
   await page.route('**/api/consultations/reports/my/list*', route => route.fulfill({json:[
-    {order_id:102, name:'事业专项报告', trial:true, status:'NEW', conversation_id:9001},
+    {order_id:102, name:'事业专项报告', trial:true, status:'RUNNING', conversation_id:9001},
   ]}));
-  await page.route('**/api/consultations/reports/102', route => route.fulfill({json:{status:'NEW'}}));
+  let ready = false;
+  await page.route('**/api/consultations/reports/102', route => {
+    expect(route.request().method()).toBe('GET');
+    return route.fulfill({json: !ready ? {status:'RUNNING'} : {status:'READY', body:'测试事业报告正文'}});
+  });
   await page.goto('/pricing');
   await page.getByRole('button', { name:'补齐深度解读商品及配置' }).click();
   await expect(page.getByText('缺少深度解读商品')).toHaveCount(0);
@@ -152,8 +157,15 @@ test('stage admin selects the requested trial without checkout or falling back t
   await expect(page.locator('textarea').first()).toHaveValue('要不要转岗？\n背景：有新机会');
   await page.goto('/pricing');
   await trialButton('事业专项报告').click();
-  await picker.getByRole('button', {name:'确认并开始体验'}).click();
-  await expect(page.getByRole('button',{name:'生成报告'})).toBeVisible();
+  const simulate = picker.getByRole('button', {name:'模拟支付并生成报告'});
+  await expect(simulate).toBeDisabled();
+  await picker.getByRole('radio', {name:/支付宝/}).check();
+  await simulate.click();
+  await expect(page.getByText(/Stage 模拟支付成功/)).toBeVisible();
+  await expect(page.getByText(/正在生成，可以离开/)).toBeVisible();
+  ready = true;
+  await expect(page.getByText('测试事业报告正文')).toBeVisible({ timeout: 12000 });
+  await expect(page.getByRole('button',{name:'生成报告'})).toHaveCount(0);
   await expect(page.getByText(/剩余 2 次成功回复/)).toHaveCount(0);
   expect(payments).toEqual([]);
 });
@@ -222,10 +234,12 @@ test('new users can use time divination, manual birth or optional history; pairs
   await drawer.getByLabel('出生日期').fill('1991-09-03');
   await drawer.getByLabel('出生时间').fill('09:20');
   await drawer.getByLabel('出生地点').fill('广州');
-  await submit.click();
+  await drawer.getByRole('radio', {name:/微信支付/}).check();
+  const simulate = drawer.getByRole('button', {name:'模拟支付并生成报告'});
+  await simulate.click();
   expect(bodies).toHaveLength(1);
   await drawer.getByRole('checkbox').check();
-  await submit.click();
+  await simulate.click();
   await expect(drawer.getByText('测试中止')).toBeVisible();
   expect(bodies[1]).toMatchObject({source:{kind:'history',id:17},partner:{kind:'birth'},consent:true});
 });
@@ -275,7 +289,8 @@ test('prepared pair opens the report with the authorized partner, changing partn
   await page.getByLabel('资料来源').last().selectOption('history');
   await page.getByLabel('历史八字记录').selectOption('9002');
   await page.getByRole('dialog').getByRole('checkbox').check();
-  await page.getByRole('button',{name:'确认并开始体验'}).click();
+  await page.getByRole('radio', {name:/微信支付/}).check();
+  await page.getByRole('button',{name:'模拟支付并生成报告'}).click();
   await expect(page.getByLabel('第二份八字记录')).toHaveValue('9002');
   await expect(page.getByText('生成报告',{exact:true})).toBeEnabled();
   await page.getByLabel('第二份八字记录').selectOption('9003');
@@ -320,6 +335,14 @@ test('Alipay uses the confirmed product, device and price without sending data t
 
 test('Alipay return waits for a matching paid order and report', async ({page})=>{
   let paid = false;
+  let ready = false;
+  await page.route('**/api/consultations/reports/my/list*', route => route.fulfill({json:paid ? [
+    {order_id:91, name:'事业专项报告', status:'RUNNING', conversation_id:9001},
+  ] : []}));
+  await page.route('**/api/consultations/reports/91', route => {
+    expect(route.request().method()).toBe('GET');
+    return route.fulfill({json:!ready ? {status:'RUNNING'} : {status:'READY',body:'已付款报告正文'}});
+  });
   await page.route('**/api/orders/91',r=>r.fulfill({json:{id:91,status:paid?'PAID':'CREATED'}}));
   await page.route('**/api/consultations/9001',r=>r.fulfill({json:{passes:[],reports:paid?[{order_id:91,conversation_id:9001}]:[]}}));
   await page.route('**/api/consultations/9001/request',r=>r.fulfill({json:{status:'IDLE',conversation_id:9001}}));
@@ -330,6 +353,10 @@ test('Alipay return waits for a matching paid order and report', async ({page})=
   paid=true;
   await page.getByRole('button',{name:'重新查单'}).click();
   await expect(page).toHaveURL(/reading\/9001\?report=91$/);
+  await expect(page.getByText(/正在生成，可以离开/)).toBeVisible();
+  ready = true;
+  await expect(page.getByText('已付款报告正文')).toBeVisible({ timeout: 12000 });
+  await expect(page.getByText(/Stage 模拟支付成功/)).toHaveCount(0);
 });
 
 test('payment demo switches methods and resets without creating orders', async ({ page }) => {
